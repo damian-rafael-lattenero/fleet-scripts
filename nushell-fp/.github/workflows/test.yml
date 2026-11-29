@@ -1,0 +1,14 @@
+name: test
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: nushell 0.117.0
+        uses: hustcer/setup-nushell@v3
+        with:
+          version: 0.117.0
+      - name: the gate
+        shell: nu {0}
+        run: nu test.nu
