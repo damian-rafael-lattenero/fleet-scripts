@@ -19,6 +19,9 @@
 # Deny = exit 2 + stderr citing the anti-patterns-law entry. Never silent.
 
 const DENIALS: path = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
+# the deadline law's one home (absolute: hooks live-link out of
+# ~/.zcode/hooks, a relative use resolves against the deployed path)
+use /Users/lattenero/Scripts/nushell-fp/mods/async.nu run-capped
 # The AST leg's deadline (the event-bound law): a wedged node must never
 # block a write past this bound — the regex fallback covers the AST-down case.
 const AST_BUDGET: duration = 5sec

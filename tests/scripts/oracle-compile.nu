@@ -4,9 +4,9 @@
 # real compile is too slow for a suite; its pure laws live in the hook's own
 # selftest and its live receipt was U9's on-device run (ScratchOracle.kt).
 use std/assert
-# run-capped is the deadline law itself (29/11): the hook's legs judge under
-# a real budget, and the unit pin needs it directly.
-use ../../scripts/hooks/oracle-compile.nu 'run-capped'
+# run-capped is the deadline law itself (29/11), homed in nushell-fp's
+# async.nu — the unit pin imports it from there.
+use /Users/lattenero/Scripts/nushell-fp/mods/async.nu 'run-capped'
 
 # The repo copy, found from this test's own directory (tests/scripts →
 # scripts/hooks): the suite always judges what the branch ships.

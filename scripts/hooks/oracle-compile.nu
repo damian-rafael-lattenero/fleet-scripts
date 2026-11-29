@@ -29,6 +29,9 @@
 
 use std/assert
 use /Users/lattenero/Scripts/lib/run-nu.nu *
+# the deadline law's one home (absolute: hooks live-link out of
+# ~/.zcode/hooks, a relative use resolves against the deployed path)
+use /Users/lattenero/Scripts/nushell-fp/mods/async.nu run-capped
 
 const LEDGER: string = '/Users/lattenero/.zcode/hooks/state/oracles.tsv'
 const GRADLE_CAP: duration = 45sec
@@ -115,25 +118,8 @@ def stamp [file: string]: nothing -> nothing {
     try { date now | format date '%s' | save -f $stamp }
 }
 
-# One compiler leg under a REAL deadline: the child job runs the body (which
-# produces its own value — the real legs pipe their external through
-# `complete`) and mails it under a per-call tag (the tagged mailbox — a kill
-# cannot leak a message into an unrelated call). On deadline the job is
-# killed and NOTHING is mailed: the caller's null IS the timeout. A gradle
-# daemon may outlive the kill as an orphan until its own idle exit — the
-# write path is free either way.
-export def run-capped [budget: duration, body: closure]: nothing -> any {
-    let tag: int = (random int 1..100000)
-    let id: int = (job spawn --description 'oracle-compile leg' {
-        do $body | job send 0 --tag $tag
-    })
-    try { job recv --tag $tag --timeout $budget } catch {
-        job kill $id
-        null
-    }
-}
-
-# The HASKELL leg: ghc -fno-code on the file, DEADLINE-capped. A verdict VALUE.
+# The HASKELL leg: ghc -fno-code on the file, DEADLINE-capped (run-capped
+# rides async.nu — the idiom's one home). A verdict VALUE.
 def hs-leg [file: string]: nothing -> record {
     let ghc: string = (if ('/Users/lattenero/.ghcup/bin/ghc' | path exists) { '/Users/lattenero/.ghcup/bin/ghc' } else { 'ghc' })
     let outdir: string = ('/tmp/ghc-oracle-' + ($file | hash md5))
