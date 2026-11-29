@@ -16,6 +16,7 @@ $env.config.table.mode = "thin"
 
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
 use ../lib/day.nu *
+use ../lib/json-lines.nu *
 
 # One voice for stdout AND the run log — the shared mod does the work.
 def emit [line: string]: nothing -> nothing {
@@ -60,7 +61,7 @@ def memories-section [hours: int]: nothing -> nothing {
         emit "brain degraded: memory recent unavailable"
         return
     }
-    let all: list<any> = (in-window ($out.stdout | from json) $cutoff)
+    let all: list<any> = (in-window ($out.stdout | json-or-null "list" | default []) $cutoff)
     # newest first (the CLI's own order), and a BRIEF — cap the display,
     # count everything (lib/day.nu).
     let rows: list<MemoryBrief> = (memory-briefs $all)

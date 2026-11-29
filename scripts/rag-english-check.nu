@@ -44,6 +44,8 @@ const VERDICT: list<string> = ['noprose' 'noprose' 'english' 'english' 'english'
 
 const HOME: string = '/Users/lattenero/Projects/'
 
+use ../lib/json-lines.nu *
+
 type Doc = record<id: int, source: string, uri: string, bytes: int, sample: string>
 type Judged = record<source: string, uri: string, bytes: int, lang: string, es: int, sample: string>
 type Item = record<group: string, bytes: int, lang: string>
@@ -117,8 +119,10 @@ def tally [items: list<Item>]: nothing -> list<Row> {
 }
 
 def main [docs: path, --out: path = '/tmp/rag-non-english.tsv', --check, --memories]: nothing -> nothing {
-  let judged: list<Judged> = (open --raw $docs | lines | where {|l| not ($l | is-empty) } | each {|l|
-    let d: Doc = ($l | from json)
+  # record-lines is the honest parse: a garbage or half-written export line
+  # drops instead of crashing the gate on the Doc annotation (the measured
+  # trufflehog/ledger trap; the record filter is the honesty).
+  let judged: list<Judged> = (record-lines (open --raw $docs) | each {|d|
     let low: string = ($d.sample | str lowercase)
     {source: $d.source, uri: $d.uri, bytes: $d.bytes, lang: (language $d.sample $memories), es: (count $low $ES), sample: $d.sample}
   })

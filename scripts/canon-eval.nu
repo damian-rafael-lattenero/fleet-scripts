@@ -13,6 +13,8 @@ const SUITE: string = "/Users/lattenero/Projects/agent-brain/evals/suites/canon-
 const OUT: string = "/Users/lattenero/Projects/agent-brain/evals/artifacts"
 const LOG_FILE: string = "/Users/lattenero/Library/Logs/canon-eval.log"
 
+use ../lib/json-lines.nu *
+
 # The run's headline: numbers plus the ids that missed.
 export type Verdict = record<passed: int, total: int, ok: bool, missed: list<string>>
 
@@ -52,7 +54,11 @@ def main [
         emit $"❌ canon-eval: no report on stdout, exit ($res.exit_code) — ($res.stderr | str substring 0..160)"
         exit 1
     }
-    let report: record = ($res.stdout | from json)
+    let report: any = ($res.stdout | json-or-null "record")
+    if ($report | describe) == "nothing" {
+        emit "❌ canon-eval: the report on stdout is not a JSON record — the run counts as failed"
+        exit 1
+    }
     let v: Verdict = (verdict-of $report)
     if ($v.missed | is-empty) {
         emit $"✅ canon-eval ($suite | path basename): ($v.passed)/($v.total) green in ($report | get -o durationMs | default 0) ms"

@@ -29,5 +29,11 @@ let nointerp: path = ($tmp | path join 'nointerp.nu')
 (['#!/nope/nu' 'print 1'] | str join $nl) | save -f $nointerp
 assert (((findings [$nointerp]) | get reason) | any {|r| $r == 'shebang'})
 
+# 5. a 0-byte file is a finding-free survivor, not a crash (measured 29/11:
+#    lines | first on an empty file answered null and died on the annotation).
+let empty: path = ($tmp | path join 'empty.nu')
+'' | save -f $empty
+assert equal (findings [$empty]) []
+
 ^rm -rf $tmp
 print "lib/structural ok"

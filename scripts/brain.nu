@@ -31,6 +31,7 @@ $env.config.table.mode = "thin"
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu *
 use ../lib/brain.nu *
+use ../lib/json-lines.nu *
 
 # One voice for stdout AND the run log — the shared mod does the work.
 def emit [line: string]: nothing -> nothing {
@@ -48,8 +49,12 @@ def rag-section [q: string, k: int, iterate: bool]: nothing -> nothing {
         emit $"query failed — (fold-stderr $out | str substring 0..119)"
         return
     }
-    let parsed: record = ($out.stdout | from json)
-    let hits: list<record> = ($parsed | get hits)
+    let parsed: any = ($out.stdout | json-or-null "record")
+    if ($parsed | describe) == "nothing" {
+        emit "query failed — the brain answered a non-JSON body"
+        return
+    }
+    let hits: list<record> = ($parsed | get -o hits | default [])
     if (not ($parsed.relevant? | default true)) {
         let topSim: float = ($parsed.topSimilarity? | default 0 | math round --precision 2)
         emit $"nothing relevant in the corpus — top similarity ($topSim) under the 0.55 floor — measured 22/11: relevant 0.57-0.79, noise 0.43-0.57"

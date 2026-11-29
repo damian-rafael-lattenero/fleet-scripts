@@ -14,7 +14,7 @@ const STALE: list<string> = [
 ]
 
 def shebang [src: string]: nothing -> string {
-    let first: string = ($src | lines | first)
+    let first: string = ($src | lines | first | default "")
     if $first =~ '^#!' { $first | str replace --regex '^#!' '' | str trim } else { '' }
 }
 

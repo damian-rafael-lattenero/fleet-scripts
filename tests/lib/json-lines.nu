@@ -26,4 +26,17 @@ assert equal (record-lines '42') []
 # 4. empty input answers [].
 assert equal (record-lines '') []
 
+# ── json-or-null: the shape-checked parse — wrong shape or non-JSON → null ──
+assert equal ('{"a":1}' | json-or-null "record") {a: 1}
+assert equal ('not json at all' | json-or-null "record") null
+assert equal ('"just a string"' | json-or-null "record") null
+assert equal ('[1,2]' | json-or-null "list") [1 2]
+assert equal ('[1,2]' | json-or-null "record") null
+assert equal ('{"a":1}' | json-or-null "list") null
+assert equal ('' | json-or-null "list") null
+# an array of uniform records describes as table<...> — a "list" payload
+# takes both prefixes (measured 29/11 on the brain's memory recent)
+assert equal ('[{"a":1},{"a":2}]' | json-or-null "list") [{a: 1} {a: 2}]
+assert equal ('[{"a":1}]' | json-or-null "record") null
+
 print "lib/json-lines ok"

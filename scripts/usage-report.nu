@@ -14,6 +14,7 @@
 #   fleet usage-report [--days 14] [--top 12]
 use ../lib/usage-report.nu *
 use ../lib/fleet.nu *
+use ../lib/json-lines.nu *
 
 const DB: string = '/Users/lattenero/.zcode/cli/db/db.sqlite'
 const HISTORY: string = '/Users/lattenero/Library/Application Support/nushell/history.txt'
@@ -32,7 +33,20 @@ def main [--days: int = 14, --top: int = 12]: nothing -> nothing {
 
     let since: int = (((date now | format date '%s' | into int)) - ($days * 86400))
     let query: string = (count-query $names $since)
-    let agent: list<record<name: string, count: int>> = (agent-counts (^sqlite3 -json $DB $query | from json | first) $names)
+    # -readonly: a report never writes (a missing DB must error, not be created);
+    # the parse and the empty case are shape-checked — a locked or empty store
+    # is an honest exit 1, never a raw raise (the siblings' shape, unified).
+    let res: record = (do { ^sqlite3 -readonly -json $DB $query } | complete)
+    if $res.exit_code != 0 {
+        print -e $"✗ usage-report: sqlite3 failed \(exit ($res.exit_code)\) — ($res.stderr | str substring 0..119)"
+        exit 1
+    }
+    let store: list<any> = ($res.stdout | json-or-null "list")
+    if (($store | describe) == "nothing") or ($store | is-empty) {
+        print -e "✗ usage-report: the store answered no command rows in the window"
+        exit 1
+    }
+    let agent: list<record<name: string, count: int>> = (agent-counts ($store | first) $names)
     let terminal: list<record<name: string, count: int>> = (text-counts (open --raw $HISTORY) $names)
     let phone: list<record<name: string, count: int>> = (phone-counts (open --raw $LEDGER | from json) $names)
 
