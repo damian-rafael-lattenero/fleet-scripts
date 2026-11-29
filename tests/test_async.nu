@@ -48,4 +48,12 @@ assert equal ({} | build-record-jobs) {}
 assert equal ([{|| 10}, {|| 3}] | apply-async (curry2 {|a: int, b: int| $a - $b})) 7
 assert equal ([{|| 1}, {|| 2}, {|| 3}] | apply-async (curry3 {|a: int, b: int, c: int| $a * 100 + $b * 10 + $c})) 123
 
+# ── run-capped: one value under a hard deadline; null IS the timeout ──────
+assert equal (run-capped 30sec {|| 'in time' }) 'in time'
+assert equal (run-capped 150ms {|| sleep 2sec; 'late' }) null
+# the stale-message law holds for the killed call: the next call is clean
+# (the per-call tag keeps the dying catch-send out of it)
+sleep 100ms
+assert equal (run-capped 30sec {|| 'after' }) 'after'
+
 print "test_async ok"

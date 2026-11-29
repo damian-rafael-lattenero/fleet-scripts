@@ -92,6 +92,27 @@ export def build-record-jobs [
     $ks | zip $vs | each {|pair| {key: $pair.0, value: $pair.1}} | transpose -r -d
 }
 
+# One deferred value under a HARD DEADLINE: the child job runs the body
+# (which produces its own value — pipe the external through `complete` when
+# you need the record) and mails it under a per-call tag, the same
+# stale-mailbox isolation as traverse-jobs. On deadline the job is killed
+# and NOTHING is mailed: the caller's null IS the timeout. This is the home
+# of the idiom five call sites were hand-rolling (oracle-compile,
+# anti-pattern-lint, rag-guard, design-guard, run-nu — measured 29/11);
+# run-nu keeps its copy by its own dependency-free law. A gradle daemon may
+# outlive the kill as an orphan until its own idle exit — the caller's
+# thread is free either way.
+export def run-capped [budget: duration, body: closure]: nothing -> any {
+    let tag: int = (random int 1..1000000000)
+    let id: int = (job spawn --description 'nushell-fp run-capped' {
+        do $body | job send 0 --tag $tag
+    })
+    try { job recv --tag $tag --timeout $budget } catch {
+        job kill $id
+        null
+    }
+}
+
 # The kap `.with` chain in ONE call: run the arg-producing closures
 # concurrently, then feed the collected list into a curried closure.
 # [{|| fetchA}, {|| fetchB}] | apply-async (curry2 mk)
