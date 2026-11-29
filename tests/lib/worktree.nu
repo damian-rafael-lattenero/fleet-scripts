@@ -65,6 +65,18 @@ let live: list<PorcelainBlock> = (linked-blocks ((do { ^git -C $tmp worktree lis
 assert equal ($live | length) 1
 assert equal ($live | first | get branch) "agent/drill"
 assert equal (($live | first | get path) | path basename) ($"($tmp)-drill" | path basename)   # /private symlink on macOS
+
+# 8. the `+` marker is live git's truth: agent/drill sits at master's commit
+#    (trivially merged) AND is checked out in the linked worktree, so
+#    `branch --merged` marks it `+`. The shared strip answers the bare name
+#    and no marker survives — the sweep's old `*`-only strip turned it into
+#    the phantom `+ agent/drill` (measured 29/11).
+let merged: list<string> = (((do { ^git -C $tmp branch --merged master } | complete).stdout | ansi strip | lines
+    | each {|l| strip-branch-markers $l }
+    | where {|l| $l | is-not-empty }))
+assert ($merged | any {|b| $b == 'agent/drill' }) "the worktree-checked-out merged branch, bare"
+assert (not ($merged | any {|b| $b =~ '[*+]' })) "no marker survives the strip"
+
 ^git -C $tmp worktree remove --force $"($tmp)-drill"
 ^rm -rf $tmp
 

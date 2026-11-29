@@ -58,7 +58,11 @@ def main-branch [repo: string]: nothing -> string {
     pick-branch-of $candidates $present
 }
 
-# merged local branch names, current marker stripped, protected excluded.
+# merged local branch names, BOTH markers stripped — the `*` current branch
+# and the `+` checked-out-in-a-linked-worktree marker — via the shared lib
+# helper. The old `*`-only strip left `+ agent/x` standing: it escaped the
+# inWts filter as a phantom candidate and --clean ran `branch -d '+ agent/x'`
+# (measured 29/11; wt-done had the cure, the sweep never got it).
 def merged-locals [repo: string, mb: string]: nothing -> list<string> {
     let out: record = (do { ^git -C $repo branch --merged $mb } | complete)
     if $out.exit_code != 0 { return [] }
@@ -68,8 +72,8 @@ def merged-locals [repo: string, mb: string]: nothing -> list<string> {
     $out.stdout
     | ansi strip
     | lines
-    | each {|l| $l | str trim | str replace -r '^\*\s*' '' }
-    | where {|b| not ($b in $PROTECTED) }
+    | each {|l| strip-branch-markers $l }
+    | where {|b| ($b | is-not-empty) and (not ($b in $PROTECTED)) }
 }
 
 def branch-in-worktrees [repo: string]: nothing -> list<string> {

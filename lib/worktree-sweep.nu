@@ -33,8 +33,9 @@ export def age-h [modified: datetime, now: datetime]: nothing -> int {
 }
 
 # The sweep row's "branch at path" item split (branch names carry no spaces,
-# so the LAST ` at ` is never inside a branch).
+# so the FIRST ` at ` is the boundary; the path is the whole rest and keeps
+# every later ` at ` of its own).
 export def item-parts [item: string]: nothing -> record<branch: string, path: string> {
     let parts: list<string> = ($item | split row " at ")
-    {branch: ($parts | get -o 0 | default ""), path: ($parts | get -o 1 | default "")}
+    {branch: ($parts | get -o 0 | default ""), path: ($parts | skip 1 | str join " at ")}
 }

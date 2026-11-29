@@ -25,8 +25,10 @@ assert equal (age-h ("2026-11-24 10:30:00" | into datetime) $now) 1
 assert equal (age-h ("2026-11-24 11:59:59" | into datetime) $now) 0
 assert equal (age-h ("2026-11-23 12:00:00" | into datetime) $now) 24
 
-# 4. the item parse: branch before, path after the ` at `.
+# 4. the item parse: branch before, path after the ` at ` — and a path that
+#    itself carries ` at ` keeps its tail (the first ` at ` is the boundary).
 assert equal (item-parts "agent/fix at /Users/lattenero/Projects/.worktrees/repo-fix") {branch: "agent/fix", path: "/Users/lattenero/Projects/.worktrees/repo-fix"}
+assert equal (item-parts "agent/fix at /tmp/my at repo") {branch: "agent/fix", path: "/tmp/my at repo"}
 assert equal (item-parts "plain") {branch: "plain", path: ""}
 assert equal (item-parts "") {branch: "", path: ""}
 
