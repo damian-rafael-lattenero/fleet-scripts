@@ -14,19 +14,31 @@
 # shapes (dispatch with `starts-with "record"`, never `== "record"`).
 
 # get-in: follow a runtime path (strings, or ints to index lists) and fall
-# back to `default` when any step is missing. Empty path returns the record
-# itself (a zero-step fold is the identity).
+# back to `default` when any step is missing OR WALKS INTO A NON-CONTAINER —
+# a scalar sitting mid-path answers the default, never a raise (measured
+# 29/11: `get -o` raises "Input type not supported" on scalars and "Cannot
+# find column" on lists hit by a string key; the module dispatch law:
+# `starts-with`, never `==`). Tables take both: a string key reads a
+# COLUMN (a list), an int key a ROW (a record); lists want int keys.
+# Empty path returns the record itself (a zero-step fold is the identity).
 export def get-in [path: list<any>, default: any]: record -> any {
     let rec: record = $in
     let found: any = ($path | reduce --fold $rec {|k, acc|
-        if ($acc | describe) == "nothing" { null } else { $acc | get -o $k }
+        let shape: string = ($acc | describe)
+        let intKey: bool = (($k | describe) == "int")
+        let keyed: bool = (($shape starts-with "record") or ($shape starts-with "table"))
+        let indexed: bool = ($intKey and (($shape starts-with "list") or ($shape starts-with "table")))
+        if ($keyed or $indexed) { $acc | get -o $k } else { null }
     })
     if ($found | describe) == "nothing" { $default } else { $found }
 }
 
 # set-in: write `value` at a runtime path, creating every missing level.
 # A non-record value sitting mid-path is replaced by a fresh record (the
-# path wins). Siblings are preserved.
+# path wins). Siblings are preserved. The EMPTY PATH is the whole record:
+# it answers the value itself (get-in [] reads the root; the round-trip
+# type-checks while the value stays a record — measured 29/11: `first` on
+# an empty path answers null and died on the `string` annotation).
 def set-in-rec [rec: record, path: list<string>, value: any]: nothing -> record {
     let k: string = ($path | first)
     let rest: list<string> = ($path | skip 1)
@@ -39,17 +51,20 @@ def set-in-rec [rec: record, path: list<string>, value: any]: nothing -> record 
     }
 }
 
-export def set-in [path: list<string>, value: any]: record -> record {
+export def set-in [path: list<string>, value: any]: record -> any {
     let rec: record = $in
-    set-in-rec $rec $path $value
+    if ($path | is-empty) { $value } else { set-in-rec $rec $path $value }
 }
 
 # update-in: apply `f` to the value at a runtime path; a missing path is a
-# no-op (the record comes back untouched).
-export def update-in [path: list<string>, f: closure]: record -> record {
+# no-op (the record comes back untouched). The EMPTY PATH applies `f` to
+# the whole record — the write side mirrors get-in []'s identity.
+export def update-in [path: list<string>, f: closure]: record -> any {
     let rec: record = $in
-    let current: any = ($rec | get-in $path null)
-    if ($current | describe) == "nothing" { $rec } else { $rec | set-in $path (do $f $current) }
+    if ($path | is-empty) { do $f $rec } else {
+        let current: any = ($rec | get-in $path null)
+        if ($current | describe) == "nothing" { $rec } else { $rec | set-in $path (do $f $current) }
+    }
 }
 
 # deep-merge-all: the mconcat of merge-deep — fold a list of record layers,
