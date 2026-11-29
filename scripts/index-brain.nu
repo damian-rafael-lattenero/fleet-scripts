@@ -57,6 +57,7 @@ use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
 use /Users/lattenero/Scripts/nushell-fp/mods/wait.nu wait-until
 use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *
 use ../lib/index-brain.nu *
+use ../lib/json-lines.nu json-or-null
 
 # One voice for stdout AND the run log — the shared mod does the work.
 def emit [line: string]: nothing -> nothing {
@@ -106,14 +107,18 @@ def probe-pgvector []: nothing -> LayerProbe {
 def probe-ollama []: nothing -> LayerProbe {
     let t: record = (^curl -s -m 5 $OLLAMA_TAGS | complete)
     if $t.exit_code != 0 or ($t.stdout | str trim | is-empty) { return {ok: false, detail: "ollama not answering"} }
-    let models: list<string> = (try { $t.stdout | from json | get models | get name } catch { [] })
+    # the shape-checked parse: garbage or a wrong shape answers [] (the
+    # shared gate), never a string flowing into the verdict
+    let models: list<string> = (($t.stdout | json-or-null "record") | default {} | get -o models | default [] | get -o name | default [])
     ollama-verdict $models $EMBED_MODEL
 }
 
 def probe-serve []: nothing -> LayerProbe {
     let r: record = (^curl -s -m 6 $SERVE_READY | complete)
     if $r.exit_code != 0 or ($r.stdout | str trim | is-empty) { return {ok: false, detail: "/ready not answering"} }
-    let j: record = (try { $r.stdout | from json } catch { {status: "unparseable"} })
+    # the shape-checked parse: a non-JSON body answers the honest sentinel,
+    # never a string flowing into the verdict
+    let j: record = (($r.stdout | json-or-null "record") | default {status: "unparseable"})
     serve-verdict $j
 }
 

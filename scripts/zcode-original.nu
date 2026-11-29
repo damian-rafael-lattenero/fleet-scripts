@@ -32,6 +32,9 @@
 #   zcode-original --print      the local pick as JSON; no network, no effects
 #   zcode-original --version 3.18.2   launch exactly that version
 use ../lib/versions.nu *
+# the shape-checked parse: the release feed's garbage (rate-limit page, proxy
+# body) answers null instead of a string flowing into the release projection
+use ../lib/json-lines.nu json-or-null
 
 const DOWNLOADS: string = "/Users/lattenero/Downloads"
 const BACKUP: string = "/Users/lattenero/zcode-official-backup"
@@ -104,7 +107,7 @@ def arch-suffix []: nothing -> string {
 def remote-release [arch: string]: nothing -> any {
     let run: record = (do { ^curl -fsSL --connect-timeout 10 --max-time 25 -H 'Accept: application/vnd.github+json' $FEED } | complete)
     if $run.exit_code != 0 { return null }
-    let parsed: any = (try { $run.stdout | from json } catch { null })
+    let parsed: any = ($run.stdout | json-or-null "list")
     if $parsed == null { return null }
     release-of $parsed $arch
 }
@@ -116,7 +119,7 @@ def remote-release [arch: string]: nothing -> any {
 def remote-release-by-version [arch: string, version: string]: nothing -> any {
     let run: record = (do { ^curl -fsSL --connect-timeout 10 --max-time 30 -H 'Accept: application/vnd.github+json' $FEED_RELEASES } | complete)
     if $run.exit_code != 0 { return null }
-    let parsed: any = (try { $run.stdout | from json } catch { null })
+    let parsed: any = ($run.stdout | json-or-null "list")
     if $parsed == null { return null }
     let want: int = (version-key (version-of $"zcode-($version)"))
     $parsed

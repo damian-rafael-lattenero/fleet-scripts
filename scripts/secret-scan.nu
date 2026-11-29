@@ -27,6 +27,7 @@ const CONFIG: string = "/Users/lattenero/.config/gitleaks/gitleaks.toml"
 
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu *
 use ../lib/secret-scan.nu *
+use ../lib/json-lines.nu json-or-null
 
 def die [msg: string]: nothing -> nothing {
     print -e $"✗ ($msg)"
@@ -56,7 +57,7 @@ def scan-staged [dir: string]: nothing -> nothing {
         let r: record = (scan-one $abs)
         if $r.exit_code != 0 {
             $bad = ($bad | append $rel)
-            let findings: list<any> = (try { $r.stdout | from json } catch { [] })
+            let findings: list<any> = ($r.stdout | json-or-null "list" | default [])
             for f in $findings {
                 print -e $"· ($rel) — ($f.RuleID):($f.StartLine)"
             }
@@ -109,7 +110,7 @@ def scan-history-deep [dir: string]: nothing -> nothing {
             | ^$GITLEAKS stdin --config $CONFIG --redact --no-banner --report-format json --report-path -
             | complete)
         if $r.exit_code != 0 {
-            let found: list<any> = (try { $r.stdout | from json } catch { [] })
+            let found: list<any> = ($r.stdout | json-or-null "list" | default [])
             $hits = ($hits + ($found | length))
             print $"  ($h | str substring 0..7): ($found | length) findings in non-test files"
         }
@@ -140,7 +141,7 @@ def main [repo: path, --staged, --history, --deep]: nothing -> nothing {
         print $"✓ no secrets in the working tree: ($dir)"
         return
     }
-    let findings: list<any> = (try { $r.stdout | from json } catch { [] })
+    let findings: list<any> = ($r.stdout | json-or-null "list" | default [])
     for line in (finding-lines $findings) { print -e $line }
     die $"tree: ($findings | length) findings in ($dir) — values redacted"
 }
