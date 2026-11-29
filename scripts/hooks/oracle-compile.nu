@@ -13,8 +13,11 @@
 # LAWS:
 #  · ADVISORY: exit 0 always; the errors ride as additionalContext, never a
 #    refusal. The oracle measures, it never blocks (the plan's own wording).
-#  · TIME-CAPPED: gradle ≤ 45 s, ghc ≤ 20 s; a cap is said, not hidden. The
-#    nu leg is a 12–36 ms parse check — no cap, no cooldown.
+#  · TIME-CAPPED: gradle ≤ 45 s, ghc ≤ 20 s — a REAL deadline since 29/11:
+#    job spawn + job recv --timeout + job kill (the rag-guard idiom). Before
+#    that the cap was a label: `complete` blocked past any bound and the
+#    cap only relabeled a slow failure afterward. The nu leg is a 12–36 ms
+#    parse check — no cap, no cooldown.
 #  · COUNTED: every run lands one row in ~/.zcode/hooks/state/oracles.tsv —
 #    spoke | clean | timeout | error — the oracle ledger beside denials.tsv.
 #  · COOLED BY KIND: kt and hs judge a file once per COOLDOWN (compilers are
@@ -112,36 +115,53 @@ def stamp [file: string]: nothing -> nothing {
     try { date now | format date '%s' | save -f $stamp }
 }
 
-# The HASKELL leg: ghc -fno-code on the file, capped. A verdict VALUE.
+# One compiler leg under a REAL deadline: the child job runs the body (which
+# produces its own value — the real legs pipe their external through
+# `complete`) and mails it under a per-call tag (the tagged mailbox — a kill
+# cannot leak a message into an unrelated call). On deadline the job is
+# killed and NOTHING is mailed: the caller's null IS the timeout. A gradle
+# daemon may outlive the kill as an orphan until its own idle exit — the
+# write path is free either way.
+export def run-capped [budget: duration, body: closure]: nothing -> any {
+    let tag: int = (random int 1..100000)
+    let id: int = (job spawn --description 'oracle-compile leg' {
+        do $body | job send 0 --tag $tag
+    })
+    try { job recv --tag $tag --timeout $budget } catch {
+        job kill $id
+        null
+    }
+}
+
+# The HASKELL leg: ghc -fno-code on the file, DEADLINE-capped. A verdict VALUE.
 def hs-leg [file: string]: nothing -> record {
-    let started: datetime = (date now)
     let ghc: string = (if ('/Users/lattenero/.ghcup/bin/ghc' | path exists) { '/Users/lattenero/.ghcup/bin/ghc' } else { 'ghc' })
     let outdir: string = ('/tmp/ghc-oracle-' + ($file | hash md5))
-    let run: record = (do { ^$ghc -fno-code -outputdir $outdir $file } | complete)
-    if $run.exit_code == 0 { return {status: 'clean', detail: ''} }
-    let errs: list<string> = (ghc-lines $run.stderr)
-    if (($errs | is-empty) and (((date now) - $started) > $GHC_CAP)) {
+    let run: any = (run-capped $GHC_CAP {||
+        do { ^$ghc -fno-code -outputdir $outdir $file } | complete
+    })
+    if ($run | describe) == 'nothing' {
         return {status: 'timeout', detail: 'ghc hit the 20 s cap'}
     }
+    if $run.exit_code == 0 { return {status: 'clean', detail: ''} }
+    let errs: list<string> = (ghc-lines $run.stderr)
     {status: 'spoke', detail: ($errs | default [$'ghc failed: ($run.exit_code)'] | str join ' ')}
 }
 
-# The KOTLIN leg: the project's own compiler, module-aware, capped.
+# The KOTLIN leg: the project's own compiler, module-aware, DEADLINE-capped.
 def kt-leg [file: string]: nothing -> record {
-    let started: datetime = (date now)
     let root: string = (gradle-root $file)
     if ($root | is-empty) { return {status: 'error', detail: 'no gradle project above the file'} }
     let mod: string = (module-of $file $root)
     let task: string = (if ($mod | is-empty) { 'compileKotlin' } else { ($mod + ':compileKotlin') })
-    let run: record = (do {
-        cd $root
-        ^./gradlew -q --offline $task
-    } | complete)
+    let run: any = (run-capped $GRADLE_CAP {||
+        do { cd $root; ^./gradlew -q --offline $task } | complete
+    })
+    if ($run | describe) == 'nothing' {
+        return {status: 'timeout', detail: $"gradle hit the 45 s cap on ($task) — the hook moved on; the daemon may finish alone"}
+    }
     if $run.exit_code == 0 { return {status: 'clean', detail: ''} }
     let errs: list<string> = (error-lines ($run.stdout + "\n" + $run.stderr))
-    if (($errs | is-empty) and (((date now) - $started) > $GRADLE_CAP)) {
-        return {status: 'timeout', detail: $"gradle hit the 45 s cap on ($task)"}
-    }
     {status: 'spoke', detail: ($errs | default [$'gradle failed: ($run.exit_code) — ($task)'] | str join ' ')}
 }
 

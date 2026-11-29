@@ -4,6 +4,9 @@
 # real compile is too slow for a suite; its pure laws live in the hook's own
 # selftest and its live receipt was U9's on-device run (ScratchOracle.kt).
 use std/assert
+# run-capped is the deadline law itself (29/11): the hook's legs judge under
+# a real budget, and the unit pin needs it directly.
+use ../../scripts/hooks/oracle-compile.nu 'run-capped'
 
 # The repo copy, found from this test's own directory (tests/scripts →
 # scripts/hooks): the suite always judges what the branch ships.
@@ -70,5 +73,14 @@ let nuCtx2: string = ($nuAgain.stdout | from json | get hookSpecificOutput.addit
 assert ($nuCtx2 | str contains 'does not parse') 'the nu leg judges every write: no cooldown'
 assert equal ((ledger-count) - $afterNu) 1 'the rerun still lands exactly one row'
 rm $brokenNu
+
+# 5. THE DEADLINE IS REAL: run-capped kills a leg that overruns its budget —
+#    nothing is mailed and the caller's null IS the timeout; a leg inside the
+#    budget mails its value (the old shape relabeled a slow failure only
+#    AFTER complete had blocked past any bound — measured 29/11).
+let slow: any = (run-capped 200ms {|| sleep 1sec; 'late' })
+assert equal $slow null 'an overrun leg answers nothing: the deadline is real'
+let fast: any = (run-capped 30sec {|| 'in time' })
+assert equal $fast 'in time' 'a leg inside the budget mails its value'
 
 print 'oracle-compile test: off duty silent, broken spoken, cooldown honored, nu uncooled'

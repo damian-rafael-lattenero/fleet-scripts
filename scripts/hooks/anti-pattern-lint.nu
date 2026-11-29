@@ -19,6 +19,9 @@
 # Deny = exit 2 + stderr citing the anti-patterns-law entry. Never silent.
 
 const DENIALS: path = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
+# The AST leg's deadline (the event-bound law): a wedged node must never
+# block a write past this bound — the regex fallback covers the AST-down case.
+const AST_BUDGET: duration = 5sec
 
 # The denial ledger: ONE tab-separated line per deny (ts, session, hook, rule,
 # language, target), written right before the deny. It never moves the
@@ -105,7 +108,19 @@ def main [--log: path = $DENIALS]: string -> nothing {
     if not ($nodeBin | is-empty) {
         let astFile: string = ($"/tmp/nu-ast-($nu.pid).nu")
         $text | save -f $astFile
-        let ast: record = (do { ^$nodeBin $"($env.HOME)/.zcode/hooks/ast/ast-nu.mjs" $astFile } | complete)
+        # The AST leg under a REAL deadline (the event-bound law): the child
+        # job blocks on node and mails the complete record under a per-call
+        # tag; on expiry the job is killed and the regex fallback below
+        # covers the AST-down case (a wedged node used to block every .nu
+        # write past any bound — measured 29/11).
+        let tag: int = (random int 1..100000)
+        let id: int = (job spawn --description 'anti-pattern-lint ast' {
+            do { ^$nodeBin $"($env.HOME)/.zcode/hooks/ast/ast-nu.mjs" $astFile } | complete | job send 0 --tag $tag
+        })
+        let ast: record = (try { job recv --tag $tag --timeout $AST_BUDGET } catch {
+            job kill $id
+            { exit_code: 124, stdout: '', stderr: 'deadline exceeded' }
+        })
         ^rm -f $astFile
         let astChains: list<any> = (if $ast.exit_code == 0 {
             do { $ast.stdout | from json } | get -o chains | default []
