@@ -160,11 +160,19 @@ def warn-rules []: nothing -> list<WarnRule> {
 # double-quoted payload WITHOUT double backslash (unescape order is untractable; that case fails loud and gets fixed by hand)
 def transform-inline [cmd: string]: nothing -> record {
   let m: string = ($cmd | parse -r '(?s)^\s*nu\s+(?:-c|--commands)\s+"(?<payload>.+)"\s*$' | get -o 0.payload | default '')
-  if ($m | is-empty) or ($m =~ '\\\\') {
+  # The WHOLE command must be exactly ONE payload: the greedy .+ slices a
+  # compound `nu -c "x" ; other "y"` to the LAST quote, and the gate would
+  # then execute a different program than the one issued (measured 29/11).
+  # A quote anywhere inside the slice means the slice crossed a boundary —
+  # leave the command untouched; it runs exactly as issued (honest, just
+  # unoptimized), the same ruling as the double-backslash case.
+  let crossed: bool = ($m =~ '"')
+  if ($m | is-empty) or ($m =~ '\\\\') or $crossed {
     { act: false }
   } else {
-    mkdir /tmp/nu-inline
-    let scriptPath: string = $"/tmp/nu-inline/nu-($m | hash md5 | str substring 0..10).nu"
+    # a UNIQUE file per call: the shared md5 name raced two sessions issuing
+    # the same payload — one save -f while the other ran it (measured 29/11)
+    let scriptPath: string = (mktemp --tmpdir --suffix .nu)
     $m | save -f $scriptPath
     { act: true, script: $scriptPath }
   }

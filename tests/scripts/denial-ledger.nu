@@ -21,6 +21,10 @@ type Case = record<name: string, hook: string, payload: record, rule: string, la
 # One call a hook must let through.
 type Clean = record<name: string, hook: string, payload: record>
 
+# One fired hook: the verdict, the reason and the allow's stdout (the
+# inline-transform's updatedInput rides it).
+type Fired = record<exit_code: int, stderr: string, stdout: string>
+
 # An Edit/Write payload for a .nu file.
 def write-payload [tool: string, text: string]: nothing -> record {
     {tool_name: $tool, session_id: $SID, tool_input: {file_path: $FILE, old_string: 'a', new_string: $text, content: $text}}
@@ -32,9 +36,9 @@ def bash-payload [command: string]: nothing -> record {
 }
 
 # Fire one hook for real: the payload on stdin, the ledger redirected.
-def fire [hook: path, payload: record, log: path]: nothing -> record<exit_code: int, stderr: string> {
+def fire [hook: path, payload: record, log: path]: nothing -> Fired {
     let res: record = (do { $payload | to json -r | ^$nu.current-exe --stdin $hook --log $log } | complete)
-    {exit_code: $res.exit_code, stderr: (fold-stderr $res)}
+    {exit_code: $res.exit_code, stderr: (fold-stderr $res), stdout: $res.stdout}
 }
 
 # The ledger's lines; an absent ledger is an empty one.
@@ -267,6 +271,27 @@ assert equal ($gap.stderr | str trim) '' 'the bare race gap must stay silent'
 let ledgerBefore: int = (ledger-lines $ledger | length)
 assert equal ((fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec; print done')) $ledger | get exit_code)) 0 'warns never deny'
 assert equal ((ledger-lines $ledger | length)) $ledgerBefore 'a warn writes no ledger line'
+
+# The inline-transform law (29/11): the hook rewrites ONLY a command that is
+# exactly one double-quoted payload — a compound command passes through
+# untouched (the greedy slice used to cross the LAST quote and the gate then
+# ran a different program than the one issued), and two calls never share
+# one temp script.
+let hook: path = ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu')
+let single: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
+assert equal $single.exit_code 0 'a single payload transforms under an allow'
+let out: record = ($single.stdout | from json)
+let cmd: string = ($out | get hookSpecificOutput.updatedInput.command)
+let script: string = ($cmd | str substring 3..)
+assert (($script | path type) == 'file') 'the rewritten command points at a real script'
+assert ($script | str ends-with '.nu') 'the rewritten command runs a .nu script'
+assert equal (open --raw $script) 'print (1 + 1)' 'the script IS the payload, nothing sliced away'
+let compound: Fired = (fire $hook (bash-payload 'nu -c "print 1"; print "two"') $ledger)
+assert equal $compound.exit_code 0 'a compound command is allowed, not denied'
+assert equal ($compound.stdout | str trim) '' 'a compound command is NOT rewritten'
+let again: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
+let cmd2: string = (($again.stdout | from json) | get hookSpecificOutput.updatedInput.command)
+assert ($cmd2 != $cmd) 'two calls never share one temp script'
 
 rm -rf $tmp
 print $"scripts/denial-ledger ok — ($cases | length) denials logged and still enforced, ($clean | length) allows unlogged"
