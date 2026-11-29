@@ -1,0 +1,6 @@
+{
+    name: "nushell-fp"
+    type: module
+    version: "0.9.0"
+    description: "Typed functional-programming stdlib for Nushell: Option/Result ADTs, currying, monoids, lenses, the applicative over background jobs, tagged-mailbox deadlines, law-tested."
+}

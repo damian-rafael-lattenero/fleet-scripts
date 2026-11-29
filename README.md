@@ -10,15 +10,25 @@ function here covers it, `use` it instead of hand-rolling.
 ## Usage
 
 ```nu
-use ~/Projects/nushell-fp/mods/list.nu *
+use ~/Scripts/nushell-fp/mods/list.nu *
 [1 2 3] | intersperse 0
 # => [1 0 2 0 3]
 ```
 
+Or through the one-import door — `mod.nu` re-exports every module:
+
+```nu
+use ~/Scripts/nushell-fp/mod.nu *
+```
+
+Install as a [nupm](https://github.com/nushell/nupm) package from a checkout
+(the `nupm.nuon` at the root carries the manifest), or plain git clone plus
+the absolute `use` above.
+
 Run the gate (must be ALL GREEN before any commit):
 
 ```nu
-nu ~/Projects/nushell-fp/test.nu
+nu ~/Scripts/nushell-fp/test.nu
 ```
 
 ## Index
@@ -155,7 +165,7 @@ value builds eagerly and correctly.
 | `force-with` | `t: record, arg: any -> any` | the deferred function receives its argument (a deferred CALL, not just a deferred value) |
 
 ```nu
-use ~/Projects/nushell-fp/mods/lazy.nu *
+use ~/Scripts/nushell-fp/mods/lazy.nu *
 let report = thunk {|| open data.csv | group-by region | each {|g| ...} }
 if $needs_report { force $report }   # built only when actually asked
 ```
