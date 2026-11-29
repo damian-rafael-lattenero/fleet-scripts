@@ -70,6 +70,26 @@ assert equal ($lensS | set-in [db host] ($lensS | get-in [db host] null)) $lensS
 # SetSet (PutPut): set v2 (set v1 s) == set v2 s — the last write wins
 assert equal ($lensS | set-in [db port] 1 | set-in [db port] 42) ($lensS | set-in [db port] 42)
 
+# ── the edges the lenses advertise (measured 29/11: a scalar mid-path used
+#    to raise "Input type not supported"; the empty write path used to die
+#    on the `string` annotation) ──────────────────────────────────────────
+# a non-container mid-path answers the default, never a raise
+assert equal ({a: 5} | get-in [a b] "D") "D"
+assert equal ({a: "flat"} | get-in [a b c] null) null
+# a list hit by a string key answers the default (get -o raises there)
+assert equal ({items: [10 20]} | get-in [items host] "?") "?"
+# tables are containers taking both keys: a string key reads a COLUMN (a
+# list), an int key a ROW (a record) — measured 29/11
+let rows: table = [[name port]; [db 5432], [api 8080]]
+assert equal ({svc: $rows} | get-in [svc name] "?") ["db", "api"]
+assert equal ({svc: $rows} | get-in [svc 0 name] "?") "db"
+# the empty write path is the whole record
+assert equal ({a: 1} | set-in [] 5) 5
+assert equal ({a: 1} | update-in [] {|r| {b: ($r.a + 1)}}) {b: 2}
+# the lens laws hold at the empty path (SetGet: set (get s) s == s)
+let root: record = {a: 1}
+assert equal ($root | set-in [] ($root | get-in [] null)) $root
+
 # ── deep-merge-all is associative — grouping layers never matters, only
 #    the order WITHIN a stack ──────────────────────────────────────────────
 let la: record = {db: {host: "a"}}
