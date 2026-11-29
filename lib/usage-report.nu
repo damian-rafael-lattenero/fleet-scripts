@@ -13,12 +13,16 @@ export type Use = record<name: string, agent: int, terminal: int, phone: int, au
 # or a Write of a file would count as a run (measured 24/11: ram-clean showed
 # 405 mentions and 111 real commands).
 # Each script is counted by its path (`/name.nu`) and by its verb (`fleet
-# name`), whichever the agent typed.
+# name`), whichever the agent typed. The command text is padded with a space
+# on BOTH edges, so a bare `fleet <verb>` at the very end of a command
+# counts too (measured 29/11: the trailing-space needle missed it), while
+# the prefix law still holds — `fleet brain` inside `fleet brain-eval`
+# never matches, because the needle demands the delimiter after the verb.
 export def count-query [names: list<string>, since: int]: nothing -> string {
-    let cmd: string = "json_extract(data,'$.state.input.command')"
+    let cmd: string = "' ' || json_extract(data,'$.state.input.command') || ' '"
     let cols: list<string> = ($names | each {|n|
         let path: string = "sum(instr(" + $cmd + ", '/" + $n + ".nu') > 0)"
-        let verb: string = "sum(instr(" + $cmd + ", 'fleet " + $n + " ') > 0)"
+        let verb: string = "sum(instr(" + $cmd + ", ' fleet " + $n + " ') > 0)"
         "(" + $path + " + " + $verb + ") as \"" + $n + "\""
     })
     let window: string = "from part where time_created > " + ($since | into string)

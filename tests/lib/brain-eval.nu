@@ -45,4 +45,9 @@ let empty: CaseResult = (grade-case (case "corpus" "q" "anything" false) [] "-")
 assert equal $empty.ok false
 assert equal $empty.top "no hits"
 
+# 7. the expectation is a literal, not a regex: metacharacters match
+#    themselves, so prose like "(ok/err)" cannot silently widen the match.
+assert equal (grade-case (case "corpus" "q" "attempt (ok/err)" false) ["the attempt (ok/err) path"] "0.5").ok true
+assert equal (grade-case (case "corpus" "q" "attempt (ok/err)" false) ["the attempt ok/err path"] "0.5").ok false "the parens belong to the quote"
+
 print "test_brain_eval ok"

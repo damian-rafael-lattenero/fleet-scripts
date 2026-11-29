@@ -30,9 +30,12 @@ export def failed-case [c: EvalCase]: nothing -> CaseResult {
 
 # recall@k: the expectation may sit in ANY returned row, case-insensitively
 # (Nushell vs nushell — measured own bug). xfail rows pass when they fail.
+# The expectation is a QUOTE, not a pattern: literal containment — regex
+# metacharacters in prose ((ok/err), a+b) must match themselves, and an
+# invalid pattern must never be able to flip a verdict (measured 29/11).
 export def grade-case [c: EvalCase, evidence: list<string>, score: string]: nothing -> CaseResult {
     let expect_lower: string = ($c.expect | str lowercase)
-    let ok: bool = ($evidence | any {|e| ($e | str lowercase) =~ $expect_lower })
+    let ok: bool = ($evidence | any {|e| ($e | str lowercase | str contains $expect_lower) })
     let verdict: bool = (if $c.xfail { not $ok } else { $ok })
     let top: string = (if ($evidence | is-empty) { "no hits" } else { ($evidence | first | str substring 0..59) })
     {q: $c.q, surface: $c.kind, ok: $verdict, xfail: $c.xfail, score: $score, top: $top}

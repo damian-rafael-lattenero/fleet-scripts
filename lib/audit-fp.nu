@@ -66,7 +66,7 @@ export def category-report [rows: list<Hit>, category: string]: nothing -> list<
     } else {
         let table: list<string> = (
             ['| file | line | text |' '|---|---|---|']
-            | append ($mine | each {|r| $"| `($r.file)` | ($r.line) | `($r.text | str replace '|' '\|')` |"})
+            | append ($mine | each {|r| $"| `($r.file)` | ($r.line) | `($r.text | str replace -a '|' '\|')` |"})
         )
         $head | append $table
     }

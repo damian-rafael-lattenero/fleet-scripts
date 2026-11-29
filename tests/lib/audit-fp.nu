@@ -33,4 +33,10 @@ assert equal ($filled | get 0) '## handrolled'
 assert equal ($filled | get 2) '| file | line | text |'
 assert (($filled | get 4) | str contains '`src/a.kt`')
 
+# 4. every pipe in a hit's text escapes, not only the first (str replace
+#    without -a is first-only — a `||` split the table cell open, 29/11).
+let piped: list<Hit> = [{category: 'errors', file: 'a.kt', line: 1, text: 'a || b || c'}]
+let pr: list<string> = (category-report $piped 'errors')
+assert (($pr | get 4) | str contains '\|\|') 'both pipes escaped'
+
 print "lib/audit-fp ok"

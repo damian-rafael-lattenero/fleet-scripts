@@ -11,7 +11,8 @@ assert ($q | str contains "json_extract(data,'$.state.input.command')") "the com
 assert ($q | str contains "json_extract(data, '$.tool') = 'Bash'") "only Bash calls count"
 assert ($q | str contains 'as "ram-clean"') "one column per name"
 assert ($q | str contains "'/brain.nu'") "the path spelling"
-assert ($q | str contains "'fleet brain '") "the verb spelling (trailing space: the boundary)"
+assert ($q | str contains "' fleet brain '") "the verb needle is padded on both edges (a bare trailing verb counts)"
+assert ($q | str contains "' ' || json_extract") "the command text itself is padded, not the needle alone"
 assert ($q | str contains 'time_created > 1000') "the window rides the query"
 
 # 2. agent-counts: a column the query did not answer is zero, never null.

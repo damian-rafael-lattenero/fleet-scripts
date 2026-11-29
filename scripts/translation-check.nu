@@ -177,13 +177,21 @@ def slugs [prose: list<string>]: nothing -> list<string> {
   }
 }
 
-def numbers [prose: list<string>]: nothing -> list<string> {
-  let clean: string = ($prose | each {|l| plain-of $l } | str join "\n")
-  $clean | parse -r '(?P<n>[0-9]+(?:[.,:/][0-9]+)*)' | get n | sort
+# Both extractors peel EVERY match, not one per line: `parse -r` reads a
+# single match per line (no --all in 0.117), so a line with two numbers or
+# two links lost its second and the parity check compared partial sets
+# (measured 29/11). Exported: the unit test pins them.
+export def numbers [prose: list<string>]: nothing -> list<string> {
+  $prose
+  | each {|l| plain-of $l | split row -r '[^0-9.,:/]+' }
+  | flatten
+  | where {|t| $t =~ '^[0-9]+([.,:/][0-9]+)*$' }
+  | sort
 }
 
-def links [prose: list<string>]: nothing -> list<Link> {
-  $prose | str join "\n" | parse -r '\[[^\]]*\]\((?P<target>[^)\s]+)\)' | get target | each {|t|
+export def links [prose: list<string>]: nothing -> list<Link> {
+  $prose | str join "\n" | split row '](' | skip 1 | each {|seg|
+    let t: string = ($seg | split row ')' | first)
     {file: ($t | split row '#' | first), anchor: ($t | split row '#' | skip 1 | str join '#')}
   }
 }
