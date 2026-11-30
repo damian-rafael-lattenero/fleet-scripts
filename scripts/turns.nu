@@ -1,0 +1,28 @@
+#!/opt/homebrew/bin/nu
+# turns.nu — the database of turns: every turn ZCode recorded, with the files
+# each one wrote, read straight from the app's own checkpoint store.
+#
+# Denotation (the ADR line): this script denotes «what every turn wrote» —
+# turn windows (turn_usage) × the workspace checkpoints the app persisted for
+# each, through diff-ask's tested pure layer. No panel, no MCP server,
+# nothing else to break: when the Diff Ask panel is dead this still answers,
+# which is exactly the night it was born (the 2026-11-29 loss scare).
+#
+# usage:
+#   fleet turns                       # today, local midnight → now
+#   fleet turns --since 2026-11-29T20:00
+#   fleet turns --session improving_kap
+#   fleet turns --json                # machine output (turns[] + totals)
+
+# The core lives in the diff-ask repo next to its unit laws
+# (tests/tools-turns.test.mjs); this verb is the console door.
+const TOOL: string = "/Users/lattenero/Projects/zcode-diff-ask/diff-ask/tools/turns.mjs"
+
+def main [--since: string = "", --until: string = "", --session: string = "", --json]: nothing -> nothing {
+    let sinceArg: string = (if $since == "" { date now | format date "%Y-%m-%dT00:00" } else { $since })
+    mut args: list<string> = ["--since", $sinceArg]
+    if $until != "" { $args = ($args | append ["--until" $until]) }
+    if $session != "" { $args = ($args | append ["--session" $session]) }
+    if $json { $args = ($args | append "--json") }
+    ^node $TOOL ...$args
+}
