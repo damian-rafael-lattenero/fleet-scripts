@@ -41,7 +41,7 @@ const CASES: list<EvalCase> = [
 # corpus: POST /rag/query (bilingual); memory: CLI memory search.
 def run-case [c: EvalCase]: nothing -> CaseResult {
     let out: record = (if $c.kind == "corpus" {
-        do { ^curl -s -X POST -H 'Content-Type: application/json' -d ({query: $c.q, k: 3} | to json) $RAG_URL } | complete
+        do { ^curl -s -X POST -H 'Content-Type: application/json' -H 'X-Brain-Source: eval' -d ({query: $c.q, k: 3} | to json) $RAG_URL } | complete
     } else {
         do { ^$BRAIN memory search $c.q --k 3 } | complete
     })
