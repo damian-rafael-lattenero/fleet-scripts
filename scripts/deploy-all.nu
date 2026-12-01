@@ -121,8 +121,7 @@ def main [--dry-run]: nothing -> nothing {
     emit $"── wave finished in ($total) ──"
     let failed: list<LegVerdict> = ($wave | where {|w| not $w.ok})
     for w in $wave {
-        let verdict: string = (if $w.ok { "✅" } else { $"❌ exit ($w.code)" })
-        emit $"($verdict) ($w.leg | fill -a left -w 9)($w.secs)s — log: ($w.log)"
+        emit (verdict-line $w)
         if not $w.ok { $w.tail | each {|l| emit $"    ($l)"} }
     }
     if not ($failed | is-empty) {

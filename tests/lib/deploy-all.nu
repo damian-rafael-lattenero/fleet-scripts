@@ -72,4 +72,11 @@ let runlog: string = (open --raw ($dir | path join "run.log"))
 assert str contains $runlog "[drill] fake running"
 ^rm -rf $dir
 
+# 7. the summary line: the leg column stays aligned on failure; the exit code
+#    rides AFTER the column, never inside it.
+let passed: LegVerdict = {leg: "fork", ok: true, code: 0, secs: 402, log: "/tmp/fork.log", tail: []}
+assert equal (verdict-line $passed) "✅ fork     402s — log: /tmp/fork.log"
+let failed: LegVerdict = {leg: "bot", ok: false, code: 1, secs: 20, log: "/tmp/bot.log", tail: []}
+assert equal (verdict-line $failed) "❌ bot      20s (exit 1) — log: /tmp/bot.log"
+
 print "lib/deploy-all ok"

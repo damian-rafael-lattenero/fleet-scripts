@@ -70,3 +70,15 @@ export def status-parse [text: string]: nothing -> record<code: int, secs: int> 
     if ($hit | is-empty) { return {code: -1, secs: 0} }
     {code: ($hit.0.code | into int), secs: ($hit.0.secs | into int)}
 }
+
+# One leg's summary line: the mark, the leg in its fixed column, the elapsed,
+# and — only on a failure — the exit code AFTER the column. The code never
+# enters the leg slot: a failed line reads "❌ bot      20s (exit 1)", never
+# "❌ exit 1 bot" (the 5.8.0 wave's report, where the columns broke).
+export def verdict-line [v: LegVerdict]: nothing -> string {
+    let mark: string = (if $v.ok { "✅" } else { "❌" })
+    # NOTE: never interpolate `(exit …)` — nushell evaluates it as the `exit`
+    # command and kills the wave (measured while writing this helper).
+    let exitnote: string = (if $v.ok { "" } else { " (exit " + ($v.code | into string) + ")" })
+    $"($mark) ($v.leg | fill -a left -w 9)($v.secs)s($exitnote) — log: ($v.log)"
+}
