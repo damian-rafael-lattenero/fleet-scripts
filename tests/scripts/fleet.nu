@@ -31,6 +31,9 @@ for r in $rows {
 #    (with the known verbs spoken on stderr, never a silent failure).
 let ok: record<exit_code: int, stdout: string, stderr: string> = (do { ^$FLEET list } | complete)
 assert equal $ok.exit_code 0 "fleet list must exit 0"
+let grid: list<string> = ($ok.stdout | ansi strip | lines)
+assert ($grid | any {|line| $line | str starts-with "┌" }) "fleet list must use the closed thin grid"
+assert (($grid | where {|line| $line | str starts-with "├" } | length) > 1) "every fleet row must have its own separator"
 let bad: record<exit_code: int, stdout: string, stderr: string> = (do { ^$FLEET nope } | complete)
 assert equal $bad.exit_code 2 "fleet <unknown> must exit 2"
 assert ($bad.stderr =~ 'unknown verb') "the refusal must name the verb"

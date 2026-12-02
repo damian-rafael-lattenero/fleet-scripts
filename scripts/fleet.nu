@@ -15,12 +15,12 @@
 #   fleet list                  every verb and the script behind it
 #   fleet <verb> [args...]      run it with the same interpreter as fleet
 #
-# The symlink ~/.local/bin/fleet points here, so `use` must be ABSOLUTE: a
-# relative path would resolve from ~/.local/bin (the path as invoked), not
-# from this file — measured 24/11: `use ../lib/fleet.nu` died with
-# module-not-found through the link. This is the one absolute import inside
-# the hub, and the same line every repo consumer writes.
+# The symlink ~/.local/bin/fleet points here, so the door's imports must be
+# ABSOLUTE: a relative path would resolve from ~/.local/bin (the path as
+# invoked), not from this file — measured 24/11: `use ../lib/fleet.nu` died
+# with module-not-found through the link.
 use /Users/lattenero/Scripts/lib/fleet.nu *
+use /Users/lattenero/Scripts/lib/table-style.nu
 
 const SELF: path = (path self)
 
