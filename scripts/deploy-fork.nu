@@ -1,6 +1,6 @@
 #!/Users/lattenero/.local/bin/nu-nightly
 # deploy-fork.nu — the ZCode fork ONLY (the app, not a bot): build
-# (~15 min, the app stays alive), CLOSES ZCode itself, swaps, reopens,
+# (~2 min fast: the app stays alive), CLOSES ZCode itself, swaps, reopens,
 # announces. The full arc, no ⌘Q.
 #
 # The canonical script lives in the repo (scripts/build-install.nu --quit);
@@ -36,7 +36,10 @@ def main []: nothing -> nothing {
         # never starts, measured 17/11) and it REJECTS a bare quoted flag
         # (`"--quit"` → rc 1). The spread operator is the form that works on
         # both 0.116.2-nightly and 0.117 (verified live on both).
-        run-external $NU $FORK_SCRIPT ...["--quit"]
+        # --fast: local deploy — skip the agent prepare when its inputs are
+        # unchanged and build the .app only (no dmg/zip round trip). Measured
+        # 2026-12-02: ~6 min full, target ~2 min fast.
+        run-external $NU $FORK_SCRIPT ...["--quit" "--fast"]
         print "✅ fork deployed — the app reopened; verify with /status (channel UP)"
     } catch { |err|
         print $"❌ fork deploy failed: ($err.msg)"
