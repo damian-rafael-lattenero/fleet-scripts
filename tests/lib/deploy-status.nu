@@ -4,6 +4,9 @@
 use std/assert
 use ../../lib/deploy-status.nu *
 
+# The fold's input, named once (the type-alias law).
+type PsRow = record<pid: int, ppid: int, cpu: float>
+
 # 1. the state table: not loaded wins, then RUNNING, then idle.
 assert equal (state-of false false) "not loaded"
 assert equal (state-of false true) "not loaded"
@@ -42,4 +45,34 @@ assert str contains $wrapped "Exception in"
 let pieces: list<string> = ($wrapped | split row " ")
 assert equal ($pieces | all {|p| ($p | str length) <= 35 }) true
 assert equal ($wrapped | str replace -a " " "") ("Exceptionin" + $token)
+
+# 6. THE JOB TABLE: ONE home, the REAL labels — the fork was the drift bug
+#    (this copy probed com.zcode.deploy-fork while the daemon arms
+#    com.zcode.bot-fork-deploy, so the job blocking a deploy read «idle»).
+assert equal ($JOBS | length) 4
+assert equal ($JOBS | where job == "fork" | get 0.label) "com.zcode.bot-fork-deploy"
+assert equal ($JOBS | where job == "brain" | get 0.label) "com.zcode.brain-deploy"
+assert equal ($JOBS | where job == "bot" | get 0.label) "com.zcode.bot-deploy"
+assert equal ($JOBS | where job == "whatsapp" | get 0.label) "com.zcode.wd-deploy"
+assert equal ($JOBS | where job == "fork" | get 0.log) "/Users/lattenero/.zcode/bot-kotlin/logs/deploy-fork.log"
+
+# 7. THE TREE FOLD: the job's children count (nu waits on pnpm/tsc while the
+#    build runs), and an unrelated process never does.
+let fixture: string = "  100     1   0.5
+  200   100  12.5
+  300   200  87.5
+  400     1  50.0"
+let rows: list<PsRow> = (ps-rows $fixture)
+assert equal ($rows | length) 4
+assert equal (cpu-of-tree $rows 100) 100.5
+assert equal (cpu-of-tree $rows 400) 50.0
+assert equal (cpu-of-tree $rows 999) 0.0
+assert equal (cpu-of-pid $rows 200) 12.5
+assert equal (cpu-of-pid $rows 999) 0.0
+
+# 8. THE DAEMON PORT: only the client's ESTABLISHED loopback pair names it; a
+#    LISTEN line is the daemon's own side, and garbage answers 0.
+assert equal (daemon-port-of "java 1 x 210u IPv6 x 0t0 TCP 127.0.0.1:59357->127.0.0.1:49423 (ESTABLISHED)") 49423
+assert equal (daemon-port-of "java 1 x 351u IPv6 x 0t0 TCP 127.0.0.1:49423 (LISTEN)") 0
+assert equal (daemon-port-of "") 0
 print "test_deploy_status ok"

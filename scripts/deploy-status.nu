@@ -10,19 +10,15 @@
 const LOG_FILE: string = "/Users/lattenero/Library/Logs/deploy-status.log"
 
 # The type aliases (the owner's 22/11 law): the shapes read once, the
-# signatures spell the name.
+# signatures spell the name. JOBS itself rides the lib — ONE table for both
+# consumers (the 3/12 drift put the wrong fork label in this copy).
 type DeployJob = record<job: string, label: string, log: string>
+type PsRow = record<pid: int, ppid: int, cpu: float>
 type JobStatus = record<job: string, state: string, pid: int, written: string, marker: string, last: string>
 
 # Nested script nu does NOT load config.nu — the owner's thin theme rides
 # the script itself (measured 21/11).
 $env.config.table.mode = "thin"
-const JOBS: list<DeployJob> = [
-    {job: "brain", label: "com.zcode.brain-deploy", log: "/Users/lattenero/.zcode/bot-kotlin/logs/deploy-brain.log"}
-    {job: "bot", label: "com.zcode.bot-deploy", log: "/Users/lattenero/.zcode/bot-kotlin/logs/deploy-daemon.log"}
-    {job: "whatsapp", label: "com.zcode.wd-deploy", log: "/Users/lattenero/.zcode/bot-kotlin/logs/deploy-whatsapp.log"}
-    {job: "fork", label: "com.zcode.deploy-fork", log: "/Users/lattenero/.zcode/bot-kotlin/logs/deploy-fork.log"}
-]
 
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
 use /Users/lattenero/Scripts/nushell-fp/mods/fmt.nu *
@@ -34,9 +30,35 @@ def emit [line: string]: nothing -> nothing {
     emit-to $LOG_FILE $line
 }
 
-def cpu-of [pid: int]: nothing -> float {
-    let out: record = (do { ^ps -p $pid -o %cpu= } | complete)
-    if $out.exit_code != 0 { 0.0 } else { ($out.stdout | str trim | into float) }
+# The client's daemon port: the wrapper's java child holds the ESTABLISHED
+# loopback socket, so the search is over the job's TREE (the nu script itself
+# has no socket — measured 3/12). 0 = this process is not a daemon client.
+def client-port-of [pid: int]: nothing -> int {
+    let probe: record = (do { ^lsof -nP -p $pid -a -iTCP } | complete)
+    if $probe.exit_code != 0 { return 0 }
+    (daemon-port-of $probe.stdout)
+}
+
+# The Gradle daemon a job's tree is a CLIENT of: the LISTENER on the client's
+# port is the pid doing the work (measured 3/12: the brain job at 0.0/0.0%
+# for 17 min while its daemon held 197% — detekt writes nothing, so neither
+# the pid nor the log mtime could answer). 0 = no daemon behind this job.
+def daemon-of [rows: list<PsRow>, root: int]: nothing -> int {
+    let ports: list<int> = (
+        tree-pids $rows $root | each {|p| client-port-of $p} | where {|port| $port > 0}
+    )
+    if ($ports | is-empty) { return 0 }
+    let listener: record = (do { ^lsof -nP $"-iTCP:($ports | last)" -sTCP:LISTEN -t } | complete)
+    let pid_text: string = ($listener.stdout | str trim)
+    if ($listener.exit_code != 0) or ($pid_text | is-empty) { return 0 }
+    ($pid_text | into int)
+}
+
+# One tick's progress proof: the job's TREE plus its daemon (the wrapper
+# delegates the build and waits at ~0%).
+def sample-cpu [pid: int]: nothing -> float {
+    let rows: list<PsRow> = (ps-rows (^ps -axo "pid=,ppid=,%cpu=" | str trim))
+    (cpu-of-tree $rows $pid) + (cpu-of-pid $rows (daemon-of $rows $pid))
 }
 
 def log-tail [log: string, n: int]: nothing -> list<string> {
@@ -55,9 +77,9 @@ def scan [uid: string, j: DeployJob]: nothing -> JobStatus {
     if $running {
         $pid = (pid-of $probe.stdout)
         if $pid > 0 {
-            let c1: float = (cpu-of $pid)
+            let c1: float = (sample-cpu $pid)
             sleep 2sec
-            let c2: float = (cpu-of $pid)
+            let c2: float = (sample-cpu $pid)
             $state = (cpu-verdict $c1 $c2)
         }
     }
