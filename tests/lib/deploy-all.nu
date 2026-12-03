@@ -79,4 +79,16 @@ assert equal (verdict-line $passed) "✅ fork     402s — log: /tmp/fork.log"
 let failed: LegVerdict = {leg: "bot", ok: false, code: 1, secs: 20, log: "/tmp/bot.log", tail: []}
 assert equal (verdict-line $failed) "❌ bot      20s (exit 1) — log: /tmp/bot.log"
 
+# 8. the fork-only --fast transform: one row changes, the other legs and the
+#    plan order stay exactly as planned.
+let plan_legs: DeployWave = [
+    {name: "fork", label: "f", script: "/x/f.nu", args: ["--quit"], kind: "pnpm"}
+    {name: "brain", label: "b", script: "/x/b.nu", args: [], kind: "gradle"}
+]
+let fast_legs: DeployWave = (with-fast $plan_legs true)
+assert equal $fast_legs.0.args ["--quit" "--fast"]
+assert equal $fast_legs.1.args []
+assert equal ((with-fast $plan_legs false).0.args) ["--quit"]
+assert equal ((with-fast $plan_legs true) | get name) ["fork" "brain"]
+
 print "lib/deploy-all ok"

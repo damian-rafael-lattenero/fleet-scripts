@@ -63,6 +63,13 @@ export def wave-body [legs: DeployWave, logdir: path, nu_bin: string, log_file: 
     $parts | flatten | str join (char nl)
 }
 
+# The fork-only --fast flag as a pure plan transform: the other legs have no
+# such concept, so exactly the fork row changes; the plan order stays.
+export def with-fast [legs: DeployWave, fast: bool]: nothing -> DeployWave {
+    if not $fast { return $legs }
+    $legs | each {|leg| if $leg.name == "fork" { $leg | update args ["--quit" "--fast"] } else { $leg } }
+}
+
 # The status file's own format (code + secs): a named parse; anything
 # malformed answers the never-finished sentinel (code -1, secs 0).
 export def status-parse [text: string]: nothing -> record<code: int, secs: int> {

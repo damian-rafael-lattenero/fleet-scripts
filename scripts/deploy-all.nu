@@ -30,7 +30,7 @@
 #
 # The canonical scripts live in their repos; this file only ORCHESTRATES
 # (zero duplicated logic); the wave accumulates EVERY failure before speaking.
-#   1/4 fork:     ~/Projects/ZCode/scripts/build-install.nu --quit
+#   1/4 fork:     ~/Projects/ZCode/scripts/build-install.nu --quit [--fast]
 #   2/4 brain:    ~/Projects/agent-brain/scripts/deploy-brain.nu
 #   3/4 bot:      ~/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu
 #   4/4 whatsapp: ~/Projects/whatsdigest-kt/scripts/deploy-daemon.nu
@@ -43,6 +43,7 @@
 #
 # Usage:
 #   fleet deploy-all --dry-run    # the wave plan; no leg runs (verification)
+#   fleet deploy-all --fast       # same wave, the fork leg builds the .app only
 #   fleet deploy-all              # the real wave (owner's call, from Ghostty)
 
 const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
@@ -102,10 +103,13 @@ export def wave [legs: DeployWave, logdir: path, nu_bin: string]: nothing -> lis
     }
 }
 
-def main [--dry-run]: nothing -> nothing {
+def main [--dry-run --fast]: nothing -> nothing {
+    # --fast is the FORK leg's flag: the other three legs have no such concept,
+    # so it changes exactly one row of the plan (build-install.nu --quit --fast).
+    let legs: DeployWave = (with-fast $LEGS $fast)
     if $dry_run {
         emit $"🧪 dry-run — the wave plan, nothing runs:"
-        for leg in $LEGS {
+        for leg in $legs {
             let args: string = ($leg.args | str join ' ')
             emit $"  ($leg.kind | fill -a left -w 7)($leg.name | fill -a left -w 9)($leg.label)"
             emit $"            ($NU) ($leg.script) ($args)"
@@ -113,10 +117,11 @@ def main [--dry-run]: nothing -> nothing {
         emit $"  tracks: pnpm runs ALONE — gradle chains inside one track, the journal lock serializes them"
         return
     }
-    emit $"🚀 the parallel wave — 4 legs, live output \(fork + brain + bot + whatsapp; the cost is the MAX, not the sum\)"
+    let fork_mode: string = (if $fast { " — fork --fast (app dir only)" } else { "" })
+    emit $"🚀 the parallel wave — 4 legs, live output \(fork + brain + bot + whatsapp; the cost is the MAX, not the sum\)($fork_mode)"
     emit $"   logs: ($LOGDIR)/<leg>.log — every line below is prefixed with its leg; the run log is ($LOG_FILE)"
     let t0: datetime = (date now)
-    let wave: LegVerdicts = (wave $LEGS $LOGDIR $NU)
+    let wave: LegVerdicts = (wave $legs $LOGDIR $NU)
     let total: string = ((date now) - $t0 | into string)
     emit $"── wave finished in ($total) ──"
     let failed: list<LegVerdict> = ($wave | where {|w| not $w.ok})

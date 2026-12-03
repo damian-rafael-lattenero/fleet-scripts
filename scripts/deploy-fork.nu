@@ -8,6 +8,10 @@
 # (pnpm → bundle → build ready → close → Fork installed). Honest warning:
 # the close kills the open ZCode sessions — save anything mid-flight.
 #
+#   fleet deploy-fork --fast   # local fast path: skip the unchanged agent
+#                              # prepare, build the .app only (no dmg/zip)
+#   fleet deploy-fork          # full build with the dmg/zip artifacts
+#
 # Golden rule: ONE deploy per change. If only a bot changed, it is enough
 # with deploy-bot (the ZCode mirror bot) or deploy-whatsapp (the WhatsApp
 # bot); if several changed, deploy-all.
@@ -27,19 +31,21 @@
 const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
 const FORK_SCRIPT: string = "/Users/lattenero/Projects/ZCode/scripts/build-install.nu"
 
-def main []: nothing -> nothing {
-    print $"🚀 (ansi cyan)fork: build-install --quit(ansi reset) \(build → closes ZCode → swap → reopens\)"
+def main [--fast]: nothing -> nothing {
+    let flags: list<string> = (if $fast { ["--quit" "--fast"] } else { ["--quit"] })
+    let mode: string = (if $fast { " --fast" } else { "" })
+    print $"🚀 (ansi cyan)fork: build-install --quit($mode)(ansi reset) \(build → closes ZCode → swap → reopens\)"
     try {
-        # The flag must ride as its OWN argument. 0.116.2-nightly does NOT
-        # spread a list arg (`run-external $NU $SCRIPT ["--quit"]` reaches the
-        # child as the literal string `["--quit"]` → `extra_positional`, build
-        # never starts, measured 17/11) and it REJECTS a bare quoted flag
-        # (`"--quit"` → rc 1). The spread operator is the form that works on
-        # both 0.116.2-nightly and 0.117 (verified live on both).
+        # The flags must ride as their OWN arguments. 0.116.2-nightly does NOT
+        # spread a list value written inline (`run-external $NU $SCRIPT ["--quit"]`
+        # reaches the child as the literal string `["--quit"]` → `extra_positional`,
+        # build never starts, measured 17/11) and it REJECTS a bare quoted flag
+        # (`"--quit"` → rc 1). The spread of a VARIABLE list is the form that works
+        # (verified live: `...$flags` reaches the child as separate args).
         # --fast: local deploy — skip the agent prepare when its inputs are
         # unchanged and build the .app only (no dmg/zip round trip). Measured
-        # 2026-12-02: ~6 min full, target ~2 min fast.
-        run-external $NU $FORK_SCRIPT ...["--quit" "--fast"]
+        # 2026-12-02: ~6 min full, ~2 min fast.
+        run-external $NU $FORK_SCRIPT ...$flags
         print "✅ fork deployed — the app reopened; verify with /status (channel UP)"
     } catch { |err|
         print $"❌ fork deploy failed: ($err.msg)"
