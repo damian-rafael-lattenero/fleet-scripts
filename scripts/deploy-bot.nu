@@ -11,6 +11,7 @@
 # another restart — six in 45 minutes was the 4/11 "bad connection".
 # Final verification: /status from the phone (channel UP).
 
+# long: a cold gradle build crosses 2 minutes — the 2-minute law
 const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
 const BOT_SCRIPT: string = "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu"
 

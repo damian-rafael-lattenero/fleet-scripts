@@ -30,6 +30,7 @@
 #
 # Every run appends to ~/Library/Logs/index-brain.log (the fleet contract).
 
+# long: 95 s warm (corpus 14 s + repos 68 s, measured 2026-12-05); a full re-embed is minutes
 const BIN: string = "/Users/lattenero/Projects/agent-brain/core/build/install/agent-brain/bin/agent-brain"
 const LOG_FILE: string = "/Users/lattenero/Library/Logs/index-brain.log"
 const COMPOSE: string = "/Users/lattenero/Projects/agent-brain/docker-compose.yml"
@@ -62,6 +63,16 @@ use ../lib/json-lines.nu json-or-null
 # One voice for stdout AND the run log — the shared mod does the work.
 def emit [line: string]: nothing -> nothing {
     emit-to $LOG_FILE $line
+}
+
+# The CLI needs the embedding key: a bare shell (and a launchd context) carries
+# no env, so read the durable file per call — the same relay health-check.nu
+# uses. Without it, index and the smokes die on "API key is not set".
+const KEY_FILE: string = "/Users/lattenero/.zcode/agent-brain/judge-api-key"
+
+def cli [args: list<string>]: nothing -> record {
+    let key: string = (if ($KEY_FILE | path exists) { open --raw $KEY_FILE | str trim } else { "" })
+    with-env {OPENCODE_API_KEY: $key, GLM_API_KEY: $key} { run-external $BIN ...$args | complete }
 }
 
 # ── the probes (pure reads: every external is parsed ONCE into a record) ──
@@ -237,7 +248,7 @@ def index-legs []: nothing -> list<IndexLeg> {
 def run-leg [leg: IndexLeg]: nothing -> LegResult {
     emit $"📚 indexing — ($leg.leg)…"
     let t0: datetime = (date now)
-    let r: record = (do { ^$BIN ...$leg.args } | complete)
+    let r: record = (cli $leg.args)
     let secs: int = ((((date now) - $t0) / 1sec) | into int)
     let ok: bool = ($r.exit_code == 0)
     let detail: string = (if $ok { "ok" } else { (fold-stderr $r | str substring 0..200) })
@@ -247,9 +258,9 @@ def run-leg [leg: IndexLeg]: nothing -> LegResult {
 }
 
 def verify-rows []: nothing -> list<VerifyRow> {
-    let q: record = (^$BIN query "nushell job recv timeout" --k 1 | complete)
-    let m: record = (^$BIN memory search "kap functional design" --k 1 | complete)
-    let b: record = (^$BIN bus status | complete)
+    let q: record = (cli ["query" "nushell job recv timeout" "--k" "1"])
+    let m: record = (cli ["memory" "search" "kap functional design" "--k" "1"])
+    let b: record = (cli ["bus" "status"])
     [
         {check: "rag query", ok: ($q.exit_code == 0), detail: (if $q.exit_code == 0 { "ok" } else { fold-stderr $q | str substring 0..120 })}
         {check: "memory search", ok: ($m.exit_code == 0), detail: (if $m.exit_code == 0 { "ok" } else { fold-stderr $m | str substring 0..120 })}
@@ -310,7 +321,7 @@ def main [--check]: nothing -> nothing {
     }
 
     if ($dead + $legFailures + $verifyFailures) > 0 {
-        emit $"🛑 FAIL — ($dead) dead layer(s) · ($legFailures) failed index leg(s) · ($verifyFailures) failed smoke(s)"
+        emit $"🛑 FAIL — ($dead) dead layers · ($legFailures) failed index legs · ($verifyFailures) failed smokes"
         exit 1
     }
     emit "✅ brain rebuilt — ladder green, index fresh, smokes green"

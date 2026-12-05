@@ -28,6 +28,7 @@
 #     (The "packageManager not detected" one WAS fixed at the source: the
 #     packageManager field in packages/desktop/package.json, damian cde054a8.)
 
+# long: ~2 min --fast, ~6-20 min full — the 2-minute law
 const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
 const FORK_SCRIPT: string = "/Users/lattenero/Projects/ZCode/scripts/build-install.nu"
 

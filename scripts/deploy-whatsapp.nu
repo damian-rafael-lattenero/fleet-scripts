@@ -10,6 +10,7 @@
 # Golden rule: ONE deploy per change. If the fork and/or the mirror bot
 # changed too, deploy-all carries them together.
 
+# long: a cold gradle build crosses 2 minutes — the 2-minute law
 const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
 const WHATSAPP_SCRIPT: string = "/Users/lattenero/Projects/whatsdigest-kt/scripts/deploy-daemon.nu"
 

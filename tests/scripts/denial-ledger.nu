@@ -199,6 +199,24 @@ let cases: list<Case> = [
         rule: 'caret-builtin', language: 'shell', target: '^str trim'
         says: 'EXTERNAL binaries only'
     }
+    {
+        name: 'law: a declared long verb', hook: 'nushell-law.nu'
+        payload: (bash-payload 'fleet deploy-brain')
+        rule: 'long-command', language: 'shell', target: 'fleet deploy-brain'
+        says: '2-minute law'
+    }
+    {
+        name: 'law: a declared long script', hook: 'nushell-law.nu'
+        payload: (bash-payload 'nu /Users/lattenero/Scripts/scripts/deploy-fork.nu')
+        rule: 'long-command', language: 'shell', target: 'nu /Users/lattenero/Scripts/scripts/deploy-fork.nu'
+        says: '2-minute law'
+    }
+    {
+        name: 'law: a foreign long external', hook: 'nushell-law.nu'
+        payload: (bash-payload 'gradle build')
+        rule: 'long-command', language: 'shell', target: 'gradle build'
+        says: '2-minute law'
+    }
 ]
 
 let clean: list<Clean> = [
@@ -213,6 +231,9 @@ let clean: list<Clean> = [
     {name: 'law: env interpolation is legal', hook: 'nushell-law.nu', payload: (bash-payload 'print $"($env.HOME)/x"')}
     {name: 'law: a dollar amount is legal', hook: 'nushell-law.nu', payload: (bash-payload 'print "costs $5"')}
     {name: 'law: sleep with a real unit below 10s is legal', hook: 'nushell-law.nu', payload: (bash-payload ('sl' + 'eep 2sec'))}
+    {name: 'law: the tab launch is the escape', hook: 'nushell-law.nu', payload: (bash-payload 'fleet tab deploy "fleet deploy-all"')}
+    {name: 'law: a dry-run stays in-session', hook: 'nushell-law.nu', payload: (bash-payload 'fleet deploy-all --dry-run')}
+    {name: 'law: naming a long script is not running it', hook: 'nushell-law.nu', payload: (bash-payload 'rg deploy-all.nu')}
 ]
 
 let tmp: path = ($"($env.TMPDIR? | default /tmp)/denial-ledger-(random uuid)")

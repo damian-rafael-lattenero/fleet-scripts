@@ -23,6 +23,7 @@
 # Run it from Ghostty (or anywhere) whenever you feel like it. Not before
 # every deploy — that is the whole point.
 
+# long: brew upgrade is minutes and unbounded — the 2-minute law
 const BREW: string = "/opt/homebrew/bin/brew"
 const FORK_ROOT: string = "/Users/lattenero/Projects/ZCode"
 const BOT_ROOT: string = "/Users/lattenero/Projects/zcode-bot-kotlin"

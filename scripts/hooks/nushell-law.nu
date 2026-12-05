@@ -25,6 +25,9 @@
 #   then-fi          — then/fi blocks : if (cond) { ... }
 #   test-bracket     — the bracket test : path exists
 #   caret-builtin    — the caret is for external binaries only
+#   long-command     — the 2-minute law: a command DECLARED long (the script's
+#                      own `# long:` header, or a known-long external) runs in
+#                      `fleet tab`, never in the tool
 #
 # WARN rows (teach, never block): sleep-sync — a sleep under 10 s followed by
 # more statements is the busy-wait shape; the event-bound law (fp-kb
@@ -85,6 +88,53 @@ def long-sleep [cmd: string]: nothing -> string {
   $offender
 }
 
+# ── the 2-minute law: a run DECLARED long leaves the tool ───────────────
+const SCRIPTS_DIR: path = '/Users/lattenero/Scripts/scripts'
+
+# A script declares itself long in its own header: `# long: <why>`. The scan
+# reads the first 60 lines only; a header it cannot read never blocks a
+# command (fail-open — a guard must not break legitimate work).
+def long-declared [p: path]: nothing -> bool {
+  if not ($p | path exists) { return false }
+  try {
+    (open --raw $p | lines | first 60 | any {|l| $l =~ '^#\s*long:' })
+  } catch { false }
+}
+
+# The reason a command is declared long: `fleet <verb>` or a nu-invoked script
+# whose header declares it, or a foreign pattern no script can carry. Anchored
+# at the command HEAD, so `rg deploy-all.nu` is a search, not a run.
+def long-reason [cmd: string]: nothing -> string {
+  let head: string = ($cmd | str trim)
+  let fv: string = ($head | parse -r '^fleet\s+(?<v>[a-z][a-z0-9-]*)' | get -o 0.v | default '')
+  if ($fv | is-not-empty) and (long-declared ($SCRIPTS_DIR | path join $"($fv).nu")) {
+    return $"fleet ($fv)"
+  }
+  let words: list<string> = ($head | split row ' ' | where {|w| not ($w | is-empty) })
+  # the caret only marks an external for nu; the scan sees the bare binary
+  let first: string = (($words | get -o 0 | default '') | str replace --regex '^\^' '')
+  let second: string = ($words | skip 1 | where {|w| not ($w | str starts-with '-') } | get -o 0 | default '')
+  let rows: list<record<when: closure, pick: closure>> = [
+    {when: {|| ($first | path parse | get extension | default '') == 'nu'}, pick: {|| $first}}
+    {when: {|| $first =~ '(^|/)nu(-nightly)?$'}, pick: {|| $second}}
+    {when: {|| true}, pick: {|| ''}}
+  ]
+  let script: string = ($rows | where {|r| do $r.when } | first | get pick | do $in)
+  if ($script | str ends-with '.nu') and (long-declared ($script | str replace --regex '^~' $env.HOME | path expand)) {
+    return $script
+  }
+  let foreign: list<string> = [
+    '\bgradlew?\s+(?:\S+\s+)*(?:build|test|assemble|installDist|shadowJar|clean)\b'
+    '\bpnpm\s+(?:install|i|add|build)\b'
+    '\bdocker\s+(?:compose\s+)?(?:build|up)\b'
+    '\bgit\s+clone\b'
+    '\bbrew\s+(?:upgrade|update)\b'
+    '\bollama\s+pull\b'
+    '\bagent-brain\s+(?:index|index-repos)\b'
+  ]
+  ($foreign | where {|r| $head =~ $r } | first | default '')
+}
+
 # The deny table, row order = precedence: bash escapes first, then the laws
 # the parser cannot teach, then the bash habits that are never valid nushell.
 # Each closure takes the command as its argument.
@@ -99,6 +149,13 @@ def deny-rules []: nothing -> list<DenyRule> {
     {name: 'blind-sleep'
      when: {|c: string| (long-sleep $c) | is-not-empty }
      says: "⛔ Reactive law: blind sleep is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` (the timeout raises; wrap in try/catch) or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."}
+    {name: 'long-command'
+     when: {|c: string|
+        let head: string = ($c | str trim)
+        let exempt: bool = (($head =~ '^fleet\s+tab\b') or ($c =~ '--dry-run'))
+        (not $exempt) and ((long-reason $c) | is-not-empty)
+     }
+     says: "⛔ The 2-minute law (owner 2026-12-05): a run that may exceed the Bash tool's 120 s budget never runs in the tool — a ZCode hang or restart kills its child tree and the work is lost. Retry as `fleet tab <label> \"<the same command>\"`: the Ghostty tab owns the process, and `fleet tab status <label>` / `fleet tab read <label>` bring the outcome back. A `--dry-run` may stay in-session."}
     {name: 'paren-let'
      when: {|c: string| $c =~ '(?m)\(\s*let\b' }
      says: ("⛔ Paren-wrapped `let` law: `let` is a statement in Nushell — (le" + "t x = ...) is ALWAYS a parse error. THE fix: keep `let` at top level; the moment a payload needs a second binding, STOP and write a .nu script file. Retry as a script.")}
@@ -189,12 +246,13 @@ def main [--log: path = $DENIALS]: string -> nothing {
   if not ($hits | is-empty) {
     let hit: DenyRule = ($hits | first)
     log-denial $log $sid 'nushell-law' $hit.name 'shell' $cmd
-    if $hit.name == 'blind-sleep' {
-      let sl: string = (long-sleep $cmd)
-      print -e $"⛔ Reactive law: blind sleep ($sl) is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises an error, wrap it in try/catch — or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."
-    } else {
-      print -e $hit.says
-    }
+    let sl: string = (long-sleep $cmd)
+    let msg: string = (match $hit.name {
+      'long-command' => ("⛔ Declared long: " + (long-reason $cmd) + (char nl) + $hit.says)
+      'blind-sleep' => $"⛔ Reactive law: blind sleep ($sl) is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises an error, wrap it in try/catch — or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."
+      _ => $hit.says
+    })
+    print -e $msg
     exit 2
   }
 

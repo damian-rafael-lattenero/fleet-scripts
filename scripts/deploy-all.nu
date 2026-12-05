@@ -46,6 +46,7 @@
 #   fleet deploy-all --fast       # same wave, the fork leg builds the .app only
 #   fleet deploy-all              # the real wave (owner's call, from Ghostty)
 
+# long: 342 s measured (fork leg, 2026-12-05) — a cold build is 15-20 min
 const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
 const LOGDIR: string = "/tmp/deploy-all"
 const LOG_FILE: string = "/Users/lattenero/Library/Logs/deploy-all.log"
