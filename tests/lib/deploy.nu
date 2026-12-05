@@ -47,7 +47,7 @@ let hb: path = ($tmp | path join "hb-state")
 let zconn: path = ($tmp | path join "zconn.json")
 "1" | save -f --raw $hb
 "{}" | save -f --raw $zconn
-let mtime: int = (^stat -f %m $hb | str trim | into int)
+let mtime: int = ((ls -l $hb | get 0.modified | into int) // 1_000_000_000)
 assert equal (fresh? $hb 0) true
 assert equal (fresh? $hb ($mtime + 60)) false               # stale file
 assert equal (fresh? ($tmp | path join "absent") 0) false

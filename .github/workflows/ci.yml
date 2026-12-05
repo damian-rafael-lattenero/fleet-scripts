@@ -19,13 +19,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The hub's committed imports use its canonical path because the live
-      # hook and fleet entry points are symlinks into this repository. Run CI
-      # at that same path so it proves the scripts as they are actually called.
+      # The hub's committed imports and coverage declarations use its canonical
+      # path because the live hook and fleet entry points are symlinks into this
+      # repository. Materialize the checkout there so every scanned path is the
+      # same path the tests declare.
       - name: Recreate the hub's canonical path
         run: |
           sudo mkdir -p /Users/lattenero
-          sudo ln -sfn "$GITHUB_WORKSPACE" /Users/lattenero/Scripts
+          sudo cp -a "$GITHUB_WORKSPACE" /Users/lattenero/Scripts
 
       - name: Install Nushell (stable 0.117.0) + bat
         run: |
@@ -41,4 +42,5 @@ jobs:
           bat --version
 
       - name: The gate (nu test.nu --ci)
-        run: nu /Users/lattenero/Scripts/test.nu --ci
+        working-directory: /Users/lattenero/Scripts
+        run: nu test.nu --ci

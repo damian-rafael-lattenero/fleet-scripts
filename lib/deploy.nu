@@ -142,7 +142,9 @@ export def tail-lines [path: string, count: int]: nothing -> list<string> {
 # (bot 2/11) and a log from a previous run (whatsapp 22/11) — freshness is
 # the whole question.
 export def fresh? [path: path, since: int]: nothing -> bool {
-    (($path | path type) == "file") and ((^stat -f %m $path | str trim | into int) >= $since)
+    if (($path | path type) != "file") { return false }
+    let modified: int = (ls -l $path | get 0.modified | into int)
+    $modified >= ($since * 1_000_000_000)
 }
 
 # The arming predicate: a FRESH heartbeat + zconn state present.
