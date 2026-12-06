@@ -73,4 +73,22 @@ assert equal (($purityHits | where {|f| $f.rule == 'purity-unclassified'} | firs
 let plain: list<NuFinding> = (findings-of '/x/p.nu' 'def open-one []: nothing -> nothing { }')
 assert equal (count-by $plain 'purity-unclassified') 0 'a file without the opt-in is not purity-checked'
 
+# 7. the boundary exemption: the gate's sanctioned untrusted-data entry is not
+# debt, while an executable weak binding stays flagged even under a boundary
+# comment.
+let boundarySource: string = ([
+    '# boundary: one untrusted payload from an external process'
+    'type Payload = any'
+    'def use-it [p: Payload]: nothing -> nothing { }'
+] | str join (char nl))
+let boundaryHits: list<NuFinding> = (findings-of '/x/b.nu' $boundarySource)
+assert equal (count-by $boundaryHits 'weak-any') 0 'a boundary alias is exempt'
+assert equal (count-by $boundaryHits 'alias-weak') 0 'the alias rule agrees with the gate'
+let executableWeak: string = ([
+    '# boundary: irrelevant above a binding'
+    'let x: any = 1'
+] | str join (char nl))
+let executableHits: list<NuFinding> = (findings-of '/x/b.nu' $executableWeak)
+assert equal (count-by $executableHits 'weak-any') 1 'an executable any is never exempt'
+
 print 'lib/nu-code-laws ok — masking, alias exemptions, purity classification and every debt family hold'

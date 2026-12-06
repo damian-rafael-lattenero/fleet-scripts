@@ -165,8 +165,26 @@ def purity-findings [path: SourcePath, source: SourceText]: nothing -> list<NuFi
     | flatten
 }
 
+def boundary-line? [lines: list<SourceLine>, line: LineNumber]: nothing -> bool {
+    if $line <= 1 { return false }
+    let prior: SourceLine = ($lines | get ($line - 2) | str trim)
+    ($prior | str starts-with '# boundary:')
+}
+
+# The hook already treats `# boundary: reason` + `type Payload = any` as the
+# ONE sanctioned entry for untrusted data; the scanner must agree, or the
+# backlog reports the gate's accepted mechanism as debt.
+def boundary-finding? [lines: list<SourceLine>, f: NuFinding]: nothing -> bool {
+    if not (($f.rule == 'weak-any') or ($f.rule == 'alias-weak')) { return false }
+    let raw: SourceLine = (($lines | get ($f.line - 1)) | str trim)
+    let isAlias: bool = (($raw | str starts-with 'type ') or ($raw | str starts-with 'export type '))
+    $isAlias and (boundary-line? $lines $f.line)
+}
+
 export def findings-of [path: SourcePath, source: SourceText]: nothing -> list<NuFinding> {
-    (code-lines $source | each {|row| line-findings $path $row} | flatten) ++ (purity-findings $path $source)
+    let lines: list<SourceLine> = ($source | lines)
+    let raw: list<NuFinding> = ((code-lines $source | each {|row| line-findings $path $row} | flatten) ++ (purity-findings $path $source))
+    $raw | where {|f| not (boundary-finding? $lines $f) }
 }
 
 export def count-by [findings: list<NuFinding>, rule: RuleId]: nothing -> FindingCount {
