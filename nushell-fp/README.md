@@ -53,12 +53,6 @@ production importers and were removed with their `any` signatures.
 erases it: readiness is a completion event, or the script fails fast and the
 supervisor retries. No new caller may import it.
 
-### highlight.nu — terminal syntax highlighting
-
-The live Nushell `config.nu` imports this module for `hl` and `out`. It stays
-until its display ADT loses `any`; the shell config is then updated in the
-same unit.
-
 ### telegram.nu — the deploy announce rung
 
 | function | summary |
@@ -77,6 +71,11 @@ decision is to eliminate `any`: unused abstractions are deleted, not kept.
 replaced at those sites by concrete `oneof<DocStats, nothing>`,
 `oneof<Snapshot, nothing>`, and a flat `LabelVerdict`; the generic ADT and its
 example were then deleted.
+
+`highlight.nu` followed: rendering arbitrary pipeline values cannot be typed
+without `any`. Its only consumer was the live `config.nu` `hl`/`out` helpers;
+that import was removed with a backup and the shell now uses builtin
+`nu-highlight`, `bat` and `to nuon` directly.
 
 The only remaining example, `examples/option-chain.nu`, demonstrates the
 Option ADT and is rewritten with concrete types when `types.nu` migrates.
