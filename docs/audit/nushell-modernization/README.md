@@ -13,11 +13,11 @@ or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 296 | 21,880 |
-| Canonical tests | 90 | 5,678 |
+| Canonical source | 297 | 22,376 |
+| Canonical tests | 92 | 5,791 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 212 |
-| **Canonical total** | **388** | **27,770** |
+| **Canonical total** | **391** | **28,379** |
 | Inventory-only | 409 | — |
 | Unclassified | 0 | — |
 
@@ -25,29 +25,28 @@ Inventory-only: 277 worktree copies, 102 ephemeral `.zcode/workspace|tmp`
 scripts, 12 installed hook symlinks, 15 vendored copies, 3 archives. They are
 discovered and counted, never edit targets.
 
-Canonical files by owner: `Scripts` 173 · `pg-base` 77 · `canonical-drills`
+Canonical files by owner: `Scripts` 176 · `pg-base` 77 · `canonical-drills`
 50 · `agent-brain` 29 · `zcode-bot-kotlin` 16 · `ZCode` 10 · `.zcode` 8 ·
 `.agents` 7 · `bot` 4 · `whatsdigest-kt` 3 · `nushell-kb/notes` 3 · `kap` 3 ·
 `cv` 2 · Nushell config 2 · `zcode-diff-ask` 1.
 
 ## Current findings
 
-**1,336 raw candidates across 240 canonical files.**
+**1,271 raw candidates across 235 canonical files.**
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `record-bare` | design review | 543 |
-| `process-exit` | edge review | 143 |
-| `weak-any` | generic elimination | 133 |
+| `record-bare` | design review | 506 |
+| `process-exit` | edge review | 144 |
+| `weak-any` | generic elimination | 121 |
 | `ambient-effect` | effects | 111 |
-| `reassignment` | purity | 109 |
-| `for-loop` | purity | 83 |
-| `record-inline` | design review | 77 |
+| `reassignment` | purity | 108 |
+| `for-loop` | purity | 81 |
+| `record-inline` | design review | 67 |
 | `error-throw` | edge review | 65 |
-| `mutation` | purity | 47 |
+| `mutation` | purity | 46 |
 | `polling` | reactive | 18 |
 | `sleep` | reactive | 3 |
-| `alias-weak` | design review | 3 |
 | `alias-nested` | design review | 1 |
 
 Top files by raw count: `scripts/zcode-original.nu` 43,

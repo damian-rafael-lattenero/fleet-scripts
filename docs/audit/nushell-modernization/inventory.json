@@ -116,7 +116,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 173,
+    "lines": 227,
     "scope": "inventory"
   },
   {
@@ -124,7 +124,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 41,
+    "lines": 60,
     "scope": "inventory"
   },
   {
@@ -132,7 +132,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 147,
+    "lines": 183,
     "scope": "inventory"
   },
   {
@@ -140,7 +140,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 59,
+    "lines": 103,
     "scope": "inventory"
   },
   {
@@ -156,7 +156,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 287,
+    "lines": 343,
     "scope": "inventory"
   },
   {
@@ -164,7 +164,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 243,
+    "lines": 306,
     "scope": "inventory"
   },
   {
@@ -172,7 +172,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 78,
+    "lines": 111,
     "scope": "inventory"
   },
   {
@@ -180,7 +180,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 66,
+    "lines": 96,
     "scope": "inventory"
   },
   {
@@ -188,7 +188,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 60,
+    "lines": 55,
     "scope": "inventory"
   },
   {
@@ -196,7 +196,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 77,
+    "lines": 112,
     "scope": "inventory"
   },
   {
@@ -204,7 +204,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 158,
+    "lines": 196,
     "scope": "inventory"
   },
   {
@@ -5148,7 +5148,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 29,
+    "lines": 51,
     "scope": "canonical"
   },
   {
@@ -5188,7 +5188,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 174,
+    "lines": 192,
     "scope": "canonical"
   },
   {
@@ -5221,6 +5221,14 @@
     "kind": "source",
     "tracked": "tracked",
     "lines": 44,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/session-memory.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 53,
     "scope": "canonical"
   },
   {
@@ -5588,7 +5596,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 173,
+    "lines": 227,
     "scope": "canonical"
   },
   {
@@ -5596,7 +5604,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 41,
+    "lines": 60,
     "scope": "canonical"
   },
   {
@@ -5604,7 +5612,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 147,
+    "lines": 183,
     "scope": "canonical"
   },
   {
@@ -5612,7 +5620,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 59,
+    "lines": 103,
     "scope": "canonical"
   },
   {
@@ -5628,7 +5636,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 287,
+    "lines": 343,
     "scope": "canonical"
   },
   {
@@ -5636,7 +5644,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 243,
+    "lines": 306,
     "scope": "canonical"
   },
   {
@@ -5644,7 +5652,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 78,
+    "lines": 111,
     "scope": "canonical"
   },
   {
@@ -5652,7 +5660,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 66,
+    "lines": 96,
     "scope": "canonical"
   },
   {
@@ -5660,7 +5668,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 60,
+    "lines": 55,
     "scope": "canonical"
   },
   {
@@ -5668,7 +5676,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 77,
+    "lines": 112,
     "scope": "canonical"
   },
   {
@@ -5676,7 +5684,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 158,
+    "lines": 196,
     "scope": "canonical"
   },
   {
@@ -6044,7 +6052,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 76,
+    "lines": 94,
     "scope": "canonical"
   },
   {
@@ -6077,6 +6085,14 @@
     "kind": "test",
     "tracked": "tracked",
     "lines": 37,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/session-memory.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 29,
     "scope": "canonical"
   },
   {
@@ -6365,6 +6381,14 @@
     "kind": "test",
     "tracked": "tracked",
     "lines": 48,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/write-guard.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 66,
     "scope": "canonical"
   },
   {
