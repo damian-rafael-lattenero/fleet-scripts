@@ -31,6 +31,20 @@ def run-all [tests: list<string>]: nothing -> list<string> {
     } | where {|s| $s != null}
 }
 
+# The unit+e2e coverage law reports every full battery; its --check mode gates
+# only after the corpus is migrated with # kind declarations.
+def coverage-report [root: path]: nothing -> nothing {
+    let script: path = (local-path $root 'scripts/test-laws.nu')
+    let run = (do { ^$nu.current-exe $script --json } | complete)
+    if $run.exit_code != 0 {
+        print 'test coverage law: report unavailable'
+        return
+    }
+    let gaps = (try { $run.stdout | from json } catch { [] })
+    let rows: string = (if (($gaps | describe) | str starts-with 'list') { ($gaps | length | into string) } else { '?' })
+    print $"test coverage law: ($rows) production gap\(s\) — report mode; --check flips after migration"
+}
+
 def main [--ci]: nothing -> nothing {
     let root: path = (($SELF | path expand) | path dirname)
     let fp: path = (local-path $root 'nushell-fp')
@@ -73,6 +87,8 @@ def main [--ci]: nothing -> nothing {
     if not ($machine_failures | is-empty) {
         error make {msg: ("failing repo test scripts: " + ($machine_failures | str join ", "))}
     }
+
+    if not $ci { coverage-report $root }
 
     print $"ALL GREEN — ($own_tests | length) hub+fp tests, ($machine_tests | length) repo tests, ($modules | length) modules, ($scripts | length) scripts"
 }
