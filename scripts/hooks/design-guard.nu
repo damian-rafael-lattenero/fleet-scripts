@@ -27,30 +27,32 @@ const LADDER: string = '🪜 DENOTATIONAL LADDER — design this, do not code it
 # The new-file extensions worth a Ladder (the fleet's source surfaces).
 const SOURCE_EXT: list<string> = [".nu" ".kt" ".kts" ".ts" ".tsx" ".mjs" ".js" ".py" ".hs"]
 
-# The LIVE CANON (U9): at a Haskell design moment the Ladder is joined by the
-# Canon's own hits for the concept — rag-guard's job-budget mechanism, 5 s
-# deadline, fail-open (a slow brain delays no design). The words come from
-# the file's name: EitherAndErrors.hs queries "either errors law canon".
-const CANON_BIN: string = '/Users/lattenero/Projects/agent-brain/core/build/install/agent-brain/bin/agent-brain'
-const CANON_BUDGET: duration = 5sec
+# The shared query helper owns the HTTP deadline and the fail-silent boundary.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib/brain-query.nu')
+
+const CANON_BUDGET: duration = 12sec
+const PROMPT_BUDGET: duration = 12sec
+const LEDGER: path = '/Users/lattenero/.zcode/hooks/state/rag-guard.tsv'
 
 def canon-hits [stem: string]: nothing -> string {
     let words: string = ($stem | str replace -a -r '(?<=[a-z])(?=[A-Z])' ' ' | str lowercase)
-    let tag: int = (random int 1..100000)
-    let id: int = (job spawn --description 'design-guard canon query' {
-        ^$CANON_BIN query $"($words) law canon" --k 3 | complete | job send 0 --tag $tag
-    })
-    let run: record = (try { job recv --tag $tag --timeout $CANON_BUDGET } catch {
-        job kill $id
-        { exit_code: 124, stdout: '', stderr: 'deadline exceeded' }
-    })
-    let parsed: any = (try { $run.stdout | from json } catch { {} })
-    let hits: list<record> = ($parsed | get -o hits | default [])
-    let titles: list<string> = ($hits | each {|h| $"· ($h.title) — ($h.uri)" })
+    let hits: list<LawHit> = (query-brain $"($words) law canon" 3 $CANON_BUDGET)
+    let titles: string = (format-titles $hits)
     if ($titles | is-empty) { '' } else {
         $"CANON NOW — top hits for this concept:
-($titles | str join "\n")"
+($titles)"
     }
+}
+
+# At the design prompt itself, retrieve the laws that match the question.
+# The prompt is never logged; the audit target is the literal word "prompt".
+def design-laws [prompt: string]: nothing -> string {
+    let started: datetime = (date now)
+    let hits: list<LawHit> = (law-hits $prompt 12 2 $PROMPT_BUDGET)
+    let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)
+    audit $LEDGER 'prompt' ($hits | length) $latencyMs (not ($hits | is-empty))
+    format-laws $hits
 }
 
 # THE design-intent classifier, PURE (testable without a prompt): the
@@ -104,7 +106,7 @@ def main []: string -> nothing {
     let event: string = ($payload | get -o hook_event_name | default '')
     if $event == 'UserPromptSubmit' {
         let prompt: string = ($payload | get -o prompt | default '')
-        if (design-intent? $prompt) { serve 'UserPromptSubmit' }
+        if (design-intent? $prompt) { serve 'UserPromptSubmit' (design-laws $prompt) }
         exit 0
     }
     if $event == 'PreToolUse' {
