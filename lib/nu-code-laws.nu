@@ -31,7 +31,7 @@ export type Rule = record<id: RuleId, severity: Severity, pattern: Pattern, disp
 # definition is the FIX for an inline shape, so the record-inline rules skip
 # those lines while weak/nested alias rules still inspect them.
 export const RULES: list<Rule> = [
-    {id: 'weak-any', severity: 'high', pattern: '\bany\b', disposition: 'generic-elimination', applies: 'all'}
+    {id: 'weak-any', severity: 'high', pattern: '(:|->|=|<)\s*any\b', disposition: 'generic-elimination', applies: 'all'}
     {id: 'record-inline', severity: 'high', pattern: '(->|:)\s*(record|table)\s*<|\blist\s*<\s*record\s*<', disposition: 'design-review', applies: 'non-alias'}
     {id: 'record-bare', severity: 'high', pattern: '(->|:)\s*(record|table|list)\b(?!\s*<)', disposition: 'design-review', applies: 'non-alias'}
     {id: 'alias-weak', severity: 'high', pattern: '^\s*(export\s+)?type\s+\w+\s*=\s*(any|record|table|list)\s*$', disposition: 'design-review', applies: 'all'}

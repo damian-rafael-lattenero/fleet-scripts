@@ -31,6 +31,7 @@ let source: string = ([
     '# any mut record in a comment'
     "print 'any mut record in a string'"
     'let r: record<a: int> = {a: 1}'
+    '$xs | any {|x| $x > 0}'
 ] | str join (char nl))
 let hits: list<NuFinding> = (findings-of '/x/a.nu' $source)
 assert equal (count-by $hits 'weak-any') 2 'two executable any occurrences'
