@@ -12,32 +12,66 @@
 # - payload.reply carries the reply — mandatory for the memory worker (P3);
 # - silence when the reply is empty (silence is data), one tiny log line either
 #   way (no reply content in the log — it goes only to the bus).
+#
+# aliases: strict
+# purity: strict
 
-const BUS: string = '/Users/lattenero/.zcode/agent-brain/bus-events.jsonl'
-const LOG: string = '/Users/lattenero/.zcode/hooks/logs/session-learn.jsonl'
-const REPLY_CAP: int = 8000
+export type BusPath = string
+export type LogPath = string
+export type TapPath = string
+export type ReplyCap = int
+export type SelfPath = path
+export type HookInput = string
+export type ReplyText = string
+export type SessionId = string
+export type WorkspaceText = string
+export type Description = string
+export type Chars = int
+export type EpochMs = int
+export type Timestamp = string
+export type EventId = string
+export type Kind = string
+export type TurnId = string
+export type Title = string
+export type ModelName = string
+export type WhyText = string
+export type StartedAt = datetime
+export type LatencyMs = int
+export type BusPayload = record<reply: ReplyText, title: Title, model: ModelName>
+export type BusEvent = record<id: EventId, ts: Timestamp, kind: Kind, sid: SessionId, turn: TurnId, source: string, payload: BusPayload>
+export type StopTap = record<type: string, sid: SessionId, cwd: WorkspaceText, prompt: string, reply: ReplyText, at: Timestamp>
+export type EmptyLog = record<at: EpochMs, sid: SessionId, chars: Chars, published: bool, why: WhyText>
+export type PublishLog = record<at: EpochMs, sid: SessionId, chars: Chars, published: bool>
+
+# boundary: the harness's Stop event is JSON on stdin; the record shape is checked before any field is read.
+export type HookPayload = any
+
+const BUS: BusPath = '/Users/lattenero/.zcode/agent-brain/bus-events.jsonl'
+const LOG: LogPath = '/Users/lattenero/.zcode/hooks/logs/session-learn.jsonl'
+const REPLY_CAP: ReplyCap = 8000
 # The diff-ask turn inbox: folded in from turn-tap.nu (one Stop process, two
 # destinations) — the panel's data shape is unchanged.
-const TAP: string = '/Users/lattenero/.zcode/diff-ask/turn-events.jsonl'
+const TAP: TapPath = '/Users/lattenero/.zcode/diff-ask/turn-events.jsonl'
 
 # The trace boundary: the Stop event closes the prompt it learned from.
-const SELF: path = (path self)
+const SELF: SelfPath = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
-def learn [payload: record]: nothing -> nothing {
-  let reply: string = ($payload | get -o last_assistant_message | default '')
-  let sid: string = ($payload | get -o session_id | default '')
-  let ws: string = ($payload | get -o cwd | default '')
-  let chars: int = ($reply | str trim | str length)
-  let now: int = (date now | into int) // 1_000_000 # epoch ms — into int is ns
+# effect: filesystem, random, date, trace — one turn, two journals
+def learn [payload: HookPayload]: nothing -> nothing {
+  let reply: ReplyText = ($payload | get -o last_assistant_message | default '')
+  let sid: SessionId = ($payload | get -o session_id | default '')
+  let ws: WorkspaceText = ($payload | get -o cwd | default '')
+  let chars: Chars = ($reply | str trim | str length)
+  let now: EpochMs = (date now | into int) // 1_000_000 # epoch ms — into int is ns
   if $chars == 0 {
-    (({at: $now, sid: $sid, chars: 0, published: false, why: 'empty reply'} | to json -r) + (char newline))
-    | save --append $LOG
+    let emptyLog: EmptyLog = {at: $now, sid: $sid, chars: 0, published: false, why: 'empty reply'}
+    (($emptyLog | to json -r) + (char newline)) | save --append $LOG
     trace-stop $sid false 0 'empty reply — nothing published'
     return
   }
-  let started: datetime = (date now)
-  let evt: record = {
+  let started: StartedAt = (date now)
+  let evt: BusEvent = {
     id: (random uuid | str replace -a '-' '')
     ts: (date now | date to-timezone UTC | format date '%Y-%m-%dT%H:%M:%S%.3fZ')
     kind: 'turn.completed'
@@ -53,7 +87,7 @@ def learn [payload: record]: nothing -> nothing {
   (($evt | to json -r) + (char newline)) | save --append $BUS
   # The diff-ask tap: the same stop line turn-tap wrote, now from the same
   # process that learns the reply.
-  let stopTap: record = {
+  let stopTap: StopTap = {
     type: 'stop'
     sid: $sid
     cwd: $ws
@@ -63,15 +97,16 @@ def learn [payload: record]: nothing -> nothing {
   }
   (($stopTap | to json -r) + (char newline)) | save --append $TAP
   trace-event $sid 'session-learn' 'tap' 'diff-ask' --chars $chars --text 'turn forwarded to the diff-ask turn index'
-  (({at: $now, sid: $sid, chars: $chars, published: true} | to json -r) + (char newline))
-  | save --append $LOG
-  let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)
+  let published: PublishLog = {at: $now, sid: $sid, chars: $chars, published: true}
+  (($published | to json -r) + (char newline)) | save --append $LOG
+  let latencyMs: LatencyMs = ((((date now) - $started) / 1ms) | math floor)
   trace-stop $sid true $chars ($reply | str substring 0..$REPLY_CAP) --latency $latencyMs
 }
 
-def main []: string -> nothing {
-  try {
-    let payload: record = ($in | from json)
-    learn $payload
-  } catch {|e| null }
+# effect: stdin, filesystem, trace — never break a turn
+def main []: HookInput -> nothing {
+  let raw: HookPayload = (try { $in | from json } catch { null })
+  let d: Description = ($raw | describe)
+  if not ($d starts-with 'record') { return }
+  learn $raw
 }
