@@ -65,6 +65,7 @@ def learn [payload: record]: nothing -> nothing {
     }
   }
   (($evt | to json -r) + (char newline)) | save --append $BUS
+  trace-event $sid 'prompt-learn' 'learn' 'bus' --chars $chars --text 'user.prompt published to the brain bus'
   (({at: $now, sid: $sid, chars: $chars, published: true} | to json -r) + (char newline))
   | save --append $LOG
 }
