@@ -13,11 +13,11 @@ or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 298 | 22,426 |
-| Canonical tests | 93 | 5,803 |
+| Canonical source | 298 | 22,481 |
+| Canonical tests | 93 | 5,808 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 212 |
-| **Canonical total** | **393** | **28,441** |
+| **Canonical total** | **393** | **28,501** |
 | Inventory-only | 409 | — |
 | Unclassified | 0 | — |
 
@@ -32,20 +32,20 @@ Canonical files by owner: `Scripts` 178 · `pg-base` 77 · `canonical-drills`
 
 ## Current findings
 
-**1,243 raw candidates across 237 canonical files.**
+**1,202 raw candidates across 237 canonical files.**
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `record-bare` | design review | 483 |
+| `record-bare` | design review | 450 |
 | `process-exit` | edge review | 144 |
 | `weak-any` | generic elimination | 121 |
 | `ambient-effect` | effects | 115 |
-| `reassignment` | purity | 106 |
-| `for-loop` | purity | 79 |
+| `reassignment` | purity | 104 |
+| `for-loop` | purity | 77 |
 | `record-inline` | design review | 67 |
 | `error-throw` | edge review | 65 |
-| `mutation` | purity | 42 |
-| `polling` | reactive | 17 |
+| `mutation` | purity | 39 |
+| `polling` | reactive | 16 |
 | `sleep` | reactive | 3 |
 | `alias-nested` | design review | 1 |
 
@@ -53,7 +53,7 @@ Top files by raw count: `scripts/zcode-original.nu` 43,
 `.agents/.../healthcheck.nu` 41, `zcode-bot-kotlin/scripts/watchdog-check.nu`
 38, `tests/scripts/kotlin-law.nu` 35,
 `zcode-bot-kotlin/scripts/auth-sentinel.nu` 28, `lib/brain-baseline.nu` 27,
-`agent-brain/scripts/health-check.nu` 23.
+`scripts/secret-scan.nu` 20.
 
 The complete per-file/per-line list is `backlog.json`; `inventory.json` holds
 the coverage universe. Do not trust a line after an edit: regenerate first.
