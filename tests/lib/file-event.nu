@@ -1,6 +1,7 @@
 # tests/lib/file-event.nu — the creation-event wait: immediate when the file
 # exists, true when the creation arrives inside the budget, false when the
 # deadline expires. No probe loop: the fixture creates the file from a job.
+# kind: unit
 use std/assert
 use ../../lib/file-event.nu *
 

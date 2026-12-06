@@ -1,6 +1,7 @@
 # tests/lib/docker-event.nu — the two status predicates behind the health
 # wait. Exact matching is the law: "health_status: unhealthy" CONTAINS
 # "healthy", and a substring check once passed a sick container.
+# kind: unit
 use std/assert
 use ../../lib/docker-event.nu *
 

@@ -3,6 +3,7 @@
 # wrong JSON path reads as "not read" and denies every existing-file write
 # (measured 6/12 — the strict migration said $.status, the store says
 # $.state.status, and the live guard blocked its own repair).
+# kind: unit
 use std/assert
 use /Users/lattenero/Scripts/scripts/hooks/write-guard.nu [latest-state, decide, message, resolve-path, StateRecord]
 

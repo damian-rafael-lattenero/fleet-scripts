@@ -16,6 +16,7 @@ export type JobId = int
 export def await-created [target: TargetPath, budget: Budget]: nothing -> EventFlag {
     if ($target | path exists) { return true }
     let dir: TargetPath = ($target | path dirname)
+    if not ($dir | path exists) { return false }
     let name: NameText = ($target | path basename)
     let watcher: JobId = (job spawn --auto-kill { watch $dir | where {|e| ($e.path | path basename) == $name} | first | default null | if ($in != null) { job send 0 } })
     let answered: EventFlag = (try {

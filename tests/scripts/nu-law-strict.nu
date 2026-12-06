@@ -2,6 +2,7 @@
 # prospective file: pre-existing debt cannot be smuggled past by editing an
 # unrelated line, and the strict marker cannot be removed by an Edit.
 # covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
+# kind: e2e
 use std/assert
 
 type EditInput = record<file_path: string, old_string: string, new_string: string, replace_all: bool>
