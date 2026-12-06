@@ -148,7 +148,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 590,
+    "lines": 701,
     "scope": "inventory"
   },
   {
@@ -5140,7 +5140,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 101,
+    "lines": 100,
     "scope": "canonical"
   },
   {
@@ -5187,8 +5187,8 @@
     "path": "/Users/lattenero/Scripts/lib/nu-code-laws.nu",
     "repo": "Scripts",
     "kind": "source",
-    "tracked": "untracked",
-    "lines": 134,
+    "tracked": "tracked",
+    "lines": 174,
     "scope": "canonical"
   },
   {
@@ -5196,7 +5196,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 319,
+    "lines": 316,
     "scope": "canonical"
   },
   {
@@ -5248,6 +5248,14 @@
     "scope": "canonical"
   },
   {
+    "path": "/Users/lattenero/Scripts/lib/test-laws.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 67,
+    "scope": "canonical"
+  },
+  {
     "path": "/Users/lattenero/Scripts/lib/usage-report.nu",
     "repo": "Scripts",
     "kind": "source",
@@ -5288,75 +5296,11 @@
     "scope": "canonical"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
-    "repo": "Scripts",
-    "kind": "example",
-    "tracked": "tracked",
-    "lines": 71,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "repo": "Scripts",
-    "kind": "example",
-    "tracked": "tracked",
-    "lines": 56,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/fibonacci-unfold.nu",
-    "repo": "Scripts",
-    "kind": "example",
-    "tracked": "tracked",
-    "lines": 25,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "repo": "Scripts",
-    "kind": "example",
-    "tracked": "tracked",
-    "lines": 34,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "repo": "Scripts",
-    "kind": "example",
-    "tracked": "tracked",
-    "lines": 46,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/phone-keypad.nu",
-    "repo": "Scripts",
-    "kind": "example",
-    "tracked": "tracked",
-    "lines": 43,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "repo": "Scripts",
-    "kind": "example",
-    "tracked": "tracked",
-    "lines": 37,
-    "scope": "canonical"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/mod.nu",
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 17,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 59,
+    "lines": 9,
     "scope": "canonical"
   },
   {
@@ -5364,23 +5308,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 124,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/combinators.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 16,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 133,
+    "lines": 36,
     "scope": "canonical"
   },
   {
@@ -5400,30 +5328,6 @@
     "scope": "canonical"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 104,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/lazy.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 51,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 129,
-    "scope": "canonical"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/mods/log.nu",
     "repo": "Scripts",
     "kind": "source",
@@ -5436,15 +5340,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 13,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 82,
+    "lines": 16,
     "scope": "canonical"
   },
   {
@@ -5452,15 +5348,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 33,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 243,
+    "lines": 35,
     "scope": "canonical"
   },
   {
@@ -5488,35 +5376,11 @@
     "scope": "canonical"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 63,
-    "scope": "canonical"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 59,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_combinators.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 16,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_currying.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 115,
+    "lines": 20,
     "scope": "canonical"
   },
   {
@@ -5536,30 +5400,6 @@
     "scope": "canonical"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 103,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_lazy.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 28,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_list.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 74,
-    "scope": "canonical"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_log.nu",
     "repo": "Scripts",
     "kind": "test",
@@ -5572,7 +5412,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 14,
+    "lines": 11,
     "scope": "canonical"
   },
   {
@@ -5584,27 +5424,11 @@
     "scope": "canonical"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 76,
-    "scope": "canonical"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_telegram.nu",
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
     "lines": 19,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 162,
     "scope": "canonical"
   },
   {
@@ -5812,7 +5636,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 590,
+    "lines": 701,
     "scope": "canonical"
   },
   {
@@ -5924,7 +5748,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 337,
+    "lines": 338,
     "scope": "canonical"
   },
   {
@@ -5965,6 +5789,14 @@
     "kind": "source",
     "tracked": "tracked",
     "lines": 123,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/test-laws.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 102,
     "scope": "canonical"
   },
   {
@@ -6044,7 +5876,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 78,
+    "lines": 94,
     "scope": "canonical"
   },
   {
@@ -6180,7 +6012,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 85,
+    "lines": 84,
     "scope": "canonical"
   },
   {
@@ -6227,8 +6059,8 @@
     "path": "/Users/lattenero/Scripts/tests/lib/nu-code-laws.nu",
     "repo": "Scripts",
     "kind": "test",
-    "tracked": "untracked",
-    "lines": 57,
+    "tracked": "tracked",
+    "lines": 75,
     "scope": "canonical"
   },
   {
@@ -6236,7 +6068,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 180,
+    "lines": 181,
     "scope": "canonical"
   },
   {
@@ -6285,6 +6117,14 @@
     "kind": "test",
     "tracked": "tracked",
     "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/test-laws.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 35,
     "scope": "canonical"
   },
   {
@@ -6380,7 +6220,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 376,
+    "lines": 382,
     "scope": "canonical"
   },
   {
@@ -6448,6 +6288,14 @@
     "scope": "canonical"
   },
   {
+    "path": "/Users/lattenero/Scripts/tests/scripts/nu-law-strict.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 58,
+    "scope": "canonical"
+  },
+  {
     "path": "/Users/lattenero/Scripts/tests/scripts/oracle-compile.nu",
     "repo": "Scripts",
     "kind": "test",
@@ -6477,6 +6325,14 @@
     "kind": "test",
     "tracked": "tracked",
     "lines": 35,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/test-laws.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 42,
     "scope": "canonical"
   },
   {

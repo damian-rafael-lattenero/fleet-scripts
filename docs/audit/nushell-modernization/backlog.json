@@ -5314,13 +5314,6 @@
   },
   {
     "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
-    "line": 8,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
     "line": 22,
     "rule": "record-bare",
     "severity": "high",
@@ -5404,134 +5397,134 @@
     "disposition": "generic-elimination"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 15,
-    "rule": "alias-nested",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 15,
-    "rule": "alias-list-record",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 27,
+    "path": "/Users/lattenero/Scripts/lib/nu-code-laws.nu",
+    "line": 135,
     "rule": "weak-any",
     "severity": "high",
     "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 38,
+    "line": 14,
+    "rule": "alias-nested",
+    "severity": "high",
+    "disposition": "design-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
+    "line": 14,
+    "rule": "alias-list-record",
+    "severity": "high",
+    "disposition": "design-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
+    "line": 36,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 46,
+    "line": 44,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 118,
+    "line": 116,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 207,
+    "line": 204,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 208,
+    "line": 205,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 209,
+    "line": 206,
     "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
+    "line": 211,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
+    "line": 212,
+    "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
     "line": 214,
-    "rule": "reassignment",
+    "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
     "line": 215,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 217,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 218,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 223,
+    "line": 220,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 231,
+    "line": 228,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 232,
+    "line": 229,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 237,
+    "line": 234,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 249,
+    "line": 246,
     "rule": "record-inline",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
-    "line": 317,
+    "line": 314,
     "rule": "record-inline",
     "severity": "high",
     "disposition": "design-review"
@@ -5608,13 +5601,6 @@
   },
   {
     "path": "/Users/lattenero/Scripts/lib/tab.nu",
-    "line": 14,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/tab.nu",
     "line": 57,
     "rule": "record-bare",
     "severity": "high",
@@ -5675,6 +5661,34 @@
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/test-laws.nu",
+    "line": 20,
+    "rule": "weak-any",
+    "severity": "high",
+    "disposition": "generic-elimination"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/test-laws.nu",
+    "line": 21,
+    "rule": "weak-any",
+    "severity": "high",
+    "disposition": "generic-elimination"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/test-laws.nu",
+    "line": 36,
+    "rule": "weak-any",
+    "severity": "high",
+    "disposition": "generic-elimination"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/test-laws.nu",
+    "line": 37,
+    "rule": "weak-any",
+    "severity": "high",
+    "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/usage-report.nu",
@@ -5817,725 +5831,25 @@
     "disposition": "design-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
-    "line": 24,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
-    "line": 25,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
-    "line": 26,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
-    "line": 44,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
-    "line": 46,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
-    "line": 62,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 14,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 14,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 18,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 18,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 22,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 22,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 27,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 28,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 28,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 37,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 38,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 38,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
-    "line": 45,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "line": 9,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "line": 10,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "line": 11,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "line": 12,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "line": 13,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "line": 19,
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
+    "line": 20,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
-    "line": 26,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 11,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 11,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 12,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 20,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 20,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 29,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 30,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 30,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
-    "line": 44,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/phone-keypad.nu",
-    "line": 11,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/phone-keypad.nu",
-    "line": 12,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/phone-keypad.nu",
-    "line": 13,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/phone-keypad.nu",
-    "line": 20,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 8,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 9,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 10,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 10,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 11,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 13,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 14,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 15,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
     "line": 21,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
-    "line": 25,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 12,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 12,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 18,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 18,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 19,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 24,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 24,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 25,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 32,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 32,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 37,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 37,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 42,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 42,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 47,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 47,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 48,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 52,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 52,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 57,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
-    "line": 57,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 28,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 39,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 47,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 52,
+    "line": 22,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 55,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 62,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 65,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 68,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 71,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 81,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 82,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 87,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 90,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 105,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 106,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 107,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 108,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
-    "line": 122,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/combinators.nu",
-    "line": 7,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/combinators.nu",
-    "line": 10,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 30,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 36,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 43,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 44,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 56,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 57,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 76,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
-    "line": 83,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/fmt.nu",
-    "line": 13,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/fmt.nu",
-    "line": 37,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/fmt.nu",
-    "line": 39,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/nushell-fp/mods/highlight.nu",
@@ -7126,692 +6440,6 @@
     "disposition": "design-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 24,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 24,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 25,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 26,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 42,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 42,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 48,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 49,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 54,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 54,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 55,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 62,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 62,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 63,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 65,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 73,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 81,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 81,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 81,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 90,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 91,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 92,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 92,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 99,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
-    "line": 100,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/lazy.nu",
-    "line": 29,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/lazy.nu",
-    "line": 39,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/lazy.nu",
-    "line": 39,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/lazy.nu",
-    "line": 49,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/lazy.nu",
-    "line": 49,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 8,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 16,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 17,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 19,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 20,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 25,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 25,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 26,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 32,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 32,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 33,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 38,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 39,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 46,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 47,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 47,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 48,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 48,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 49,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 50,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 52,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 53,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 59,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 64,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 65,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 74,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 75,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 81,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 82,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 89,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 90,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 99,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 100,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 106,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 116,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 116,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 117,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 122,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
-    "line": 127,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/proc.nu",
-    "line": 10,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/proc.nu",
-    "line": 11,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 59,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 59,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 60,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 60,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 61,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 63,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 65,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
-    "line": 73,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/telegram.nu",
-    "line": 20,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/telegram.nu",
-    "line": 22,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 26,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 28,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 33,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 64,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 70,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 100,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 101,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 121,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 126,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 175,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 184,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 190,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 224,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 225,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 238,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 239,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
-    "line": 241,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/mods/wait.nu",
     "line": 17,
     "rule": "mutation",
@@ -7868,55 +6496,6 @@
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "line": 10,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "line": 10,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "line": 23,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "line": 36,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "line": 36,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "line": 52,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
-    "line": 52,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
     "line": 11,
     "rule": "sleep",
@@ -7925,101 +6504,10 @@
   },
   {
     "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 18,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 19,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 23,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 24,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 29,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 30,
+    "line": 16,
     "rule": "sleep",
     "severity": "medium",
     "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 36,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 42,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 53,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
-    "line": 56,
-    "rule": "sleep",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_currying.nu",
-    "line": 100,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_currying.nu",
-    "line": 101,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_currying.nu",
-    "line": 105,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_currying.nu",
-    "line": 106,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_highlight.nu",
@@ -8134,356 +6622,6 @@
     "disposition": "generic-elimination"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 5,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 39,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 40,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 58,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 60,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 65,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 83,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 90,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 95,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 96,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 97,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 98,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
-    "line": 99,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_lazy.nu",
-    "line": 10,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_lazy.nu",
-    "line": 20,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_list.nu",
-    "line": 24,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_list.nu",
-    "line": 64,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 8,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 8,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 11,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 11,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 14,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 14,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 15,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 20,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 20,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 25,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 25,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 26,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 38,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 38,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 42,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 42,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 47,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 47,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 48,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 48,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 53,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 53,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 58,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 58,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 59,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 60,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 61,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 62,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 63,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 69,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 69,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 73,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
-    "line": 73,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_telegram.nu",
     "line": 8,
     "rule": "weak-any",
@@ -8496,118 +6634,6 @@
     "rule": "weak-any",
     "severity": "high",
     "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 36,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 36,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 39,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 39,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 40,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 40,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 41,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 41,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 69,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 98,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 98,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 122,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 138,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 138,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 146,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
-    "line": 155,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
@@ -10277,84 +8303,77 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 86,
+    "line": 87,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 155,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 168,
+    "line": 169,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 188,
+    "line": 189,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 233,
+    "line": 234,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 239,
+    "line": 240,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 244,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
     "line": 245,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 281,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 302,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 305,
+    "line": 246,
+    "rule": "record-bare",
+    "severity": "high",
+    "disposition": "design-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
+    "line": 282,
+    "rule": "record-bare",
+    "severity": "high",
+    "disposition": "design-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
+    "line": 303,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 313,
+    "line": 306,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
+    "line": 314,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
@@ -10701,6 +8720,13 @@
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/test-laws.nu",
+    "line": 84,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/trace.nu",
@@ -11432,21 +9458,21 @@
   },
   {
     "path": "/Users/lattenero/Scripts/test.nu",
-    "line": 51,
+    "line": 65,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/test.nu",
-    "line": 63,
+    "line": 77,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/test.nu",
-    "line": 74,
+    "line": 88,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -11677,63 +9703,63 @@
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 26,
+    "line": 25,
     "rule": "weak-any",
     "severity": "high",
     "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 32,
+    "line": 31,
     "rule": "weak-any",
     "severity": "high",
     "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 34,
+    "line": 33,
     "rule": "weak-any",
     "severity": "high",
     "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 54,
+    "line": 53,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 56,
+    "line": 55,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 58,
+    "line": 57,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 60,
+    "line": 59,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 63,
+    "line": 62,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
-    "line": 81,
+    "line": 80,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -11754,7 +9780,7 @@
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/ram-clean.nu",
-    "line": 55,
+    "line": 54,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
@@ -11807,13 +9833,6 @@
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/lib/tab.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/lib/tab.nu",

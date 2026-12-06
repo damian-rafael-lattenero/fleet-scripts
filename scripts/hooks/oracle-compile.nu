@@ -39,6 +39,10 @@ const GHC_CAP: duration = 20sec
 const COOLDOWN_SEC: int = 60
 const ERROR_LINES: int = 6
 
+type ProcessResult = record<exit_code: int, stdout: string, stderr: string>
+type CappedResult = oneof<ProcessResult, nothing>
+type LegVerdict = record<status: string, detail: string>
+
 # The trace boundary: the compiler's verdict changes what the model fixes
 # next, so the prompt timeline carries the exact diagnostic text.
 const SELF: path = (path self)
@@ -125,13 +129,13 @@ def stamp [file: string]: nothing -> nothing {
 
 # The HASKELL leg: ghc -fno-code on the file, DEADLINE-capped (run-capped
 # rides async.nu — the idiom's one home). A verdict VALUE.
-def hs-leg [file: string]: nothing -> record {
+def hs-leg [file: string]: nothing -> LegVerdict {
     let ghc: string = (if ('/Users/lattenero/.ghcup/bin/ghc' | path exists) { '/Users/lattenero/.ghcup/bin/ghc' } else { 'ghc' })
     let outdir: string = ('/tmp/ghc-oracle-' + ($file | hash md5))
-    let run: any = (run-capped $GHC_CAP {||
+    let run: CappedResult = (run-capped $GHC_CAP {||
         do { ^$ghc -fno-code -outputdir $outdir $file } | complete
     })
-    if ($run | describe) == 'nothing' {
+    if $run == null {
         return {status: 'timeout', detail: 'ghc hit the 20 s cap'}
     }
     if $run.exit_code == 0 { return {status: 'clean', detail: ''} }
@@ -140,15 +144,15 @@ def hs-leg [file: string]: nothing -> record {
 }
 
 # The KOTLIN leg: the project's own compiler, module-aware, DEADLINE-capped.
-def kt-leg [file: string]: nothing -> record {
+def kt-leg [file: string]: nothing -> LegVerdict {
     let root: string = (gradle-root $file)
     if ($root | is-empty) { return {status: 'error', detail: 'no gradle project above the file'} }
     let mod: string = (module-of $file $root)
     let task: string = (if ($mod | is-empty) { 'compileKotlin' } else { ($mod + ':compileKotlin') })
-    let run: any = (run-capped $GRADLE_CAP {||
+    let run: CappedResult = (run-capped $GRADLE_CAP {||
         do { cd $root; ^./gradlew -q --offline $task } | complete
     })
-    if ($run | describe) == 'nothing' {
+    if $run == null {
         return {status: 'timeout', detail: $"gradle hit the 45 s cap on ($task) — the hook moved on; the daemon may finish alone"}
     }
     if $run.exit_code == 0 { return {status: 'clean', detail: ''} }
@@ -158,7 +162,7 @@ def kt-leg [file: string]: nothing -> record {
 
 # The NU leg: the parser speaks right after a write — ide-check (lib/run-nu:
 # every diagnostic in one pass, located), 12–36 ms, so it judges EVERY write.
-def nu-leg [file: string]: nothing -> record {
+def nu-leg [file: string]: nothing -> LegVerdict {
     let errs: list<string> = (ide-errors $file)
     if ($errs | is-empty) {
         {status: 'clean', detail: ''}

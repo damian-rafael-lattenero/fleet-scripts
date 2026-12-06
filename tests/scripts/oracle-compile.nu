@@ -10,6 +10,8 @@ $env.ZCODE_TRACE = '0'
 # async.nu — the unit pin imports it from there.
 use /Users/lattenero/Scripts/nushell-fp/mods/async.nu 'run-capped'
 
+type ProcessResult = record<exit_code: int, stdout: string, stderr: string>
+
 # The repo copy, found from this test's own directory (tests/scripts →
 # scripts/hooks): the suite always judges what the branch ships.
 let SCRIPT: string = ($env.FILE_PWD | path dirname | path dirname | path join 'scripts' 'hooks' 'oracle-compile.nu')
@@ -80,9 +82,9 @@ rm $brokenNu
 #    nothing is mailed and the caller's null IS the timeout; a leg inside the
 #    budget mails its value (the old shape relabeled a slow failure only
 #    AFTER complete had blocked past any bound — measured 29/11).
-let slow: any = (run-capped 200ms {|| sleep 1sec; 'late' })
+let slow: oneof<ProcessResult, nothing> = (run-capped 200ms {|| sleep 1sec; {exit_code: 0, stdout: 'late', stderr: ''}})
 assert equal $slow null 'an overrun leg answers nothing: the deadline is real'
-let fast: any = (run-capped 30sec {|| 'in time' })
-assert equal $fast 'in time' 'a leg inside the budget mails its value'
+let fast: ProcessResult = (run-capped 30sec {|| {exit_code: 0, stdout: 'in time', stderr: ''}})
+assert equal $fast.stdout 'in time' 'a leg inside the budget mails its process record'
 
 print 'oracle-compile test: off duty silent, broken spoken, cooldown honored, nu uncooled'
