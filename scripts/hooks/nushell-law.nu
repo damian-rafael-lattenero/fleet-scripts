@@ -37,37 +37,88 @@
 # Never silent on deny: stderr = the reason the model reads. The ledger gets
 # ONE line per deny; a failed ledger write never moves the verdict.
 # Proven by tests/scripts/denial-ledger.nu (the hooks run for real).
+#
+# aliases: strict
+# purity: strict
 
-const DENIALS: path = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
+export type DenialsPath = path
+export type SelfPath = path
+export type LogPath = path
+export type SessionId = string
+export type HookName = string
+export type RuleName = string
+export type Language = string
+export type TargetText = string
+export type Line = string
+export type CommandText = string
+export type ToolName = string
+export type MessageText = string
+export type HookInput = string
+export type Closure = closure
+export type DenyRule = record<name: RuleName, when: Closure, says: MessageText>
+export type DenyRules = list<DenyRule>
+export type WarnRule = record<name: RuleName, when: Closure, says: MessageText>
+export type WarnRules = list<WarnRule>
+export type SleepUnit = oneof<string, nothing>
+export type SleepMatch = record<n: string, u: SleepUnit>
+export type SleepMatches = list<SleepMatch>
+export type Factor = float
+export type Offender = string
+export type ScriptsDir = path
+export type AnyPath = path
+export type DeclaredFlag = bool
+export type HeadText = string
+export type ExemptFlag = bool
+export type HitFlag = bool
+export type RestText = string
+export type VerbText = string
+export type Word = string
+export type Words = list<Word>
+export type FirstText = string
+export type SecondText = string
+export type ScriptText = string
+export type ForeignPattern = string
+export type ForeignPatterns = list<ForeignPattern>
+export type WhenRow = record<when: Closure, pick: Closure>
+export type WhenRows = list<WhenRow>
+export type PayloadText = string
+export type CrossedFlag = bool
+export type TmpPath = path
+export type ActFlag = bool
+export type Transform = record<act: ActFlag, script: oneof<TmpPath, nothing>>
+export type UpdatedInput = record<command: CommandText>
+
+# boundary: the harness's PreToolUse event is JSON on stdin; the record shape is checked before any field is read.
+export type HookPayload = any
+
+const DENIALS: DenialsPath = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
 
 # The trace boundary: every deny, warn and shell transform is a decision the
 # model sees; the prompt timeline records the exact text.
-const SELF: path = (path self)
+const SELF: SelfPath = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
 # The denial ledger: ONE tab-separated line per deny (ts, session, hook, rule,
 # language, target), written right before the deny. It never moves the
 # verdict: a failed write is dropped and the deny goes out unchanged.
-def log-denial [log: path, sid: string, hook: string, rule: string, language: string, target: string]: nothing -> nothing {
+# effect: filesystem, date — appends the denial ledger
+def log-denial [log: LogPath, sid: SessionId, hook: HookName, rule: RuleName, language: Language, target: TargetText]: nothing -> nothing {
   try {
     mkdir ($log | path dirname)
-    [(date now | format date '%FT%T%:z') $sid $hook $rule $language ($target | str replace -a "\t" ' ' | str replace -a "\n" ' ' | str replace -a "\r" ' ' | str substring 0..119)]
-    | str join "\t"
-    | $"($in)\n"
-    | save --append $log
+    let line: Line = ([(date now | format date '%FT%T%:z') $sid $hook $rule $language ($target | str replace -a "\t" ' ' | str replace -a "\n" ' ' | str replace -a "\r" ' ' | str substring 0..119)]
+      | str join "\t")
+    $"($line)\n" | save --append $log
   } catch { }
 }
 
-# One deny row: the pattern decides, the message teaches the nu form.
-type DenyRule = record<name: string, when: closure, says: string>
-
 # REACTIVE LAW: blind sleep >= 10s is forbidden (poll-less: job spawn/send/recv --timeout, or watch).
 # Short sleeps (< 10s) stay legal as measured retry-gaps (e.g. the launchd bootout->bootstrap 2s race gap).
-def long-sleep [cmd: string]: nothing -> string {
-  let matches: table = ($cmd | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b')
-  let offender: string = ($matches
+# pure
+def long-sleep [cmd: CommandText]: nothing -> Offender {
+  let matches: SleepMatches = ($cmd | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b')
+  let offender: Offender = ($matches
     | where {|mm|
-        let f: float = (match $mm.u {
+        let f: Factor = (match $mm.u {
           null => 1.0
           's' => 1.0
           'sec' => 1.0
@@ -94,12 +145,13 @@ def long-sleep [cmd: string]: nothing -> string {
 }
 
 # ── the 2-minute law: a run DECLARED long leaves the tool ───────────────
-const SCRIPTS_DIR: path = '/Users/lattenero/Scripts/scripts'
+const SCRIPTS_DIR: ScriptsDir = '/Users/lattenero/Scripts/scripts'
 
 # A script declares itself long in its own header: `# long: <why>`. The scan
 # reads the first 60 lines only; a header it cannot read never blocks a
 # command (fail-open — a guard must not break legitimate work).
-def long-declared [p: path]: nothing -> bool {
+# effect: filesystem — reads the candidate script's head
+def long-declared [p: AnyPath]: nothing -> DeclaredFlag {
   if not ($p | path exists) { return false }
   try {
     (open --raw $p | lines | first 60 | any {|l| $l =~ '^#\s*long:' })
@@ -109,26 +161,27 @@ def long-declared [p: path]: nothing -> bool {
 # The reason a command is declared long: `fleet <verb>` or a nu-invoked script
 # whose header declares it, or a foreign pattern no script can carry. Anchored
 # at the command HEAD, so `rg deploy-all.nu` is a search, not a run.
-def long-reason [cmd: string]: nothing -> string {
-  let head: string = ($cmd | str trim)
-  let fv: string = ($head | parse -r '^fleet\s+(?<v>[a-z][a-z0-9-]*)' | get -o 0.v | default '')
+# effect: filesystem — the declared-long header check
+def long-reason [cmd: CommandText]: nothing -> ScriptText {
+  let head: HeadText = ($cmd | str trim)
+  let fv: VerbText = ($head | parse -r '^fleet\s+(?<v>[a-z][a-z0-9-]*)' | get -o 0.v | default '')
   if ($fv | is-not-empty) and (long-declared ($SCRIPTS_DIR | path join $"($fv).nu")) {
     return $"fleet ($fv)"
   }
-  let words: list<string> = ($head | split row ' ' | where {|w| not ($w | is-empty) })
+  let words: Words = ($head | split row ' ' | where {|w| not ($w | is-empty) })
   # the caret only marks an external for nu; the scan sees the bare binary
-  let first: string = (($words | get -o 0 | default '') | str replace --regex '^\^' '')
-  let second: string = ($words | skip 1 | where {|w| not ($w | str starts-with '-') } | get -o 0 | default '')
-  let rows: list<record<when: closure, pick: closure>> = [
+  let first: FirstText = (($words | get -o 0 | default '') | str replace --regex '^\^' '')
+  let second: SecondText = ($words | skip 1 | where {|w| not ($w | str starts-with '-') } | get -o 0 | default '')
+  let rows: WhenRows = [
     {when: {|| ($first | path parse | get extension | default '') == 'nu'}, pick: {|| $first}}
     {when: {|| $first =~ '(^|/)nu(-nightly)?$'}, pick: {|| $second}}
     {when: {|| true}, pick: {|| ''}}
   ]
-  let script: string = ($rows | where {|r| do $r.when } | first | get pick | do $in)
+  let script: ScriptText = ($rows | where {|r| do $r.when } | first | get pick | do $in)
   if ($script | str ends-with '.nu') and (long-declared ($script | str replace --regex '^~' $env.HOME | path expand)) {
     return $script
   }
-  let foreign: list<string> = [
+  let foreign: ForeignPatterns = [
     '\bgradlew?\s+(?:\S+\s+)*(?:build|test|assemble|installDist|shadowJar|clean)\b'
     '\bpnpm\s+(?:install|i|add|build)\b'
     '\bdocker\s+(?:compose\s+)?(?:build|up)\b'
@@ -143,7 +196,8 @@ def long-reason [cmd: string]: nothing -> string {
 # The deny table, row order = precedence: bash escapes first, then the laws
 # the parser cannot teach, then the bash habits that are never valid nushell.
 # Each closure takes the command as its argument.
-def deny-rules []: nothing -> list<DenyRule> {
+# pure
+def deny-rules []: nothing -> DenyRules {
   [
     {name: 'bash-escape'
      when: {|c: string| $c =~ '\b(bash|zsh)\s+-c\b' or $c =~ '(^|[;&|])\s*\^?sh\s+-c\b' }
@@ -156,8 +210,8 @@ def deny-rules []: nothing -> list<DenyRule> {
      says: "⛔ Reactive law: blind sleep is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` (the timeout raises; wrap in try/catch) or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."}
     {name: 'long-command'
      when: {|c: string|
-        let head: string = ($c | str trim)
-        let exempt: bool = (($head =~ '^fleet\s+tab\b') or ($c =~ '--dry-run'))
+        let head: HeadText = ($c | str trim)
+        let exempt: ExemptFlag = (($head =~ '^fleet\s+tab\b') or ($c =~ '--dry-run'))
         (not $exempt) and ((long-reason $c) | is-not-empty)
      }
      says: "⛔ The 2-minute law (owner 2026-12-05): a run that may exceed the Bash tool's 120 s budget never runs in the tool — a ZCode hang or restart kills its child tree and the work is lost. Retry as `fleet tab <label> \"<the same command>\"`: the Ghostty tab owns the process, and `fleet tab status <label>` / `fleet tab read <label>` bring the outcome back. A `--dry-run` may stay in-session."}
@@ -200,60 +254,62 @@ def deny-rules []: nothing -> list<DenyRule> {
   ]
 }
 
-# One warn row: the shape teaches, the allow still goes out.
-type WarnRule = record<name: string, when: closure, says: string>
-
 # The warn table: the busy-wait shapes the deny table cannot name without
 # breaking the measured <= 2 s race-gap exception. A sleep UNDER 10 s that is
 # NOT the last statement is synchronization by duration — warn with the
 # event-bound recipe.
-def warn-rules []: nothing -> list<WarnRule> {
+# pure
+def warn-rules []: nothing -> WarnRules {
   [
     {name: 'sleep-sync'
      when: {|c: string|
-        let hit: bool = ($c =~ '(?i)\bsleep\s+[\d.]+\s*(?:seconds?|secs?|sec|m|minutes?|min|h|hrs?|hours?)\b')
-        let rest: string = ($c | parse -r '(?is)\bsleep\s+[\d.]+\s*[a-z]*\s*(?:;|\n)\s*(?<rest>.+)' | get -o 0.rest | default '' | str trim)
+        let hit: HitFlag = ($c =~ '(?i)\bsleep\s+[\d.]+\s*(?:seconds?|secs?|sec|m|minutes?|min|h|hrs?|hours?)\b')
+        let rest: RestText = ($c | parse -r '(?is)\bsleep\s+[\d.]+\s*[a-z]*\s*(?:;|\n)\s*(?<rest>.+)' | get -o 0.rest | default '' | str trim)
         $hit and (not ($rest | is-empty))
      }
-     says: "⚠️ Event-bound waits (owner law 28/11): a sleep followed by work is busy-waiting — time is never the synchronization mechanism. Subscribe instead: `job spawn` + `job recv --timeout` (onFinish = the value arrives; onError = the timeout raises, wrap in try/catch), `watch` for changes, `cmd | complete` for process exit, `wait-until deadline probe` for readiness. The one exception is a <= 2 s mechanical race gap as the LAST statement. Law: fp-kb/notes/event-bound-waits.md."}
+     says: "⚠️ Event-bound waits (owner law 28/11): a sleep followed by work is busy-waiting — time is never the synchronization mechanism. Subscribe instead: `job spawn` + `job recv --timeout` (onFinish = the value arrives; onError = the timeout raises, wrap in try/catch), `watch` for changes, `cmd | complete` for process exit. The one exception is a <= 2 s mechanical race gap as the LAST statement. Law: fp-kb/notes/event-bound-waits.md."}
   ]
 }
 
 # double-quoted payload WITHOUT double backslash (unescape order is untractable; that case fails loud and gets fixed by hand)
-def transform-inline [cmd: string]: nothing -> record {
-  let m: string = ($cmd | parse -r '(?s)^\s*nu\s+(?:-c|--commands)\s+"(?<payload>.+)"\s*$' | get -o 0.payload | default '')
+# effect: filesystem — writes the payload to a unique temp script
+def transform-inline [cmd: CommandText]: nothing -> Transform {
+  let m: PayloadText = ($cmd | parse -r '(?s)^\s*nu\s+(?:-c|--commands)\s+"(?<payload>.+)"\s*$' | get -o 0.payload | default '')
   # The WHOLE command must be exactly ONE payload: the greedy .+ slices a
   # compound `nu -c "x" ; other "y"` to the LAST quote, and the gate would
   # then execute a different program than the one issued (measured 29/11).
   # A quote anywhere inside the slice means the slice crossed a boundary —
   # leave the command untouched; it runs exactly as issued (honest, just
   # unoptimized), the same ruling as the double-backslash case.
-  let crossed: bool = ($m =~ '"')
+  let crossed: CrossedFlag = ($m =~ '"')
   if ($m | is-empty) or ($m =~ '\\\\') or $crossed {
-    { act: false }
+    {act: false, script: null}
   } else {
     # a UNIQUE file per call: the shared md5 name raced two sessions issuing
     # the same payload — one save -f while the other ran it (measured 29/11)
-    let scriptPath: string = (mktemp --tmpdir --suffix .nu)
+    let scriptPath: TmpPath = (mktemp --tmpdir --suffix .nu)
     $m | save -f $scriptPath
-    { act: true, script: $scriptPath }
+    {act: true, script: $scriptPath}
   }
 }
 
-def main [--log: path = $DENIALS]: string -> nothing {
-  let payload: record = ($in | from json)
-  let cmd: string = ($payload | get -o tool_input.command | default '')
+# effect: stdin, filesystem, trace, stdout — the Bash-tool law gate
+def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
+  let raw: HookPayload = (try { $in | from json } catch { null })
+  let d: MessageText = ($raw | describe)
+  if not ($d starts-with 'record') { exit 0 }
+  let cmd: CommandText = ($raw | get -o tool_input.command | default '')
   if ($cmd | is-empty) { exit 0 }
-  let sid: string = ($payload | get -o session_id | default '')
-  let tool: string = ($payload | get -o tool_name | default 'Bash')
+  let sid: SessionId = ($raw | get -o session_id | default '')
+  let tool: ToolName = ($raw | get -o tool_name | default 'Bash')
 
   # The table decides: the FIRST matching row denies, its message teaches.
-  let hits: list<DenyRule> = (deny-rules | where {|r| try { do $r.when $cmd } catch { false } })
+  let hits: DenyRules = (deny-rules | where {|r| try { do $r.when $cmd } catch { false } })
   if not ($hits | is-empty) {
     let hit: DenyRule = ($hits | first)
     log-denial $log $sid 'nushell-law' $hit.name 'shell' $cmd
-    let sl: string = (long-sleep $cmd)
-    let msg: string = (match $hit.name {
+    let sl: Offender = (long-sleep $cmd)
+    let msg: MessageText = (match $hit.name {
       'long-command' => ("⛔ Declared long: " + (long-reason $cmd) + (char nl) + $hit.says)
       'blind-sleep' => $"⛔ Reactive law: blind sleep ($sl) is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises an error, wrap it in try/catch — or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."
       _ => $hit.says
@@ -265,16 +321,16 @@ def main [--log: path = $DENIALS]: string -> nothing {
 
   # The warn table speaks (stderr) but never blocks: the deny table had no
   # hit, so this is an allow that teaches.
-  let warns: list<WarnRule> = (warn-rules | where {|r| try { do $r.when $cmd } catch { false } })
+  let warns: WarnRules = (warn-rules | where {|r| try { do $r.when $cmd } catch { false } })
   if not ($warns | is-empty) {
-    let warning: string = ($warns | first | get says)
+    let warning: MessageText = ($warns | first | get says)
     trace-event $sid 'nushell-law' 'warn' $cmd --tool $tool --chars ($warning | str length) --text $warning
     print -e $warning
   }
 
-  let t: record = (transform-inline $cmd)
+  let t: Transform = (transform-inline $cmd)
   if $t.act {
-    let updated: record = ($payload | get tool_input | update command $"nu ($t.script)")
+    let updated: UpdatedInput = ($raw | get tool_input | update command $"nu ($t.script)")
     trace-event $sid 'nushell-law' 'transform' $cmd --tool $tool --chars ($t.script | str length) --text $"double-quoted payload converted to a script without an extra shell layer: nu ($t.script)"
     print ({ hookSpecificOutput: {
       hookEventName: 'PreToolUse'
