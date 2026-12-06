@@ -13,7 +13,10 @@ let HC: string = ($nu.home-dir | path join '.agents/skills/fleet-healthcheck/scr
 
 # 1. the door is installed: a symlink whose target is this hub's fleet.nu.
 assert equal ($FLEET | path type) "symlink" $"($FLEET) must be a symlink"
-assert equal (((^readlink $FLEET | str trim) | path expand)) ($HUB | path join 'scripts' 'fleet.nu') "the link must point at the hub"
+# The installed door points at the canonical hub, even when this test runs
+# in a worktree; the worktree must not pretend to own the installed link.
+let CANONICAL_HUB: string = ($nu.home-dir | path join 'Scripts')
+assert equal (((^readlink $FLEET | str trim) | path expand)) ($CANONICAL_HUB | path join 'scripts' 'fleet.nu') "the link must point at the canonical hub"
 
 # 2. every advertised verb answers a file on disk — the table cannot lie — and
 #    every script documents itself: `fleet list`'s description column is the

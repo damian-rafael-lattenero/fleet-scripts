@@ -8,21 +8,13 @@
 # job recv --timeout + job kill — no more infinite stall on a wedged brain), and
 # every parse/IO edge fails soft to silence instead of crashing the hook.
 
-const BIN: string = '/Users/lattenero/Projects/agent-brain/core/build/install/agent-brain/bin/agent-brain'
 const STATE: string = '/Users/lattenero/.zcode/hooks/rag-guard-last'
+const LEDGER: string = '/Users/lattenero/.zcode/hooks/state/rag-guard.tsv'
 const FLOOR_S: int = 60
-const QUERY_BUDGET: duration = 5sec
-
-def is-law [uri: string]: nothing -> bool {
-  [
-    ($uri | str contains '/fp-kb/')
-    # U9: EVERY KB's notes are law now — the old list named only nushell-kb,
-    # which left kotlin-kb, haskell-kb and theory-kb notes uninjected.
-    ($uri =~ '/[a-z]+-kb/notes/')
-    ($uri =~ '/zcode-bot-kotlin/docs/runbook\.md')
-    (($uri | str contains '/kap/') and ($uri =~ '\.md$'))
-  ] | any {|x| $x }
-}
+const QUERY_BUDGET: duration = 12sec
+# The helper resolves from this script's real hub, including through a symlink.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib/brain-query.nu')
 
 def excluded [p: string]: nothing -> bool {
   [
@@ -31,20 +23,7 @@ def excluded [p: string]: nothing -> bool {
   ] | any {|x| $x }
 }
 
-# The brain query with a HARD DEADLINE: the child job blocks on the external
-# (no busy-wait) and mails the complete record back with a per-call tag
-# (stale-mailbox law: a kill cannot leak a message into an unrelated call).
-# On deadline the child is killed and an honest synthetic failure is returned.
-def query-brain [q: string]: nothing -> record<exit_code: int, stdout: string, stderr: string> {
-  let tag: int = (random int 1..100000)
-  let id: int = (job spawn --description 'rag-guard brain query' {
-    ^$BIN query $q --k 16 | complete | job send 0 --tag $tag
-  })
-  try { job recv --tag $tag --timeout $QUERY_BUDGET } catch {
-    job kill $id
-    { exit_code: 124, stdout: '', stderr: 'deadline exceeded' }
-  }
-}
+# The shared query helper owns the HTTP deadline and the fail-silent boundary.
 
 def main []: string -> nothing {
   let raw: any = (try { $in | from json } catch { null })
@@ -61,21 +40,19 @@ def main []: string -> nothing {
   if (($now - $last) < $FLOOR_S) { exit 0 }
 
   let sample: string = $"($file | path basename): ($body | str substring 0..600)"
-  let res: record = (query-brain $sample)
-  if $res.exit_code != 0 { exit 0 }
-
-  let hits: list<any> = (try { $res.stdout | from json | get -o hits | default [] | uniq-by uri } catch { [] })
-  let laws: list<any> = ($hits | where {|h| is-law ($h | get -o uri | default '') } | first 2)
-  if ($laws | is-empty) { exit 0 }
+  let started: datetime = (date now)
+  let laws: list<LawHit> = (law-hits $sample 16 2 $QUERY_BUDGET)
+  let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)
+  if ($laws | is-empty) {
+    audit $LEDGER ($file | path basename) 0 $latencyMs false
+    exit 0
+  }
   # something worth saying: stamp the throttle (silences burn no context,
   # only ~2s of local query — retrying on the next edit is cheap)
   try { $now | save -f $STATE } catch { null }
+  audit $LEDGER ($file | path basename) ($laws | length) $latencyMs true
 
-  let text: string = ($laws
-    | each {|h|
-        $"• (($h | get -o heading | default '') | str replace -a "\n" ' ' | str substring 0..90)\n(($h | get -o content | default '') | str replace -a "\n" ' ' | str substring 0..500)\n  ↳ ($h | get -o uri | default '')"
-      }
-    | str join "\n\n")
+  let text: string = (format-laws $laws)
   let ctx: string = $"🧠 RAG guard — auto before editing ($file | path basename) — brain laws matching this pattern:\n($text)\nIf the design touches something non-trivial with no hit, run rag_query yourself BEFORE continuing."
   { hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: $ctx } } | to json -r | print
 }
