@@ -12,6 +12,8 @@ assert (not ($masked | str contains 'mut')) 'comment mut is masked'
 assert ($masked | str contains 'print') 'code outside the string stays visible'
 let escaped: string = (mask-line 'print "a \" any"')
 assert (not ($escaped | str contains 'any')) 'an escaped quote does not reopen code'
+let rawString: string = (mask-line "let y = r#'any mut'#")
+assert (not ($rawString | str contains 'any')) 'a single-line raw string is masked'
 let hashInString: string = (mask-line 'let x = "# not a comment"')
 assert (not ($hashInString | str contains '#')) 'hash inside a string is masked'
 
@@ -54,4 +56,20 @@ assert equal (($hits | first).path) '/x/a.nu'
 assert equal (($hits | where {|f| $f.rule == 'mutation'} | first).disposition) 'purity'
 assert equal (($hits | where {|f| $f.rule == 'weak-any'} | first).disposition) 'generic-elimination'
 
-print 'lib/nu-code-laws ok — masking, alias exemptions and every debt family hold'
+# 6. purity classification: only a file that opts in is checked, and every def
+# needs the adjacent marker that says what it denotes.
+let puritySource: string = ([
+    '# purity: strict'
+    'def open-one []: nothing -> nothing { }'
+    '# pure'
+    'def pure-one [x: int]: nothing -> int { $x }'
+    '# effect: filesystem — reads a file'
+    'def edge-one [p: string]: nothing -> nothing { }'
+] | str join (char nl))
+let purityHits: list<NuFinding> = (findings-of '/x/p.nu' $puritySource)
+assert equal (count-by $purityHits 'purity-unclassified') 1 'one unclassified def'
+assert equal (($purityHits | where {|f| $f.rule == 'purity-unclassified'} | first).line) 2 'the marker names the def line'
+let plain: list<NuFinding> = (findings-of '/x/p.nu' 'def open-one []: nothing -> nothing { }')
+assert equal (count-by $plain 'purity-unclassified') 0 'a file without the opt-in is not purity-checked'
+
+print 'lib/nu-code-laws ok — masking, alias exemptions, purity classification and every debt family hold'

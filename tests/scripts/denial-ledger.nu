@@ -17,6 +17,12 @@ const FILE: string = '/tmp/ledger-case/sample.nu'
 
 let HUB: path = ($SELF | path expand | path dirname | path dirname | path dirname)
 
+# The Edit payloads below target a real file: the whole-file law reads the
+# current source before judging an Edit, so a missing fixture would fail as
+# unreadable instead of exercising the intended rule.
+try { mkdir ($FILE | path dirname) } catch { }
+'print 0' | save -f $FILE
+
 # One denial a hook must make: what goes in, and what must come out.
 type Case = record<name: string, hook: string, payload: record, rule: string, language: string, target: string, says: string>
 

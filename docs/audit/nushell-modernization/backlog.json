@@ -9479,56 +9479,63 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 92,
+    "line": 100,
     "rule": "weak-any",
     "severity": "high",
     "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 92,
+    "line": 100,
     "rule": "alias-weak",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 111,
+    "line": 119,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 447,
+    "line": 133,
+    "rule": "weak-any",
+    "severity": "high",
+    "disposition": "generic-elimination"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
+    "line": 488,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 448,
+    "line": 489,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 449,
+    "line": 490,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 557,
+    "line": 636,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 589,
+    "line": 700,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -12104,21 +12111,7 @@
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 31,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 36,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 41,
+    "line": 37,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"
@@ -12132,21 +12125,28 @@
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 303,
+    "line": 47,
+    "rule": "record-bare",
+    "severity": "high",
+    "disposition": "design-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
+    "line": 48,
+    "rule": "record-bare",
+    "severity": "high",
+    "disposition": "design-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
+    "line": 309,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 306,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 328,
+    "line": 312,
     "rule": "record-inline",
     "severity": "high",
     "disposition": "design-review"
@@ -12154,34 +12154,41 @@
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
     "line": 334,
+    "rule": "record-inline",
+    "severity": "high",
+    "disposition": "design-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
+    "line": 340,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 336,
+    "line": 342,
     "rule": "record-inline",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 344,
+    "line": 350,
     "rule": "record-inline",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 347,
+    "line": 353,
     "rule": "record-inline",
     "severity": "high",
     "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 362,
+    "line": 368,
     "rule": "record-bare",
     "severity": "high",
     "disposition": "design-review"

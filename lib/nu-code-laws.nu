@@ -75,7 +75,11 @@ def mask-step [c: SourceLine, state: MaskState]: nothing -> MaskState {
 # Mask comments and quoted contents while keeping columns: a finding's text is
 # still the raw line, but no word inside a string or comment triggers a rule.
 export def mask-line [line: SourceLine]: nothing -> SourceLine {
-    let chars: list<SourceLine> = ($line | split chars)
+    # Raw strings are literal even when they contain quote characters. Mask a
+    # single-line raw payload first; multi-line raw strings remain a stated
+    # Phase 1 limit.
+    let noRaw: SourceLine = ($line | str replace --regex "r#+['\"][^'\"]*['\"]#+" ' ')
+    let chars: list<SourceLine> = ($noRaw | split chars)
     let state: MaskState = ($chars | reduce --fold {quote: '', escaped: false, out: ''} {|c, acc| mask-step $c $acc})
     $state.out
 }
@@ -123,10 +127,46 @@ def line-findings [path: SourcePath, row: CodeLine]: nothing -> list<NuFinding> 
     | flatten
 }
 
-export def findings-of [path: SourcePath, source: SourceText]: nothing -> list<NuFinding> {
-    code-lines $source
-    | each {|row| line-findings $path $row}
+def marker-line? [line: SourceLine, marker: string]: nothing -> bool {
+    (($line | str trim) == $marker)
+}
+
+def purity-mode? [source: SourceText]: nothing -> bool {
+    $source | lines | any {|line| marker-line? $line '# purity: strict'}
+}
+
+def classified? [lines: list<SourceLine>, index: LineNumber]: nothing -> bool {
+    if $index <= 0 { return false }
+    let prior: SourceLine = (($lines | get ($index - 1)) | str trim)
+    (($prior | str starts-with '# pure') or ($prior | str starts-with '# effect:'))
+}
+
+# Report-only purity classification: in a `# purity: strict` file every def
+# must carry the adjacent marker that says what it denotes. Body effects are a
+# later, syntactic pass; this rung catches the unclassified definition.
+def purity-findings [path: SourcePath, source: SourceText]: nothing -> list<NuFinding> {
+    if not (purity-mode? $source) { return [] }
+    let lines: list<SourceLine> = ($source | lines)
+    $lines
+    | enumerate
+    | each {|row|
+        let line: SourceLine = ($row.item | str trim)
+        if not ($line =~ '^(export\s+)?def\s') { return [] }
+        if (classified? $lines $row.index) { return [] }
+        [{
+            path: $path
+            line: ($row.index + 1)
+            rule: 'purity-unclassified'
+            severity: 'high'
+            text: ($row.item | str trim | str substring 0..160)
+            disposition: 'purity'
+        }]
+    }
     | flatten
+}
+
+export def findings-of [path: SourcePath, source: SourceText]: nothing -> list<NuFinding> {
+    (code-lines $source | each {|row| line-findings $path $row} | flatten) ++ (purity-findings $path $source)
 }
 
 export def count-by [findings: list<NuFinding>, rule: RuleId]: nothing -> FindingCount {

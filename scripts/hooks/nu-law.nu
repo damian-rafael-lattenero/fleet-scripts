@@ -71,8 +71,9 @@ type GateVerdict = record<deny: Flag, rule: RuleId, message: Message, warnings: 
 type AliasKind = string
 type AliasFinding = record<line: LineNumber, name: Name, type: TypeText, kind: AliasKind>
 type AliasFindings = list<AliasFinding>
-type ToolInput = record<file_path: FilePath, new_string: Body, content: Body>
+type ToolInput = record<file_path: FilePath, old_string: Body, new_string: Body, content: Body, replace_all: Flag>
 type HookPayload = record<tool_name: ToolName, session_id: Sid, tool_input: ToolInput>
+type SourceAttempt = record<ok: Flag, source: Body, reason: Message>
 type NodePath = string
 # Typed parse rows: parse -r answers a table or an empty list, and a
 # list<record<...>> annotation accepts both (verified 0.117).
@@ -88,6 +89,13 @@ type BindingRow = record<n: string, t: string>
 type BindingRows = list<BindingRow>
 type SleepRow = record<n: string, u: string>
 type SleepRows = list<SleepRow>
+type NumberedLine = record<line: SourceLine, n: LineNumber>
+type NumberedLines = list<NumberedLine>
+type DefBlock = record<name: Name, line: LineNumber, header: Body>
+type DefBlocks = list<DefBlock>
+type DefState = record<active: Flag, start: LineNumber, name: Name, buffer: Body, blocks: DefBlocks>
+type HeaderPart = record<p: ParamText, r: ParamText>
+type HeaderRows = list<HeaderPart>
 # boundary: stdin JSON and job recv are untyped; parsed into HookPayload and JobAnswer immediately.
 type JsonValue = any
 
@@ -117,6 +125,12 @@ def log-denial [log: LogPath, sid: Sid, hook: HookName, rule: RuleId, language: 
 
 def empty-verdict []: nothing -> GateVerdict {
     {deny: false, rule: '', message: '', warnings: []}
+}
+
+# The marker is a line of its own, never a substring inside a fixture,
+# message or interpolated string.
+def strict-marker? [source: Body]: nothing -> Flag {
+    $source | lines | any {|line| ($line | str trim) == '# aliases: strict'}
 }
 
 def no-finding []: nothing -> AliasFinding {
@@ -312,20 +326,47 @@ def return-findings [sig: ParamText, n: LineNumber, strict: Flag]: nothing -> Al
     | where {|f| $f.line > 0 }
 }
 
+def emit-block [name: Name, line: LineNumber, header: Body, blocks: DefBlocks]: nothing -> DefState {
+    let block: DefBlock = {name: $name, line: $line, header: $header}
+    {active: false, start: 0, name: '', buffer: '', blocks: ($blocks | append [$block])}
+}
+
+def def-step [row: NumberedLine, state: DefState]: nothing -> DefState {
+    if $state.active and ($row.line =~ '\]\s*:') {
+        return (emit-block $state.name $state.start ($state.buffer + "\n" + $row.line) $state.blocks)
+    }
+    if $state.active {
+        return {active: true, start: $state.start, name: $state.name, buffer: ($state.buffer + "\n" + $row.line), blocks: $state.blocks}
+    }
+    let head: NameRows = ($row.line | parse -r '^\s*(?:export\s+)?def\s+(?<n>[\w\-!]+)\s*\[')
+    if ($head | is-empty) { return $state }
+    let name: Name = ($head | get 0.n)
+    if ($row.line =~ '\]\s*:') {
+        return (emit-block $name $row.n $row.line $state.blocks)
+    }
+    {active: true, start: $row.n, name: $name, buffer: $row.line, blocks: $state.blocks}
+}
+
+# Assemble every def header across lines before any parameter or return check:
+# a multiline signature is still one signature. The header ends at `]:`; the
+# body is never included.
+def def-blocks [body: Body]: nothing -> DefBlocks {
+    let numbered: NumberedLines = ($body | lines | enumerate | each {|row| {line: $row.item, n: ($row.index + 1)}})
+    let state: DefState = ($numbered | reduce --fold {active: false, start: 0, name: '', buffer: '', blocks: []} {|row, acc| def-step $row $acc})
+    $state.blocks
+}
+
 def def-findings [body: Body, strict: Flag]: nothing -> AliasFindings {
-    $body
-    | lines
-    | enumerate
-    | each {|row|
-        let line: SourceLine = $row.item
-        let n: LineNumber = ($row.index + 1)
-        if not ($line =~ '^\s*(?:export\s+)?def\s') { return [] }
-        let head: ParamRows = ($line | parse -r 'def\s+[\w\-!]+\s*\[(?<p>[^\]]*)\]')
+    let blocks: DefBlocks = (def-blocks $body)
+    $blocks
+    | each {|block|
+        let flat: Body = ($block.header | str replace -a "\n" " ")
+        let head: HeaderRows = ($flat | parse -r '\[(?<p>[^\]]*)\]\s*:\s*(?<r>[^{]+)')
         let params: ParamText = (if ($head | is-empty) { '' } else { $head | get 0.p })
+        let sig: ParamText = (if ($head | is-empty) { '' } else { $head | get 0.r })
         let declarations: Declarations = (split-params $params)
-        let fromParams: AliasFindings = ($declarations | each {|p| param-finding $p $n $strict } | where {|f| $f.line > 0 })
-        let ret: ReturnRows = ($line | parse -r '\]\s*:\s*(?<r>[^{]+?)\s*\{')
-        let fromReturn: AliasFindings = (if ($ret | is-empty) { [] } else { return-findings ($ret | get 0.r) $n $strict })
+        let fromParams: AliasFindings = ($declarations | each {|p| param-finding $p $block.line $strict } | where {|f| $f.line > 0 })
+        let fromReturn: AliasFindings = (if ($sig | is-empty) { [] } else { return-findings $sig $block.line $strict })
         ($fromParams ++ $fromReturn)
     }
     | flatten
@@ -357,7 +398,7 @@ def alias-def-findings [body: Body]: nothing -> AliasFindings {
 }
 
 def alias-verdict [body: Body]: nothing -> GateVerdict {
-    let strict: Flag = ($body | str contains '# aliases: strict')
+    let strict: Flag = (strict-marker? $body)
     let annotations: AliasFindings = ((binding-findings $body $strict) ++ (def-findings $body $strict))
     let findings: AliasFindings = ($annotations ++ (alias-def-findings $body))
     let weak: AliasFindings = ($findings | where {|f| $f.kind == 'weak' })
@@ -536,12 +577,50 @@ def english-warnings [file: FilePath, body: Body]: nothing -> Warnings {
 
 # ── the dispatcher ────────────────────────────────────────────────────────
 
+def read-old-source [file: FilePath]: nothing -> SourceAttempt {
+    if not ($file | path exists) {
+        return {ok: false, source: '', reason: 'the edited file does not exist'}
+    }
+    try {
+        {ok: true, source: (open --raw $file), reason: ''}
+    } catch {
+        {ok: false, source: '', reason: 'the edited file is unreadable, so the strict law fails closed'}
+    }
+}
+
+def prospective-source [file: FilePath, old: Body, new: Body, replaceAll: Flag]: nothing -> SourceAttempt {
+    if not ($file | path exists) {
+        return {ok: false, source: '', reason: 'the edited file does not exist, so the full source cannot be checked'}
+    }
+    let read: SourceAttempt = (try {
+        {ok: true, source: (open --raw $file), reason: ''}
+    } catch {
+        {ok: false, source: '', reason: 'the edited file is unreadable, so the full source cannot be checked'}
+    })
+    if not $read.ok { return $read }
+    if ($old | is-empty) {
+        return {ok: false, source: '', reason: 'the edit carries no old_string'}
+    }
+    let occurrences: Count = (($read.source | split row $old | length) - 1)
+    if (not $replaceAll) and ($occurrences != 1) {
+        return {ok: false, source: '', reason: $"old_string matches ($occurrences) times; a strict file needs exactly one match"}
+    }
+    let next: Body = (if $replaceAll {
+        $read.source | str replace -a $old $new
+    } else {
+        $read.source | str replace $old $new
+    })
+    {ok: true, source: $next, reason: ''}
+}
+
 def parse-payload [raw: JsonValue]: nothing -> HookPayload {
     let inputRaw: JsonValue = ($raw | get -o tool_input | default {})
     let input: ToolInput = {
         file_path: ($inputRaw | get -o file_path | default '' | into string)
+        old_string: ($inputRaw | get -o old_string | default '' | into string)
         new_string: ($inputRaw | get -o new_string | default '' | into string)
         content: ($inputRaw | get -o content | default '' | into string)
+        replace_all: ($inputRaw | get -o replace_all | default false | into bool)
     }
     {
         tool_name: ($raw | get -o tool_name | default '' | into string)
@@ -564,22 +643,54 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
     if not ($tool in ["Edit" "Write"]) { exit 0 }
     let file: FilePath = $payload.tool_input.file_path
     if ($file | is-empty) { exit 0 }
-    let body: Body = (if $tool == "Edit" { $payload.tool_input.new_string } else { $payload.tool_input.content })
-    if ($body | is-empty) { exit 0 }
+    let fragment: Body = (if $tool == "Edit" { $payload.tool_input.new_string } else { $payload.tool_input.content })
+    if ($fragment | is-empty) { exit 0 }
     let sid: Sid = $payload.session_id
     let lang: Language = ($file | path parse | get extension | default '')
     let isNu: Flag = ($file | str lowercase | str ends-with '.nu')
+    let isEdit: Flag = ($tool == "Edit")
+    let marker: Message = '# aliases: strict'
 
-    let typing: GateVerdict = (if $isNu { typing-verdict $file $body } else { empty-verdict })
+    let oldAttempt: SourceAttempt = (if ($isEdit and $isNu) {
+        read-old-source $file
+    } else {
+        {ok: true, source: '', reason: ''}
+    })
+    if $isNu and $isEdit and (not $oldAttempt.ok) {
+        let denied: GateVerdict = {deny: true, rule: 'edit-source-unreadable', message: $"⛔ ($oldAttempt.reason). A whole-file law cannot be bypassed with a partial edit.", warnings: []}
+        deny-and-stop $denied $file $lang $tool $sid $log
+    }
+
+    let strictOld: Flag = (strict-marker? $oldAttempt.source)
+    let strictTouched: Flag = (strict-marker? $fragment)
+    let needsFull: Flag = ($isNu and $isEdit and ($strictOld or $strictTouched))
+    let editAttempt: SourceAttempt = (if $needsFull {
+        (prospective-source $file $payload.tool_input.old_string $fragment $payload.tool_input.replace_all)
+    } else {
+        {ok: true, source: $fragment, reason: ''}
+    })
+    if not $editAttempt.ok {
+        let denied: GateVerdict = {deny: true, rule: 'strict-source-assembly', message: $"⛔ ($editAttempt.reason).", warnings: []}
+        deny-and-stop $denied $file $lang $tool $sid $log
+    }
+
+    let checkBody: Body = (if $needsFull { $editAttempt.source } else { $fragment })
+    let strictNow: Flag = (strict-marker? $checkBody)
+    if $isNu and $isEdit and $strictOld and (not $strictNow) {
+        let denied: GateVerdict = {deny: true, rule: 'strict-marker-removed', message: "⛔ The edit removes `# aliases: strict` from a strict file. The marker is a contract, not a switch: keep it, or migrate the whole file before downgrading it.", warnings: []}
+        deny-and-stop $denied $file $lang $tool $sid $log
+    }
+
+    let typing: GateVerdict = (if $isNu { typing-verdict $file $checkBody } else { empty-verdict })
     if $typing.deny { deny-and-stop $typing $file $lang $tool $sid $log }
 
-    let aliases: GateVerdict = (if $isNu { alias-verdict $body } else { empty-verdict })
+    let aliases: GateVerdict = (if $isNu { alias-verdict $checkBody } else { empty-verdict })
     if $aliases.deny { deny-and-stop $aliases $file $lang $tool $sid $log }
 
-    let lint: GateVerdict = (if $isNu { lint-verdict $body } else { empty-verdict })
+    let lint: GateVerdict = (if $isNu { lint-verdict $checkBody } else { empty-verdict })
     if $lint.deny { deny-and-stop $lint $file $lang $tool $sid $log }
 
-    let english: Warnings = (english-warnings $file $body)
+    let english: Warnings = (english-warnings $file $checkBody)
     let warnings: Warnings = ($typing.warnings ++ $aliases.warnings ++ $lint.warnings ++ $english)
     if not ($warnings | is-empty) {
         let ctx: Message = ($warnings | str join "\n\n")

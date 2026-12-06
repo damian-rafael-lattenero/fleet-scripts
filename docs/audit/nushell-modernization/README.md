@@ -32,12 +32,12 @@ Canonical files by owner: `Scripts` 191 · `pg-base` 77 · `canonical-drills`
 
 ## Current findings
 
-**1,848 raw candidates across 272 canonical files.**
+**1,849 raw candidates across 272 canonical files.**
 
 | Rule | Disposition | Count |
 |---|---|---:|
 | `record-bare` | design review | 645 |
-| `weak-any` | generic elimination | 410 |
+| `weak-any` | generic elimination | 411 |
 | `record-inline` | design review | 153 |
 | `process-exit` | edge review | 143 |
 | `reassignment` | purity | 121 |
@@ -81,9 +81,9 @@ nu ~/Scripts/scripts/nu-audit.nu --findings --json | from json
 
 ## Honest limits
 
-- The line lexer masks comments and ordinary quoted strings. Nushell raw
-  strings and code inside `$"..."` interpolation are not yet parsed; Phase 1
-  closes those gaps before the auditor becomes a gate.
+- The line lexer masks comments, ordinary quoted strings and single-line raw
+  strings. Multi-line raw strings and code inside `$"..."` interpolation are
+  not yet parsed; Phase 1 closes those gaps before the auditor becomes a gate.
 - A line candidate is not a semantic verdict: `print` in a test can be an
   intended edge, and an `any` in a generic function is still a candidate for
   removal under the owner's decision to eliminate every `any`.
