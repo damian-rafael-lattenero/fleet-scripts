@@ -42,7 +42,7 @@ def coverage-report [root: path]: nothing -> nothing {
     }
     let gaps = (try { $run.stdout | from json } catch { [] })
     let desc: string = ($gaps | describe)
-    let rows: string = (if (($desc | str starts-with 'list') or ($desc | str starts-with 'table')) { ($gaps | length | into string) } else { '?' })
+    let rows: string = (if (($desc | str starts-with 'list') or ($desc | str starts-with 'table')) { ($gaps | get -o path | default [] | length | into string) } else { '?' })
     print $"test coverage law: ($rows) production gap\(s\) — report mode; --check flips after migration"
 }
 
