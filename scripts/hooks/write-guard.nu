@@ -16,10 +16,40 @@
 # Fail-open by contract: missing payload/DB/session, sqlite errors and any
 # unexpected exception exit 0 (the harness keeps its own guard). Nothing here
 # can allow a write the harness would block.
+#
+# aliases: strict
+# purity: strict
 
-const DB_PATH: string = '/Users/lattenero/.zcode/cli/db/db.sqlite'
-const SQLITE: string = '/usr/bin/sqlite3'
-const LOG_PATH: path = '/Users/lattenero/.zcode/hooks/state/write-guard.tsv'
+export type DbPath = path
+export type SqliteBin = string
+export type HookLogPath = path
+export type RawPath = string
+export type PathText = string
+export type Paths = list<PathText>
+export type HookInput = string
+export type CwdText = string
+export type Tag = string
+export type Reason = string
+export type ToolName = string
+export type SessionId = string
+export type SqlText = string
+export type SqlList = string
+export type Line = string
+export type Cols = list<string>
+export type ExistsFlag = bool
+export type FoundFlag = bool
+export type PartialFlag = bool
+export type EndMs = int
+export type MtimeSeconds = int
+export type StateRecord = record<found: FoundFlag, partial: PartialFlag, end_ms: EndMs>
+export type ShellRun = record<exit_code: int, stdout: string, stderr: string>
+
+# boundary: the harness hands one JSON event on stdin; only the scalar fields below are read, and an absent field defaults to empty.
+export type HookPayload = any
+
+const DB_PATH: DbPath = '/Users/lattenero/.zcode/cli/db/db.sqlite'
+const SQLITE: SqliteBin = '/usr/bin/sqlite3'
+const LOG_PATH: HookLogPath = '/Users/lattenero/.zcode/hooks/state/write-guard.tsv'
 
 # The trace boundary: a write denial is a decision the model must obey, so it
 # lands in the prompt's timeline with the exact reason.
@@ -30,7 +60,8 @@ use /Users/lattenero/Scripts/lib/hook-trace.nu trace-event
 # ---------------------------------------------------------------------------
 
 # Resolve the tool's file_path against the event cwd (payload paths can be relative).
-export def resolve-path [raw: string, cwd: string]: nothing -> string {
+# pure
+export def resolve-path [raw: RawPath, cwd: CwdText]: nothing -> PathText {
     if ($raw =~ '^/') or ($cwd | is-empty) {
         $raw
     } else {
@@ -43,13 +74,14 @@ export def resolve-path [raw: string, cwd: string]: nothing -> string {
 # `end_ms` = completion time of the latest state part; `mtime_s` = file mtime in
 # epoch seconds (0 = unknown). Second precision can only under-report staleness,
 # never invent it.
+# pure
 export def decide [
-    exists: bool
-    found: bool
-    partial: bool
-    end_ms: int
-    mtime_s: int
-]: nothing -> string {
+    exists: ExistsFlag
+    found: FoundFlag
+    partial: PartialFlag
+    end_ms: EndMs
+    mtime_s: MtimeSeconds
+]: nothing -> Tag {
     if not $exists {
         return 'allow'
     }
@@ -66,7 +98,8 @@ export def decide [
 }
 
 # Model-visible reason for a deny tag (English, short, one next action).
-export def message [tag: string, path: string, tool: string]: nothing -> string {
+# pure
+export def message [tag: Tag, path: PathText, tool: ToolName]: nothing -> Reason {
     match $tag {
         'deny_not_read' => $'write-guard: ($path) was not Read in this session, so ZCode will reject this ($tool) with "File has not been read yet". Do this: Read ($path) as a full read, no offset/limit, then resend this same call unchanged. No recomposition needed.'
         'deny_stale' => $'write-guard: ($path) changed on disk after your last Read/Write of it, so ZCode will reject this ($tool) with "File has been modified since read". Read the file again, adapt old_string if the change touched it, then resend.'
@@ -79,33 +112,35 @@ export def message [tag: string, path: string, tool: string]: nothing -> string 
 # Effects
 # ---------------------------------------------------------------------------
 
-def sql-str [s: string]: nothing -> string {
+# pure
+def sql-str [s: SqlText]: nothing -> SqlText {
     "'" + ($s | str replace -a "'" "''") + "'"
 }
 
 # Latest completed state-establishing part (Read/Write/Edit) for `paths` in `sid`.
 # Returns {found, partial, end_ms}; found=false on any doubt (fail-open upstream).
-def latest-state [sid: string, paths: list<string>]: nothing -> record {
-    let in_list: string = ($paths | each {|p| sql-str $p } | str join ',')
-    let q: string = ([
+# effect: database — one readonly scan of the session store
+def latest-state [sid: SessionId, paths: Paths]: nothing -> StateRecord {
+    let in_list: SqlList = ($paths | each {|p| sql-str $p } | str join ',')
+    let q: SqlText = ([
         "select json_extract(data,'$.tool'),"
         " coalesce(json_extract(data,'$.state.time.end'),0),"
         " coalesce(json_extract(data,'$.metadata.readFileState.isPartialView'),0)"
         " from part where session_id=" (sql-str $sid)
         " and json_extract(data,'$.tool') in ('Read','Write','Edit')"
         " and json_extract(data,'$.state.input.file_path') in (" $in_list ")"
-        " and json_extract(data,'$.state.status')='completed'"
+        " and json_extract(data,'$.status')='completed'"
         " order by coalesce(json_extract(data,'$.state.time.end'),time_created) desc limit 1;"
     ] | str join '')
-    let res = (do { ^$SQLITE $DB_PATH $q } | complete)
+    let res: ShellRun = (do { ^$SQLITE $DB_PATH $q } | complete)
     if $res.exit_code != 0 {
         return {found: false, partial: false, end_ms: 0}
     }
-    let line: string = ($res.stdout | str trim)
+    let line: Line = ($res.stdout | str trim)
     if ($line | is-empty) {
         return {found: false, partial: false, end_ms: 0}
     }
-    let cols: list<string> = ($line | split row '|')
+    let cols: Cols = ($line | split row '|')
     {
         found: true
         partial: ((($cols | get -o 2 | default '0') | str trim) == '1')
@@ -113,19 +148,22 @@ def latest-state [sid: string, paths: list<string>]: nothing -> record {
     }
 }
 
-def mtime-seconds [p: string]: nothing -> int {
+# effect: filesystem — one stat of the target path
+def mtime-seconds [p: PathText]: nothing -> MtimeSeconds {
     try { ^stat -f %m $p | str trim | into int } catch { 0 }
 }
 
-def log-deny [sid: string, tool: string, tag: string, path: string]: nothing -> nothing {
+# effect: filesystem — appends one denial row to the guard's ledger
+def log-deny [sid: SessionId, tool: ToolName, tag: Tag, path: PathText]: nothing -> nothing {
     try {
         mkdir ($LOG_PATH | path dirname)
-        let line: string = ([(date now | format date '%FT%T') $sid $tool $tag $path] | str join "\t")
+        let line: Line = ([(date now | format date '%FT%T') $sid $tool $tag $path] | str join "\t")
         ($line + "\n") | save --append $LOG_PATH
     } catch { }
 }
 
-def emit-deny [reason: string]: nothing -> nothing {
+# effect: stdout — the hook contract's JSON answer
+def emit-deny [reason: Reason]: nothing -> nothing {
     { hookSpecificOutput: {
         hookEventName: 'PreToolUse'
         permissionDecision: 'deny'
@@ -133,26 +171,26 @@ def emit-deny [reason: string]: nothing -> nothing {
     } } | to json -r | print
 }
 
-def main []: string -> nothing {
-    let payload: record = ($in | from json)
-    let tool: string = ($payload | get -o tool_name | default '')
+# effect: stdin, database, filesystem, stdout — the hook contract
+def main []: HookInput -> nothing {
+    let payload: HookPayload = ($in | from json)
+    let tool: ToolName = ($payload | get -o tool_name | default '')
     if ($tool != 'Edit') and ($tool != 'Write') { exit 0 }
 
-    let ti: record = ($payload | get -o tool_input | default {})
-    let raw: string = ($ti | get -o file_path | default '')
-    let sid: string = ($payload | get -o session_id | default '')
+    let raw: RawPath = ($payload | get -o tool_input.file_path | default '')
+    let sid: SessionId = ($payload | get -o session_id | default '')
     if ($raw | is-empty) or ($sid | is-empty) { exit 0 }
 
-    let path: string = (resolve-path $raw ($payload | get -o cwd | default ''))
-    let exists: bool = ($path | path exists)
+    let path: PathText = (resolve-path $raw ($payload | get -o cwd | default ''))
+    let exists: ExistsFlag = ($path | path exists)
     if not $exists { exit 0 }
 
-    let state: record = (latest-state $sid [$raw $path])
-    let tag: string = (decide $exists $state.found $state.partial $state.end_ms (mtime-seconds $path))
+    let state: StateRecord = (latest-state $sid [$raw $path])
+    let tag: Tag = (decide $exists $state.found $state.partial $state.end_ms (mtime-seconds $path))
     if $tag == 'allow' { exit 0 }
 
     log-deny $sid $tool $tag $path
-    let reason: string = (message $tag $path $tool)
+    let reason: Reason = (message $tag $path $tool)
     trace-event $sid 'write-guard' 'deny' $path --tool $tool --failed --text $reason
     emit-deny $reason
 }
