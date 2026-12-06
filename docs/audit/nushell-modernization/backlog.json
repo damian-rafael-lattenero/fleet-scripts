@@ -519,52 +519,38 @@
   },
   {
     "path": "/Users/lattenero/.zcode/bot-kotlin/firehose-token-prompt.nu",
-    "line": 15,
+    "line": 24,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/.zcode/bot-kotlin/firehose-token-prompt.nu",
-    "line": 21,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/.zcode/bot-kotlin/firehose-token-prompt.nu",
-    "line": 25,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.zcode/bot-kotlin/main-token-prompt.nu",
-    "line": 15,
+    "line": 30,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/.zcode/bot-kotlin/main-token-prompt.nu",
-    "line": 21,
+    "line": 26,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/.zcode/bot-kotlin/main-token-prompt.nu",
-    "line": 25,
+    "line": 32,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/bot-kotlin/main-token-prompt.nu",
+    "line": 36,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/.zcode/bot-kotlin/main-token-prompt.nu",
-    "line": 30,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/.zcode/bot-kotlin/restart-daemon.nu",
@@ -575,56 +561,49 @@
   },
   {
     "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 58,
+    "line": 88,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 59,
+    "line": 89,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 60,
+    "line": 90,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 61,
+    "line": 91,
     "rule": "polling",
     "severity": "medium",
     "disposition": "reactive"
   },
   {
     "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 62,
+    "line": 93,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 64,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 65,
+    "line": 97,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.zcode/vacuum-db.nu",
-    "line": 66,
+    "line": 98,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
@@ -1030,49 +1009,49 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
-    "line": 20,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
     "line": 33,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
-    "line": 35,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
-    "line": 45,
+    "line": 46,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
-    "line": 51,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
-    "line": 85,
+    "line": 48,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
-    "line": 105,
+    "line": 58,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
+    "line": 64,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
+    "line": 82,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
+    "line": 102,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -1093,14 +1072,7 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/audit-production-suite.nu",
-    "line": 10,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/audit-production-suite.nu",
-    "line": 37,
+    "line": 49,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -1170,31 +1142,17 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-dream.nu",
-    "line": 25,
+    "line": 48,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-dream.nu",
-    "line": 29,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-dream.nu",
-    "line": 38,
+    "line": 61,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-dream.nu",
-    "line": 42,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
@@ -1211,57 +1169,15 @@
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/candidate-recall.nu",
-    "line": 12,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/candidate-recall.nu",
-    "line": 15,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/candidate-recall.nu",
-    "line": 16,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/candidate-recall.nu",
-    "line": 16,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/colima-watchdog.nu",
-    "line": 12,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/colima-watchdog.nu",
-    "line": 14,
+    "line": 19,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/colima-watchdog.nu",
-    "line": 17,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/colima-watchdog.nu",
-    "line": 22,
+    "line": 27,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -1317,66 +1233,10 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 21,
+    "line": 45,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 23,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 54,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 71,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 89,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 144,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 145,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 146,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
-    "line": 166,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/health-check.nu",
@@ -1408,178 +1268,38 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 48,
+    "line": 99,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 67,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 93,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 98,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 128,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 143,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 175,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
     "line": 189,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
+    "line": 250,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 190,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 191,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 192,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 200,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 202,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
-    "line": 214,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 40,
+    "line": 71,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 50,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 79,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 103,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 117,
+    "line": 148,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 118,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 119,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 120,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 128,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 130,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
-    "line": 142,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
@@ -1639,42 +1359,21 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/sqldelight-fork-watch.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/sqldelight-fork-watch.nu",
-    "line": 11,
+    "line": 21,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/sqldelight-fork-watch.nu",
-    "line": 27,
+    "line": 46,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/stack-up.nu",
-    "line": 15,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/stack-up.nu",
-    "line": 20,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/stack-up.nu",
-    "line": 23,
+    "line": 30,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -2255,70 +1954,21 @@
   },
   {
     "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 16,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 46,
+    "line": 64,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 51,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 61,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 71,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 93,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 107,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 154,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 176,
+    "line": 194,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/cv/build.nu",
-    "line": 180,
+    "line": 198,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
@@ -2549,35 +2199,7 @@
   },
   {
     "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/verify-0117.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/verify-0117.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/verify-0117.nu",
-    "line": 38,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/verify-0117.nu",
-    "line": 48,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/verify-0117.nu",
-    "line": 70,
+    "line": 100,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
@@ -2913,91 +2535,70 @@
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 28,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 37,
+    "line": 46,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 38,
+    "line": 47,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 39,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 41,
+    "line": 50,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 49,
+    "line": 58,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 57,
+    "line": 66,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 64,
+    "line": 73,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
-    "line": 70,
+    "line": 79,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/deploy-daemon.nu",
-    "line": 45,
+    "line": 59,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/deploy-daemon.nu",
-    "line": 56,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/deploy-daemon.nu",
-    "line": 78,
+    "line": 92,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/deploy-daemon.nu",
-    "line": 93,
+    "line": 107,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -6154,10 +5755,17 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/test-laws.nu",
-    "line": 84,
+    "line": 92,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/test-laws.nu",
+    "line": 111,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/trace.nu",
@@ -6805,28 +6413,28 @@
   },
   {
     "path": "/Users/lattenero/Scripts/test.nu",
-    "line": 23,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/test.nu",
-    "line": 66,
+    "line": 62,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/test.nu",
-    "line": 78,
+    "line": 87,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/test.nu",
-    "line": 89,
+    "line": 99,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/test.nu",
+    "line": 110,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"

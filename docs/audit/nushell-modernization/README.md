@@ -13,11 +13,11 @@ or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 299 | 22,671 |
+| Canonical source | 299 | 23,047 |
 | Canonical tests | 95 | 5,897 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 212 |
-| **Canonical total** | **396** | **28,780** |
+| **Canonical total** | **396** | **29,156** |
 | Inventory-only | 409 | — |
 | Unclassified | 0 | — |
 
@@ -32,19 +32,19 @@ Canonical files by owner: `Scripts` 180 · `pg-base` 77 · `canonical-drills`
 
 ## Current findings
 
-**1,145 raw candidates across 237 canonical files.**
+**1,089 raw candidates across 236 canonical files.**
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `record-bare` | design review | 414 |
-| `process-exit` | edge review | 144 |
-| `ambient-effect` | effects | 115 |
+| `record-bare` | design review | 365 |
+| `process-exit` | edge review | 145 |
 | `weak-any` | generic elimination | 114 |
+| `ambient-effect` | effects | 113 |
 | `reassignment` | purity | 98 |
-| `for-loop` | purity | 76 |
-| `record-inline` | design review | 62 |
-| `error-throw` | edge review | 65 |
-| `mutation` | purity | 37 |
+| `for-loop` | purity | 74 |
+| `error-throw` | edge review | 66 |
+| `record-inline` | design review | 59 |
+| `mutation` | purity | 35 |
 | `polling` | reactive | 16 |
 | `sleep` | reactive | 3 |
 | `alias-nested` | design review | 1 |
