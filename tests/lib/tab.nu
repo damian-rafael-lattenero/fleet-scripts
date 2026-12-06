@@ -8,16 +8,16 @@ use ../../lib/tab.nu *
 # ── the label grammar: the gate to the filesystem AND the AppleScript ─────
 let good: list<string> = ['deploy', 'a', 'deploy-all', 'z9-x', '0']
 for l in $good {
-    let r: record = (parse-label $l)
-    assert equal $r.tag 'ok' $"($l) must parse"
+    let r: LabelVerdict = (parse-label $l)
+    assert $r.ok $"($l) must parse"
     assert equal $r.value $l $"($l) must round-trip"
 }
 let bad: list<string> = ['Deploy', '-x', 'a b', '', 'a_b', 'ñandu', 'a.b']
 for l in $bad {
-    assert equal (parse-label $l | get tag) 'err' $"($l) must be refused"
+    assert (not (parse-label $l).ok) $"($l) must be refused"
 }
 let long65: string = ('a' | fill --width 65 --character 'a')
-assert equal (parse-label $long65 | get tag) 'err' 'a 65-char label must be refused'
+assert (not (parse-label $long65).ok) 'a 65-char label must be refused'
 
 # ── paths: one directory per label, five fixed files ─────────────────────
 let p: RunPaths = (paths-for 'demo')

@@ -3,7 +3,6 @@
 # protect set, the island partition and the receipt lines.
 use std/assert
 use ../../lib/ram-clean.nu *
-use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *   # some/none constructors
 
 # 1. memory_pressure: the percentage parses, the LAST matching line wins,
 #    and a changed shape is a loud error (never a wrong number).
@@ -76,12 +75,14 @@ assert equal (ledger-parse "") []
 
 # 7. the prior lookups and the per-family RSS of a snapshot.
 let led: list<Snapshot> = [$s1 $s2]
-assert equal (last-snapshot $led | get tag) "some"
-assert equal ((last-snapshot $led).value.stamp) "b"
-assert equal (last-snapshot [] | get tag) "none"
-let bootsnap: Prior = (boot-snapshot $led 2)
-assert equal $bootsnap.value.stamp "b"
-assert equal (boot-snapshot $led 9 | get tag) "none"
+let last: MaybeSnapshot = (last-snapshot $led)
+assert ($last != null)
+assert equal $last.stamp "b"
+assert equal (last-snapshot []) null
+let bootsnap: MaybeSnapshot = (boot-snapshot $led 2)
+assert ($bootsnap != null)
+assert equal $bootsnap.stamp "b"
+assert equal (boot-snapshot $led 9) null
 let withprocs: Snapshot = {stamp: "x", boot: 1, free: 60, swapUsedMb: 0, procs: [{family: "A", rssMb: 42, n: 1}]}
 assert equal (fam-rss $withprocs "A") 42
 assert equal (fam-rss $withprocs "B") 0
@@ -104,13 +105,13 @@ let now: list<FamilySum> = [
     {family: "C", rssMb: 10, n: 1}
     {family: "D", rssMb: 200, n: 1}
 ]
-let leaks: list<LeakRow> = (leak-rows $now (some $p1) (some $b1) 30 150)
+let leaks: list<LeakRow> = (leak-rows $now $p1 $b1 30 150)
 assert equal ($leaks | get family) ["D" "A"]
 assert equal $leaks.0 {family: "D", nowMb: 200, runDelta: 0, bootDelta: 200}
 assert equal $leaks.1 {family: "A", nowMb: 140, runDelta: 40, bootDelta: 90}
 # no boot baseline -> bootΔ counted from zero: D (200) crosses, A keeps
 # its runΔ flag, C stays quiet.
-let leaks_noboot: list<LeakRow> = (leak-rows $now (some $p1) (none) 30 150)
+let leaks_noboot: list<LeakRow> = (leak-rows $now $p1 null 30 150)
 assert equal ($leaks_noboot | get family) ["D" "A"]
 
 # 10. the protect set: ancestors + their whole subtree fixpoint; a far

@@ -9,8 +9,8 @@
 use ../lib/tab.nu *
 
 def main [--label: string = '']: nothing -> nothing {
-    let parsed: Res = (parse-label $label)
-    if $parsed.tag == 'err' {
+    let parsed: LabelVerdict = (parse-label $label)
+    if not $parsed.ok {
         print -e $"⛔ ($parsed.error)"
         exit 1
     }

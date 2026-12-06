@@ -2,7 +2,6 @@
 # swap/ollama parsers, the family table, the ledger arithmetic (snapshot,
 # prune, trend, leak), the protect set and the island partition, and the
 # post-kill receipt lines. The script keeps every kill, read and write.
-use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *
 use ./json-lines.nu *
 
 export type PsRow = record<pid: int, ppid: int, cpu: float, name: string>
@@ -22,9 +21,8 @@ export type LeakRow = record<family: string, nowMb: int, runDelta: int, bootDelt
 # only went UP (climbers sit near the run count, noise hovers half).
 export type TrendRow = record<family: string, firstMb: int, lastMb: int, deltaMb: int, upRuns: int, seenRuns: int>
 export type Snapshot = record<stamp: string, boot: int, free: int, swapUsedMb: int, procs: list<FamilySum>>
-# A prior-run lookup as the nushell-fp Option shape (union aliases don't
-# parse, measured — the kind lives in the tag row).
-export type Prior = record<tag: string, value: any>
+# A prior-run lookup is the snapshot or nothing: concrete, no generic carrier.
+export type MaybeSnapshot = oneof<Snapshot, nothing>
 
 # cpu percent under which a process counts as idle. A live turn or an
 # active build breathes well above this; abandoned things sit at 0.
@@ -141,15 +139,15 @@ export def ledger-parse [text: string]: nothing -> list<Snapshot> {
     record-lines $text
 }
 
-# The last snapshot in the ledger — none when this is the first run.
-export def last-snapshot [rows: list<Snapshot>]: nothing -> Prior {
-    if ($rows | is-empty) { (none) } else { some ($rows | last) }
+# The last snapshot in the ledger — null when this is the first run.
+export def last-snapshot [rows: list<Snapshot>]: nothing -> MaybeSnapshot {
+    if ($rows | is-empty) { null } else { $rows | last }
 }
 
 # The first snapshot of the CURRENT boot — the since-boot growth baseline.
-export def boot-snapshot [rows: list<Snapshot>, boot: int]: nothing -> Prior {
+export def boot-snapshot [rows: list<Snapshot>, boot: int]: nothing -> MaybeSnapshot {
     let sameBoot: list<Snapshot> = ($rows | where boot == $boot)
-    if ($sameBoot | is-empty) { (none) } else { some ($sameBoot | first) }
+    if ($sameBoot | is-empty) { null } else { $sameBoot | first }
 }
 
 # The per-family RSS lookup of one snapshot — 0 when absent (killed by the
@@ -181,14 +179,13 @@ export def trend-rows [snaps: list<Snapshot>]: nothing -> list<TrendRow> {
 }
 
 # The leak suspects: per family, growth since the LAST run and since the
-# BOOT, flagged at the thresholds. prev must be a some (the caller guards
-# the baseline case) — below the guard every value is a Snapshot.
-export def leak-rows [now: list<FamilySum>, prev: Prior, boot_snap: Prior, leak_run_mb: int, leak_boot_mb: int]: nothing -> list<LeakRow> {
-    let prevSnap: Snapshot = $prev.value
+# BOOT, flagged at the thresholds. prev is a Snapshot (the caller guards the
+# baseline case); boot_snap is absent on a first boot.
+export def leak-rows [now: list<FamilySum>, prev: Snapshot, boot_snap: MaybeSnapshot, leak_run_mb: int, leak_boot_mb: int]: nothing -> list<LeakRow> {
     $now
     | each {|f|
-        let before: int = (fam-rss $prevSnap $f.family)
-        let atBoot: int = ($boot_snap | option-match {|s| fam-rss $s $f.family } {|| 0 })
+        let before: int = (fam-rss $prev $f.family)
+        let atBoot: int = (if $boot_snap == null { 0 } else { fam-rss $boot_snap $f.family })
         {
             family: $f.family
             nowMb: $f.rssMb

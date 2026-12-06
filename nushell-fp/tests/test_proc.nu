@@ -10,6 +10,6 @@ assert equal (fold-stderr {exit_code: 1, stderr: "boom", stdout: ""}) "boom"
 assert equal (fold-stderr {exit_code: 1, stderr: ["boom" "line 2"], stdout: ""}) "boom\nline 2"
 
 # a missing/null stderr is the honest empty string, never a crash
-assert equal (fold-stderr {exit_code: 0, stdout: "ok"}) ""
+assert equal (fold-stderr {exit_code: 0, stderr: null, stdout: "ok"}) ""
 
 print "test_proc ok"

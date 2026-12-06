@@ -47,7 +47,8 @@ const PG_USER: string = "brain"
 const AGENTS: list<string> = ["com.zcode.colima" "com.zcode.stack-up" "com.zcode.agent-brain" "com.zcode.brain-mcp"]
 
 # The type aliases (the owner's law): every shape reads once. The probe
-# verdicts, the Prior ADT and the classifier ride lib/index-brain.nu (tested).
+# verdicts, the concrete DocStats optional and the classifier ride
+# lib/index-brain.nu (tested).
 type Layer = record<name: string, hint: string, probe: closure, repair: closure>
 type IndexLeg = record<leg: string, args: list<string>>
 type LegResult = record<leg: string, ok: bool, exit: int, secs: int, detail: string>
@@ -56,7 +57,6 @@ type VerifyRow = record<check: string, ok: bool, detail: string>
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
 use /Users/lattenero/Scripts/nushell-fp/mods/wait.nu wait-until
-use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *
 use ../lib/index-brain.nu *
 use ../lib/json-lines.nu json-or-null
 
@@ -231,9 +231,9 @@ def ensure [layer: Layer, fix: bool]: nothing -> LayerProbe {
 
 # ── the index + the receipts ──
 
-def doc-stats []: nothing -> Prior {
+def doc-stats []: nothing -> MaybeDocStats {
     let q: record = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -t -A -c "select count(*)::text || '|' || coalesce(to_char(max(updated_at), 'YYYY-MM-DD'), '-') from documents;" | complete)
-    if $q.exit_code != 0 { return (none) }
+    if $q.exit_code != 0 { return null }
     # the count|freshest parse rides lib/index-brain.nu (doc-stats-parse)
     doc-stats-parse $q.stdout
 }
@@ -275,7 +275,7 @@ def main [--check]: nothing -> nothing {
     emit $"== index-brain ($stamp) — mode ($mode) =="
 
     # Baseline BEFORE any repair: the delta is the receipt.
-    let before: Prior = (doc-stats)
+    let before: MaybeDocStats = (doc-stats)
 
     # Walk the ladder; the first dead layer blocks the rest (dependency order).
     mut blocked: string = ""
@@ -309,7 +309,7 @@ def main [--check]: nothing -> nothing {
     }
 
     # The receipts: docs before → after, plus the three smoke calls.
-    let after: Prior = (doc-stats)
+    let after: MaybeDocStats = (doc-stats)
     let delta: string = (delta-line $before $after)
     emit $"📄 documents: ($delta)"
     let checks: list<VerifyRow> = (verify-rows)

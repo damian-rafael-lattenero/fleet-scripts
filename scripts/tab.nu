@@ -34,8 +34,8 @@ def usage []: nothing -> nothing {
 # The run edge: validate, never overwrite a live run, record the command, open
 # the tab, and prove the runner started before answering.
 def run-in-tab [label: string, command: string, cwd: string]: nothing -> nothing {
-    let parsed: Res = (parse-label $label)
-    if $parsed.tag == 'err' { print -e $"⛔ ($parsed.error)"; exit 1 }
+    let parsed: LabelVerdict = (parse-label $label)
+    if not $parsed.ok { print -e $"⛔ ($parsed.error)"; exit 1 }
     let p: RunPaths = (paths-for $parsed.value)
     mkdir $p.dir
     let oldpid: int = (if ($p.pid | path exists) { try { open --raw $p.pid | str trim | into int } catch { 0 } } else { 0 })
@@ -68,8 +68,8 @@ def run-in-tab [label: string, command: string, cwd: string]: nothing -> nothing
 
 # The log, control codes stripped by default: ANSI is an injection vector.
 def read-log [label: string, tail: int, raw: bool]: nothing -> nothing {
-    let parsed: Res = (parse-label $label)
-    if $parsed.tag == 'err' { print -e $"⛔ ($parsed.error)"; exit 1 }
+    let parsed: LabelVerdict = (parse-label $label)
+    if not $parsed.ok { print -e $"⛔ ($parsed.error)"; exit 1 }
     let p: RunPaths = (paths-for $parsed.value)
     if not ($p.log | path exists) { print -e $"⛔ no log for ($label)"; exit 1 }
     let text: string = (tail-lines (open --raw $p.log | lines) $tail | str join (char nl))
@@ -78,8 +78,8 @@ def read-log [label: string, tail: int, raw: bool]: nothing -> nothing {
 
 # The outcome as one line — or the tagged record with --json.
 def show-status [label: string, json: bool]: nothing -> nothing {
-    let parsed: Res = (parse-label $label)
-    if $parsed.tag == 'err' { print -e $"⛔ ($parsed.error)"; exit 1 }
+    let parsed: LabelVerdict = (parse-label $label)
+    if not $parsed.ok { print -e $"⛔ ($parsed.error)"; exit 1 }
     let p: RunPaths = (paths-for $parsed.value)
     let status: string = (if ($p.status | path exists) { open --raw $p.status } else { '' })
     let pid: int = (if ($p.pid | path exists) { try { open --raw $p.pid | str trim | into int } catch { 0 } } else { 0 })
@@ -90,8 +90,8 @@ def show-status [label: string, json: bool]: nothing -> nothing {
 
 # Close the tabs titled with the label — never the run files (the evidence stays).
 def close-tab [label: string]: nothing -> nothing {
-    let parsed: Res = (parse-label $label)
-    if $parsed.tag == 'err' { print -e $"⛔ ($parsed.error)"; exit 1 }
+    let parsed: LabelVerdict = (parse-label $label)
+    if not $parsed.ok { print -e $"⛔ ($parsed.error)"; exit 1 }
     let r: record = (^/usr/bin/osascript -e (close-script $parsed.value) | complete)
     if $r.exit_code != 0 {
         print -e $"⛔ osascript failed: ($r.stderr | str trim)"

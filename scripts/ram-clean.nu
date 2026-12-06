@@ -50,9 +50,10 @@ const SWAP_STALE_MB: int = 2048
 # IDLE_CPU (the idle threshold) rides it too. The script keeps every kill,
 # read and write — the effects at the edge.
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
-use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *
 use ../lib/ram-clean.nu *
 use ../lib/json-lines.nu *
+
+type KillTry = record<pid: int, ok: bool>
 
 # One voice for stdout AND the run log — the shared mod does the work.
 def emit [line: string]: nothing -> nothing {
@@ -97,22 +98,22 @@ def ledger-rows []: nothing -> list<Snapshot> {
     ledger-parse (open --raw $SNAP_FILE)
 }
 
-# The leak detector's VOICE: the baselines arrive as Prior Options and
-# eliminate ONCE at the top (lib leak-rows does the arithmetic) — below the
-# guard every value is a Snapshot, never a mid-pipeline null probe.
+# The leak detector's VOICE: the baselines arrive as concrete snapshot
+# options and eliminate ONCE at the top (lib leak-rows does the arithmetic) —
+# below the guard every value is a Snapshot, never a mid-pipeline null probe.
 def leak-report [
-    now: list<FamilySum>, prev: Prior, bootSnap: Prior,
+    now: list<FamilySum>, prev: MaybeSnapshot, bootSnap: MaybeSnapshot,
     leakRunMb: int, leakBootMb: int, swapUsedMb: int,
 ]: nothing -> nothing {
-    if $prev.tag == "none" {
+    if $prev == null {
         emit "leak ledger: baseline captured — run again later and the growth per family appears here"
         emit $"swap used now: ($swapUsedMb) MB"
         return
     }
-    let prevSnap: Snapshot = $prev.value
+    let prevSnap: Snapshot = $prev
     let prevSwap: int = ($prevSnap.swapUsedMb? | default 0)
-    let bootSwap: int = ($bootSnap | option-match {|s| $s.swapUsedMb? | default 0 } {|| $swapUsedMb })
-    let rows: list<LeakRow> = (leak-rows $now $prev $bootSnap $leakRunMb $leakBootMb)
+    let bootSwap: int = (if $bootSnap == null { $swapUsedMb } else { $bootSnap.swapUsedMb? | default 0 })
+    let rows: list<LeakRow> = (leak-rows $now $prevSnap $bootSnap $leakRunMb $leakBootMb)
     emit $'== leak suspects — runΔ ≥ ($leakRunMb) MB · bootΔ ≥ ($leakBootMb) MB =='
     if ($rows | is-empty) {
         emit "no family grew at the leak thresholds — memory is stable"
@@ -152,8 +153,8 @@ def islands [prot: list<int>]: nothing -> IslandScan {
 # already-gone pid is a named outcome, never a failure.
 def kill-when [clean: bool, label: string, pids: list<int>]: nothing -> list<int> {
     if (not $clean) or ($pids | is-empty) { return [] }
-    let tries: list<record<pid: int, ok: bool>> = ($pids | each {|p|
-        {pid: $p, ok: ((attempt {|| kill $p }).tag == "ok")}
+    let tries: list<KillTry> = ($pids | each {|p|
+        {pid: $p, ok: (try { kill $p; true } catch { false })}
     })
     let signalled: list<int> = ($tries | where ok | get pid)
     let failed: list<int> = ($tries | where {|t| not $t.ok} | get pid)
@@ -215,8 +216,8 @@ def main [
     # -1. the leak ledger: read ONCE, write ONCE (pruned), diff the SAME
     #     family feed — one ps truth for the snapshot and the leak report.
     let ledger: list<Snapshot> = (ledger-rows)
-    let prev: Prior = (last-snapshot $ledger)
-    let bootSnap: Prior = (boot-snapshot $ledger $boot)
+    let prev: MaybeSnapshot = (last-snapshot $ledger)
+    let bootSnap: MaybeSnapshot = (boot-snapshot $ledger $boot)
     let fams: list<FamilySum> = (families $rss | first 60)
     snapshot-write $ledger $fams $boot $freeBefore $swapUsed
     leak-report $fams $prev $bootSnap $leak_run_mb $leak_boot_mb $swapUsed

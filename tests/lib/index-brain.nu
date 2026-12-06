@@ -1,9 +1,8 @@
 # test_index_brain.nu — the pure-core proofs for lib/index-brain.nu: the
 # first-match classifier, the launchctl/psql parses, the four verdicts and
-# the docs delta (option-match over the Prior ADT).
+# the docs delta over concrete DocStats.
 use std/assert
 use ../../lib/index-brain.nu *
-use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *   # some/none constructors
 
 # 1. the classifier: row order is precedence; the catch-all renders last.
 let rules: list<RenderRule> = [
@@ -63,17 +62,17 @@ assert equal (serve-verdict $no_embed) {ok: false, detail: "embed probe failed"}
 let no_model: record = {status: "ok", checks: {db: {pending: []}, embed: {ok: true}}}
 assert equal (serve-verdict $no_model).detail "ok — db + embed ?"
 
-# 7. the docs parse: count|freshest, none when unusable.
-let stats: Prior = (doc-stats-parse "123|2026-11-24\n")
-assert equal $stats.tag "some"
-assert equal $stats.value {docs: 123, freshest: "2026-11-24"}
-assert equal (doc-stats-parse "") (none)
-assert equal (doc-stats-parse "123") (none)
+# 7. the docs parse: count|freshest, null when unusable.
+let stats: MaybeDocStats = (doc-stats-parse "123|2026-11-24\n")
+assert ($stats != null)
+assert equal $stats {docs: 123, freshest: "2026-11-24"}
+assert equal (doc-stats-parse "") null
+assert equal (doc-stats-parse "123") null
 
-# 8. the delta line: both sides some answers; any none is "?".
-assert equal (delta-line $stats (some {docs: 130, freshest: "2026-11-25"})) "+7 docs · freshest 2026-11-25"
-assert equal (delta-line (none) $stats) "?"
-assert equal (delta-line $stats (none)) "?"
+# 8. the delta line: both sides must answer; any null is "?".
+assert equal (delta-line $stats {docs: 130, freshest: "2026-11-25"}) "+7 docs · freshest 2026-11-25"
+assert equal (delta-line null $stats) "?"
+assert equal (delta-line $stats null) "?"
 
 # 9. the repair outcome: a clean repair is exit 0; a raised error is exit 1
 #    with its message — complete cannot shape a closure (the 27/11 crash).

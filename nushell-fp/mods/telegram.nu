@@ -12,14 +12,16 @@
 # showed exit 1 with a lost buffer. A long flag carries the parse mode; no null
 # crosses any signature.
 
+type TelegramConfig = record<token: string, chat_id: oneof<string, int>>
+
 # Announce [text] to the owner's phone, HTML-formatted with --html.
 export def send-telegram [text: string, --html]: nothing -> nothing {
     let cfg_path: string = ($nu.home-dir | path join ".zcode/telegram-remote.json")
     if not ($cfg_path | path exists) { return }
     try {
-        let cfg: any = (open $cfg_path)
-        let token: string = ($cfg.token? | default "")
-        let chat: any = ($cfg.chat_id? | default "")
+        let cfg: TelegramConfig = (open $cfg_path)
+        let token: string = $cfg.token
+        let chat: string = ($cfg.chat_id | into string)
         if ($token | is-empty) or ($chat | is-empty) { return }
         let body: string = if $html {
             ({chat_id: $chat, text: $text, parse_mode: "HTML"} | to json)

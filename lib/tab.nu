@@ -6,12 +6,12 @@
 #
 # The denotation: a run is a command in a named Ghostty tab whose files live
 # together — the tab owns the process, the files carry the outcome.
-use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *
 use ./deploy-all.nu status-parse
 
-# types.nu keeps `Res` module-private; the local alias is structurally the same
-# shape, so ok/err compose against it without leaking a second convention.
-export type Res = record<tag: string, value: any, error: any>
+# The label parse is a total verdict with concrete strings: no generic Result
+# payload, no any.
+export type LabelVerdict = record<ok: bool, value: string, error: string>
+export type LabelMatch = record<l: string>
 
 export const BASE: path = '/Users/lattenero/.fleet/tabs'
 export const NU: path = '/Users/lattenero/.local/bin/nu-nightly'
@@ -26,12 +26,12 @@ export type RunState = record<state: string, code: int, secs: int, pid: int>
 
 # The label is the ONLY string that enters the AppleScript and the filesystem,
 # so it is validated here once: lowercase kebab, 1..64 chars.
-export def parse-label [raw: string]: nothing -> Res {
-    let hit: list<record> = ($raw | parse -r '^(?<l>[a-z0-9][a-z0-9-]{0,63})$')
+export def parse-label [raw: string]: nothing -> LabelVerdict {
+    let hit: list<LabelMatch> = ($raw | parse -r '^(?<l>[a-z0-9][a-z0-9-]{0,63})$')
     if ($hit | is-empty) {
-        err 'the label must be lowercase kebab: a-z, digits and dashes, 1..64 chars'
+        {ok: false, value: '', error: 'the label must be lowercase kebab: a-z, digits and dashes, 1..64 chars'}
     } else {
-        ok $hit.0.l
+        {ok: true, value: $hit.0.l, error: ''}
     }
 }
 

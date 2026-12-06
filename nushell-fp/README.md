@@ -21,14 +21,6 @@ nu ~/Scripts/nushell-fp/test.nu
 
 ## Modules
 
-### types.nu — Option/Result ADTs (tagged records)
-
-Uniform `{tag, value}` / `{tag, value, error}` records with the kap law
-battery. This module is still in migration: its payload is `any`, and Phase 2
-replaces it with concrete domain option/result types at the five real call
-sites (`lib/tab`, `lib/index-brain`, `lib/ram-clean`, `scripts/index-brain`,
-`scripts/ram-clean`).
-
 ### fmt.nu — display formatting
 
 | function | summary |
@@ -80,6 +72,11 @@ same unit.
 importers. Nushell has no parametric aliases, so every one of them would
 have needed an `any` payload or a full domain specialization. The owner's
 decision is to eliminate `any`: unused abstractions are deleted, not kept.
+
+`types.nu` was different: five modules really used its Option/Result. It was
+replaced at those sites by concrete `oneof<DocStats, nothing>`,
+`oneof<Snapshot, nothing>`, and a flat `LabelVerdict`; the generic ADT and its
+example were then deleted.
 
 The only remaining example, `examples/option-chain.nu`, demonstrates the
 Option ADT and is rewritten with concrete types when `types.nu` migrates.

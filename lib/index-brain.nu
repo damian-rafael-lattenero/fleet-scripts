@@ -2,10 +2,10 @@
 # classifier, the launchctl/psql parses, the four layer verdicts (containers,
 # pgvector, ollama, serve) and the docs delta. The script keeps every probe's
 # external call, the ladder data and the repairs.
-use /Users/lattenero/Scripts/nushell-fp/mods/types.nu *
 
 export type LayerProbe = record<ok: bool, detail: string>
-export type Prior = record<tag: string, value: any>
+export type DocStats = record<docs: int, freshest: string>
+export type MaybeDocStats = oneof<DocStats, nothing>
 # A classifier row: the predicate picks the branch, only the winner renders
 # (the anti-patterns law — chains die, precedence lives in row order).
 export type RenderRule = record<when: closure, render: closure>
@@ -67,21 +67,20 @@ export def serve-verdict [j: record]: nothing -> LayerProbe {
     {ok: ($j.status == "ok" and ($pending | is-empty) and $embed_ok), detail: (classify $rules)}
 }
 
-# The documents receipt from psql's `count|freshest` line; none when the
-# query answered nothing usable. The constructor needs the PARENS: bare
-# `return none` answers the STRING "none" (measured while testing).
-export def doc-stats-parse [text: string]: nothing -> Prior {
+# The documents receipt from psql's `count|freshest` line; null when the
+# query answered nothing usable.
+export def doc-stats-parse [text: string]: nothing -> MaybeDocStats {
     let line: string = ($text | lines | where {|l| ($l | str trim) != "" } | first | default "" | str trim)
     let parts: list<string> = ($line | split row '|')
-    if ($parts | length) < 2 { return (none) }
-    some {docs: ($parts.0 | into int), freshest: $parts.1}
+    if ($parts | length) < 2 { return null }
+    {docs: ($parts.0 | into int), freshest: $parts.1}
 }
 
 # The before→after receipt: the delta when both sides answered, "?" otherwise.
-export def delta-line [before: Prior, after: Prior]: nothing -> string {
-    $before | option-match {|b|
-        $after | option-match {|a| $"+($a.docs - $b.docs) docs · freshest ($a.freshest)" } {|| "?" }
-    } {|| "?" }
+export def delta-line [before: MaybeDocStats, after: MaybeDocStats]: nothing -> string {
+    if $before == null { return "?" }
+    if $after == null { return "?" }
+    $"+($after.docs - $before.docs) docs · freshest ($after.freshest)"
 }
 
 # What one repair answered, shaped for the ladder: exit_code 0 and an empty

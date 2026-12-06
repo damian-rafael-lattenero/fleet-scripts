@@ -9,16 +9,16 @@
 # The ladder is a PRIORITY TABLE (the mode-table law — the else-if chain
 # died in the 22/11 self-audit): rows highest-first, first holding wins,
 # the raw catch-all last.
+type Rung = record<min: int, suffix: string>
+type MaybeRung = oneof<Rung, nothing>
+
 export def human-num [x: int]: nothing -> string {
-    let rungs: list<record<min: int, suffix: string>> = [
+    let rungs: list<Rung> = [
         {min: 1000000, suffix: "M"}
         {min: 1000, suffix: "K"}
     ]
-    # nullable by construction (no row below min=1000) — the is-empty guard
-    # is the raw catch-all, so the binding stays unannotated (the checker
-    # infers the union; annotating record<...> rejects the null arm)
-    let rung = ($rungs | where {|r| $x >= $r.min } | first)
-    if ($rung | is-empty) {
+    let rung: MaybeRung = ($rungs | where {|r| $x >= $r.min } | first)
+    if $rung == null {
         $x | into string
     } else {
         (($x / $rung.min) | math round --precision 2 | into string | str replace -r '\.0+$' "") + $rung.suffix
@@ -34,9 +34,9 @@ export def human-num [x: int]: nothing -> string {
 export def hard-wrap [s: string, max: int]: nothing -> string {
     $s
     | split row " "
-    | each {|t: any|
+    | each {|t|
         if ($t | str length) <= $max { $t } else {
-            $t | split chars | chunks $max | each {|c: any| $c | str join } | str join " "
+            $t | split chars | chunks $max | each {|c| $c | str join } | str join " "
         }
     }
     | str join " "
