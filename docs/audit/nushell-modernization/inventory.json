@@ -1,0 +1,6538 @@
+[
+  {
+    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
+    "repo": ".agents",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 448,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
+    "repo": ".agents",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 187,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/ledger.nu",
+    "repo": ".agents",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 94,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/lib/ci-repair.nu",
+    "repo": ".agents",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 148,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/tests/ci-repair.nu",
+    "repo": ".agents",
+    "kind": "test",
+    "tracked": "tree",
+    "lines": 118,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/tests/core.nu",
+    "repo": ".agents",
+    "kind": "test",
+    "tracked": "tree",
+    "lines": 106,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
+    "repo": ".agents",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 49,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/bot-kotlin/clear-fire-outbox.nu",
+    "repo": ".zcode",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 19,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/bot-kotlin/cutover-main-bot.nu",
+    "repo": ".zcode",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 25,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/bot-kotlin/deploy-noannounce.nu",
+    "repo": ".zcode",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 36,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/bot-kotlin/firehose-token-prompt.nu",
+    "repo": ".zcode",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 30,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/bot-kotlin/main-token-prompt.nu",
+    "repo": ".zcode",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 36,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/bot-kotlin/restart-daemon.nu",
+    "repo": ".zcode",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/cli/plugins/marketplaces/dev-zcode-diff-ask-5098ef5a/tests/diffs/runner.nu",
+    "repo": ".zcode",
+    "kind": "test",
+    "tracked": "tree",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/design-guard.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 173,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/kb-freshness.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 41,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/kotlin-law.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 147,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/memory-recall.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 59,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/nu-law.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 590,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/nushell-law.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 287,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/oracle-compile.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 239,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/prompt-learn.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 78,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/rag-guard.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 66,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/session-brain.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 60,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/session-learn.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 77,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/hooks/write-guard.nu",
+    "repo": ".zcode",
+    "kind": "installed",
+    "tracked": "tree",
+    "lines": 158,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/tmp/da-battery.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 8,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/tmp/da-clean.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 17,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/vacuum-db.nu",
+    "repo": ".zcode",
+    "kind": "source",
+    "tracked": "tree",
+    "lines": 83,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/ab-chain.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 21,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/ab-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 76,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/ab-notify.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 27,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/add-production-cases.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 62,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/after-reindex.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 43,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/apply-answer-docs.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 82,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/apply-canonical-review.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 103,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/apply-five-answers.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 54,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/assemble-translations.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 23,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/audit-all-rag-labels.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 131,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/audit-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 21,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/audit-hooks.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 39,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/audit-intent-suite.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 27,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/audit-translation.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 29,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/brain-query-answer-lane.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 12,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/build-holdout-240.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 49,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/build-holdout-suite.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 44,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/build-holdout-v2.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 46,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/canonical-opportunities.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 38,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/ci-census.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/ci-status.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 27,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/compare-flips.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 70,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/compare-runs.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 46,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/context-progress.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 69,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/context-reindex.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 107,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/context-smoke.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 30,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/contextual-ab-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 44,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/contextual-ab-measure.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 41,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/contextual-ab-reindex.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 43,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/control-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 41,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/diag-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/diagnose-spanish.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 31,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/doccard-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 41,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/document-leg-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 64,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/export-atlas-reports.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 30,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/failure-atlas.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 73,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/fix-diff-ask-part2.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 34,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/fix-memory-row.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 72,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/fix-memory-rules.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 87,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/generate-canonical-review.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 130,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/git-audit.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 306,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/git-export-messages.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 42,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/git-purge-paths.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 85,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/git-push-history.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 162,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/git-rewrite-messages.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 89,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/go-model-probe.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 41,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/go-qwen-candidate.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/go-qwen-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 74,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/go-qwen-reindex.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 70,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/go-usage.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 10,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/haskell-push-past-protection.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 40,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/hooks-by-hand.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 39,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/judge-top1-sample.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 57,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/label-audit.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 37,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/live-intent-probes.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 85,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/mcp-answer-verify.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 76,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/measure-sim.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 48,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/merge-chunks.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 22,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/merge-parts.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 20,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/multiuri-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 49,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/naming-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/parallel-legs-eval.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 71,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/pg-base-sql-labels.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 51,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/predict-review-gain.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 47,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/probe-battery.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 61,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/production-eval3-rerank.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 73,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/production-eval3.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 73,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/purge-python.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 36,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/questions-progress.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 52,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/questions-reindex.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 98,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/questions-smoke.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 31,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/qwen-index-status.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 88,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/rag-language-inventory.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 133,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/reindex-document-cards.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/replay-cancelled.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 353,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/replay-grounded.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/replay-labels.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 44,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/repoint-fp-book-paths.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 22,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/rerank-smoke.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 17,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/resolve-canonical-review.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 23,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/rewrite-and-push-pass2.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 94,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/rewrite-and-push.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 94,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/rewrite-drill.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 72,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/rewrite-show.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 32,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/run-abstention-probe.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 88,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/run-depth-experiment.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 46,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/run-tests.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 12,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/scan-residual.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 46,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/second-pass.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 47,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/split-candidates.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 25,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/split-distinct.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 27,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/strip-stray-apostrophes.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 70,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/translation-check.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 308,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/translation-check.test.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 366,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/translation-receipt.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 99,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/upsert-messages.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/verify-hard-plugin-upgrade.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 85,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/verify-nu-id-law.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 45,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/2daeb249-e6f5-429d-884b-d7625cdde647/watch-ab.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/.zcode/workspace/draft-65826a54-e3ae-4482-9ed0-36bc7050af5b/venv313/bin/activate.nu",
+    "repo": ".zcode",
+    "kind": "ephemeral",
+    "tracked": "tree",
+    "lines": 104,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Backups/english-sweep/history/.work/assemble.nu",
+    "repo": "Backups",
+    "kind": "archive",
+    "tracked": "tree",
+    "lines": 81,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Backups/english-sweep/history/.work/collect.nu",
+    "repo": "Backups",
+    "kind": "archive",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Backups/english-sweep/history/.work/dump_chunks.nu",
+    "repo": "Backups",
+    "kind": "archive",
+    "tracked": "tree",
+    "lines": 32,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
+    "repo": "Library/Application Support/nushell",
+    "kind": "config",
+    "tracked": "tree",
+    "lines": 197,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Library/Application Support/nushell/env.nu",
+    "repo": "Library/Application Support/nushell",
+    "kind": "config",
+    "tracked": "tree",
+    "lines": 18,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/bootstrap-diff-ask.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 69,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/build-install-waiter.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 34,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/build-install.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 294,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/lib/fork-ops.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 58,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/make-signing-identity.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 86,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/sync-upstream.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 68,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/tests/structural.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 14,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/upstream-sync-watch.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 88,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/ZCode-u4/scripts/verify-deploy.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 114,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/bootstrap.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 92,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/ops/drills/bus-cut.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 88,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/ops/drills/channel-cut.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 92,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/ops/drills/lib.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 107,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/ops/drills/memory-embedding-cut.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 95,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/ops/tests/structural.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 14,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/audit-production-suite.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 38,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/audit-references.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 70,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/backup-pg.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 183,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/brain-doctor.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 130,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/brain-dream.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/brain-sentinel.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 127,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/candidate-recall.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 47,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/colima-watchdog.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/deploy-brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 83,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/gen-production-suite.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 168,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/health-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 167,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/lora-data-pass-run.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 224,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/lora-full-run.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 148,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/lora-gate.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/memory-translate-run.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 38,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/rag-nightly.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 137,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/serve-brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 34,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/sqldelight-fork-watch.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 42,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/stack-up.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 30,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/tests/reference-audit.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/scripts/tests/structural.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/agent-brain-ci-agent-brain/tests/test_write_guard.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/agents-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 164,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/audit-fp.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 78,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/bots.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 99,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/brain-baseline.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 603,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/brain-eval.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 42,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/brain-gaps.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 32,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/census.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 110,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/day.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 26,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/deploy-all.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 91,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/deploy-status.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 110,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/deploy-stop.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 58,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/deploy.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 210,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/eval-numbers.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 92,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/fleet-errors.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 37,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/fleet.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 167,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/index-brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 101,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/json-lines.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 29,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/kb-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 149,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/lang-detect.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 64,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/log-scan.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 7,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/ram-clean.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 319,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/run-nu.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 168,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/secret-scan.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 57,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/session-find.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 44,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/structural.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/table-style.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 9,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/usage-report.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 88,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/versions.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 67,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/worktree-sweep.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 41,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/worktree.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 59,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/lib/zcode-update.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 32,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/examples/agents-dashboard.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 71,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/examples/config-validation.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 56,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/examples/fibonacci-unfold.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 25,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/examples/hello-applicative.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 34,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/examples/option-chain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 46,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/examples/phone-keypad.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 43,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/examples/run-length-encoding.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 37,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mod.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 17,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/algebra.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 59,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/async.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 124,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/combinators.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 16,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/currying.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 133,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/fmt.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 43,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/highlight.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 408,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/json.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 104,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/lazy.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 51,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/list.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 129,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/log.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 12,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/proc.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 13,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/prop.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 82,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/telegram.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 33,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/types.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 243,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/mods/wait.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/scripts/gen-curry.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 52,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/test.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 33,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_algebra.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 63,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_async.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 59,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_combinators.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 16,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_currying.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 115,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_fmt.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 29,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_highlight.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 224,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_json.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 103,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_lazy.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_list.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 74,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_log.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_mod.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 14,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_proc.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_prop.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 76,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_telegram.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 19,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_types.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 162,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/nushell-fp/tests/test_wait.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 32,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/agents-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 57,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/audit-fp.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 46,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/book-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 202,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/brain-baseline.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 125,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/brain-eval.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 69,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/brain-gaps.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 40,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 138,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/canon-eval.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 69,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/canon-survey.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 74,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/day.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 93,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/deploy-all.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 136,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/deploy-bot.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 26,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/deploy-brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 22,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/deploy-fork.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 54,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/deploy-status.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 112,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/deploy-stop.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 88,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/deploy-whatsapp.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 25,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/eval-numbers.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 87,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/fleet-errors.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 84,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/fleet.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 108,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/anti-pattern-lint.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 161,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/design-guard.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 132,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/english-law.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 31,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/kb-freshness.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 33,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/kotlin-law.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 150,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/memory-recall.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 39,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/nushell-law.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 219,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/nushell-typing.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 176,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/oracle-compile.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 225,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/prompt-laws.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/prompt-learn.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/rag-guard.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 81,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/session-brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 52,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/session-learn.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 54,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/turn-tap.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 36,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/hooks/write-guard.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 152,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/index-brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 317,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/kb-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 74,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/langcheck.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 129,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/newscript.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 35,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/rag-english-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 167,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/ram-clean.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 337,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/run-nu.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 196,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/secret-scan.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 147,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/session-find.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 43,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/translation-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 316,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/turns.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/usage-report.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 64,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/worktree-sweep.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 175,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/wt-done.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 78,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/wt.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 91,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/zcode-original.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 328,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/scripts/zcode-update.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 86,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/test.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 78,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/census.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 26,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/agents-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 69,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/audit-fp.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 42,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/bots.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 86,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/brain-baseline.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 297,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/brain-eval.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 53,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/brain-gaps.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 38,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 70,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/day.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 37,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/deploy-all.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 94,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/deploy-status.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 78,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/deploy-stop.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 35,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/deploy.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 79,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/eval-numbers.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 75,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/fleet-errors.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 67,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/fleet.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 80,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/index-brain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 85,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/json-lines.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 42,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/kb-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 80,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/lang-detect.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 27,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/log-scan.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/ram-clean.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 180,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/run-nu.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 95,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/secret-scan.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 66,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/session-find.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 37,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/structural.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 39,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/table-style.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 16,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/usage-report.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 61,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/versions.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 73,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/worktree-sweep.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 35,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/worktree.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 83,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/lib/zcode-update.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 34,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/agents-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 52,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/book-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 163,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/brain-baseline.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 162,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/bridge.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 24,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/canon-eval.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 35,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/canon-survey.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 33,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/denial-ledger.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 297,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/fleet.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 62,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/gate.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 17,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/kb-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 90,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/kotlin-law.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 157,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/langcheck.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 76,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/machine-scripts.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 20,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/newscript.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 26,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/oracle-compile.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 86,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/rag-english-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 76,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/translation-check-units.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 22,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/translation-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 368,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/turns.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 34,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/typing-warn.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 49,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/wrappers.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 48,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/fleet-scripts-ci-fix/tests/scripts/zcode-original.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 50,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/examples/agents-dashboard.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 71,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/examples/config-validation.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 56,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/examples/fibonacci-unfold.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 25,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/examples/hello-applicative.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 34,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/examples/option-chain.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 46,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/examples/phone-keypad.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 43,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/examples/run-length-encoding.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 37,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mod.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 17,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/algebra.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 59,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/async.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 124,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/combinators.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 16,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/currying.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 133,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/fmt.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 43,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/highlight.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 408,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/json.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 104,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/lazy.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 51,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/list.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 129,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/log.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 12,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/proc.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 13,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/prop.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 82,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/telegram.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 33,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/types.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 243,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/mods/wait.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/scripts/gen-curry.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 52,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/test.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 33,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_algebra.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 63,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_async.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 59,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_combinators.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 16,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_currying.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 115,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_fmt.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 29,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_highlight.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 224,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_json.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 103,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_lazy.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 28,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_list.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 74,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_log.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_mod.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 14,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_proc.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_prop.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 76,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_telegram.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 19,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_types.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 162,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/nushell-fp-ci-fix/tests/test_wait.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 32,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/whatsdigest-kt-absorb/scripts/cutover-kt.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 74,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/whatsdigest-kt-absorb/scripts/deploy-daemon.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 95,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/whatsdigest-kt-absorb/scripts/tests/structural.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/auth-sentinel.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 280,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/beacon.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 142,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/blackbox-e2e.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 126,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/bot-healer.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 167,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/deploy-comparator.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 44,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/deploy-daemon.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 92,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/deploy-fork-and-retire.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 694,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/deploy-recorder.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 45,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/lib/beacon-decision.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 52,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/retire-python.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 120,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/security-drill.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 434,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/test.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 36,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/tests/beacon-decision.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 59,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/tests/structural.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 15,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-bot-b4-render/scripts/watchdog-check.nu",
+    "repo": "Projects/.worktrees",
+    "kind": "worktree",
+    "tracked": "tree",
+    "lines": 182,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/bootstrap-diff-ask.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 69,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install-waiter.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 34,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 464,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 154,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/make-signing-identity.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 86,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/sync-upstream.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 68,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/tests/fork-ops.nu",
+    "repo": "Projects/ZCode",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 31,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/tests/structural.nu",
+    "repo": "Projects/ZCode",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 88,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/verify-deploy.nu",
+    "repo": "Projects/ZCode",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 114,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 92,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/evals/lora/venv/bin/activate.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "vendor",
+    "tracked": "ignored",
+    "lines": 104,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/bus-cut.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 88,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/channel-cut.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 92,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/lib.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 107,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/drills/memory-embedding-cut.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 95,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/ops/tests/structural.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/audit-production-suite.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 38,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/audit-references.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 70,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/backup-pg.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 183,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 130,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-dream.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 53,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 127,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/candidate-recall.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 47,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/colima-watchdog.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 24,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 83,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/gen-production-suite.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 168,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/health-check.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 167,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-data-pass-run.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 224,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-full-run.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 148,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 53,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/memory-translate-run.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 38,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 151,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/serve-brain.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 34,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/sqldelight-fork-watch.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 42,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/stack-up.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 30,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/tests/rag-nightly.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/tests/reference-audit.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 24,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/tests/structural.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/agent-brain/tests/test_write_guard.nu",
+    "repo": "Projects/agent-brain",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 53,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/bot/bootstrap.nu",
+    "repo": "Projects/bot",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 42,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/bot/deploy.nu",
+    "repo": "Projects/bot",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 163,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/bot/scripts/bot-revive.nu",
+    "repo": "Projects/bot",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 103,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/bot/scripts/tests/structural.nu",
+    "repo": "Projects/bot",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-01-taxonomy/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 20,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-01-taxonomy/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 25,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-02-totality/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-02-totality/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-03-immutability/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-03-immutability/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-04-absence/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-04-absence/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-05-errors/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-05-errors/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-06-pure-function/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-06-pure-function/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-07-first-class-functions/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-07-first-class-functions/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-08-currying/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-08-currying/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-09-composition/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-09-composition/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-10-pattern-matching/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-10-pattern-matching/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-11-folds/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-11-folds/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-12-type-classes/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-12-type-classes/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-13-functor/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-13-functor/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-14-applicative/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-14-applicative/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-15-monad/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-15-monad/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-16-traversable/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-16-traversable/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-17-laziness/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-17-laziness/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-18-newtype/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-18-newtype/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-19-hkt/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-19-hkt/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-20-parametricity/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-20-parametricity/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-22-laws-as-properties/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 33,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-22-laws-as-properties/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 22,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 23,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-25-denotational-design/drill.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-25-denotational-design/test.nu",
+    "repo": "Projects/canonical-drills",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/cv/build.nu",
+    "repo": "Projects/cv",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 187,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/cv/tests/structural.nu",
+    "repo": "Projects/cv",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
+    "repo": "Projects/kap",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 226,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/kap/scripts/tests/structural.nu",
+    "repo": "Projects/kap",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/kap/scripts/verify-claims.nu",
+    "repo": "Projects/kap",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 109,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/kotlin-kb/official/",
+    "repo": "Projects/kotlin-kb",
+    "kind": "vendor",
+    "tracked": "ignored",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/tests/structural.nu",
+    "repo": "Projects/nushell-kb/notes",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/update-kb.nu",
+    "repo": "Projects/nushell-kb/notes",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 35,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/notes/scripts/verify-0117.nu",
+    "repo": "Projects/nushell-kb/notes",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 76,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/make_docs.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 501,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/book/moving_around/cd_example.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/book/moving_around/cd_without_command_example.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/book/moving_around/multiple_cd_levels.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/book/moving_around/relative_cd_levels.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/book/std_log.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/installation/remove_welcome_message.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/introduction/help_commands_each_example.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/introduction/help_commands_get_cell_path_example.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/introduction/help_commands_get_example.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/snippets/introduction/help_commands_get_nested_example.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/tools/dataframes_md-update.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/nushell-kb/official/tools/i18n.nu",
+    "repo": "Projects/nushell-kb/official",
+    "kind": "vendor",
+    "tracked": "tracked",
+    "lines": 0,
+    "scope": "inventory"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-alive.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-bg-silent.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 22,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-deploy.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-fingerprint.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 25,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-immutable.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-ingest.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 19,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-md5.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-meta.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 23,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-scroll-media.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-sidecar-gate.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 28,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/commit-sidecar-only.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/fix-execute.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/fix-ingest.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/archive/fix-prompt-attachment.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/bootstrap-chats.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 37,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/cdp-session.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/check-alive.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/chrome-visible-test.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/clean-orphans.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 21,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/daemon-cmds.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/daemon-diag.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/diag-embed.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/diag-final.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 21,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/diag-ids.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/diag-ingest.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/diag-locks.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 5,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/diag-meta.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/find-xlsx.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 43,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-sidecar-definitive.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-sidecar.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/harvest-diag.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/insert-rate.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/launch-sidecar.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/log-boot.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/log-fatal.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/log-media.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/log-sweep14.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/narek-611.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/narek-jid.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 24,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-dom.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 33,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-immutable.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 10,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-xlsx.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 36,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/relink-chrome.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-agent.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 21,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-check.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 20,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-db.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-docs.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-fresh.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 21,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-ghostty.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 20,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-groups.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 21,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-lid.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 22,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-progress.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-sync.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 19,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-tail.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 20,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-unarchive.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-wait.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-writers.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-xlsx.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/state-attachments.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/state-docs.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/state-fingerprint.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/state-media.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/state-sidecar.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 11,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/sync-flow.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/tests/structural.nu",
+    "repo": "Projects/pg-base",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/the-6-rows.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/vector-fingerprint.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 6,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/verify-ingest.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 8,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/view-xlsx.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/watch-ingest.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/watch-media.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/watch-run.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/watchdog-log.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 19,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 40,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/xlsx-names.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 7,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/xlsx-watch.nu",
+    "repo": "Projects/pg-base",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/cutover-kt.nu",
+    "repo": "Projects/whatsdigest-kt",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 74,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/deploy-daemon.nu",
+    "repo": "Projects/whatsdigest-kt",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 95,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/whatsdigest-kt/scripts/tests/structural.nu",
+    "repo": "Projects/whatsdigest-kt",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 280,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/beacon.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 142,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/blackbox-e2e.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 126,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/bot-healer.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 167,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-comparator.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 44,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 104,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 694,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-recorder.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 45,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/install-carbon.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 42,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/lib/beacon-decision.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 52,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 120,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 434,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/test.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 36,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/tests/beacon-decision.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 59,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/tests/structural.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "repo": "Projects/zcode-bot-kotlin",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 182,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-diff-ask/tests/diffs/runner.nu",
+    "repo": "Projects/zcode-diff-ask",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/agents-check.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 164,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/audit-fp.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 78,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/bots.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 99,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 603,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/brain-eval.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 42,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/brain-gaps.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 32,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/brain-query.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 100,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/brain.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 53,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/census.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 110,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/day.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 26,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/deploy-all.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 91,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/deploy-status.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 110,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/deploy-stop.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 58,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 210,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/eval-numbers.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 92,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/fleet-errors.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 37,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/fleet.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 167,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 175,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 101,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/json-lines.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 29,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/kb-check.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 149,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/lang-detect.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 64,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/log-scan.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 7,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/nu-audit.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 94,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/nu-code-laws.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "untracked",
+    "lines": 134,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 319,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/run-nu.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 168,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/secret-scan.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 57,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/session-find.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 44,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/structural.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 53,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/tab.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 165,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/table-style.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 9,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/usage-report.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 88,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/versions.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 67,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/worktree-sweep.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 41,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/worktree.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 59,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/zcode-update.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 32,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/examples/agents-dashboard.nu",
+    "repo": "Scripts",
+    "kind": "example",
+    "tracked": "tracked",
+    "lines": 71,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/examples/config-validation.nu",
+    "repo": "Scripts",
+    "kind": "example",
+    "tracked": "tracked",
+    "lines": 56,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/examples/fibonacci-unfold.nu",
+    "repo": "Scripts",
+    "kind": "example",
+    "tracked": "tracked",
+    "lines": 25,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/examples/hello-applicative.nu",
+    "repo": "Scripts",
+    "kind": "example",
+    "tracked": "tracked",
+    "lines": 34,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/examples/option-chain.nu",
+    "repo": "Scripts",
+    "kind": "example",
+    "tracked": "tracked",
+    "lines": 46,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/examples/phone-keypad.nu",
+    "repo": "Scripts",
+    "kind": "example",
+    "tracked": "tracked",
+    "lines": 43,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/examples/run-length-encoding.nu",
+    "repo": "Scripts",
+    "kind": "example",
+    "tracked": "tracked",
+    "lines": 37,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mod.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/algebra.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 59,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 124,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/combinators.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/currying.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 133,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/fmt.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 43,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/highlight.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 408,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/json.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 104,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/lazy.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 51,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/list.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 129,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/log.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 12,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/proc.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 13,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/prop.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 82,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/telegram.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 33,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/types.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 243,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/mods/wait.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 28,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/scripts/gen-curry.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 52,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/test.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 33,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_algebra.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 63,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_async.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 59,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_combinators.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_currying.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 115,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_fmt.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 29,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_highlight.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 224,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_json.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 103,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_lazy.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 28,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_list.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 74,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_log.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_mod.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 14,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_proc.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 15,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_prop.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 76,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_telegram.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 19,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_types.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 162,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_wait.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 32,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/agents-check.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 57,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 46,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/book-check.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 202,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 125,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-eval.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 69,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-gaps.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 40,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 138,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 69,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 74,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/day.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 93,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/deploy-all.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 137,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/deploy-bot.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 27,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/deploy-brain.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 23,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/deploy-fork.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 55,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 112,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/deploy-stop.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 88,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/deploy-whatsapp.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 26,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 87,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/fleet-errors.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 84,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/fleet.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 108,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/design-guard.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 173,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/kb-freshness.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 41,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/kotlin-law.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 147,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/memory-recall.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 59,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 590,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/nushell-law.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 287,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/oracle-compile.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 239,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/prompt-learn.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 78,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/rag-guard.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 66,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/session-brain.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 60,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/session-learn.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 77,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/hooks/write-guard.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 158,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/index-brain.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 328,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/kb-check.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 74,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/langcheck.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 129,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/newscript.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 35,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/nu-audit.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 273,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/rag-english-check.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 167,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 337,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 196,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 147,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/session-find.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 43,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 55,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/tab.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 123,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/trace.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 217,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/translation-check.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 316,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/turns.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 28,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/usage-report.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 64,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 175,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 78,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 91,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 328,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/zcode-update.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 87,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/test.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 78,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/census.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 26,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/agents-check.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 69,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/audit-fp.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 42,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/bots.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 86,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/brain-baseline.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 297,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/brain-eval.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 53,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/brain-gaps.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 38,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/brain.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 70,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/day.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 37,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/deploy-all.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 94,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/deploy-status.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 78,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/deploy-stop.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 35,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/deploy.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 79,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/eval-numbers.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 75,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/fleet-errors.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 67,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/fleet.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 80,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/index-brain.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 85,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/json-lines.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 42,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/kb-check.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 80,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/lang-detect.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 27,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/log-scan.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 28,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/nu-audit.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 63,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/nu-code-laws.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "untracked",
+    "lines": 57,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/ram-clean.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 180,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/run-nu.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 95,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/secret-scan.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 66,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/session-find.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 37,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/structural.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 39,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/tab.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 89,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/table-style.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 16,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/usage-report.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 61,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/versions.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 73,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/worktree-sweep.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 35,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/worktree.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 83,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/zcode-update.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 34,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/agents-check.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 52,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/book-check.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 163,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/brain-baseline.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 162,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/bridge.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 24,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/canon-eval.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 35,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/canon-survey.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 33,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 376,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/fleet.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 65,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/gate.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 17,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/kb-check.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 90,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/kotlin-law.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 160,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/langcheck.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 76,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/machine-scripts.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 20,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/newscript.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 26,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/nu-audit.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 76,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/oracle-compile.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 88,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/rag-english-check.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 76,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/rag-guard.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 77,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/tab.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 35,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/trace.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 123,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/translation-check-units.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 22,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/translation-check.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 368,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/turns.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 34,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/typing-warn.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 55,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/wrappers.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 48,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/scripts/zcode-original.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 50,
+    "scope": "canonical"
+  }
+]

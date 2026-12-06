@@ -21,6 +21,7 @@
 # to change. Findings come from the separate law engine.
 
 use ../lib/nu-audit.nu *
+use ../lib/nu-code-laws.nu *
 
 type GitAnswer = record<exit_code: int, stdout: string, stderr: string>
 type FileRows = list<NuFile>
@@ -30,6 +31,10 @@ type Paths = list<string>
 type FindAnswer = record<exit_code: int, stdout: string, stderr: string>
 type GitLines = record<lines: Paths, error: string>
 type GitBatches = list<GitLines>
+type FindingRows = list<NuFinding>
+type SummaryLines = list<string>
+type RuleCount = record<rule: string, disposition: string, findings: int>
+type FileFindingCount = record<path: string, findings: int>
 
 const HOME: string = '/Users/lattenero'
 const REPO_SEARCH_ROOTS: Paths = [
@@ -185,6 +190,41 @@ def default-scan []: nothing -> Scan {
     ($repo_scans ++ $tree_scans) | reduce --fold (empty-scan) {|scan, acc| merge-scan $acc $scan}
 }
 
+def file-findings [row: NuFile]: nothing -> FindingRows {
+    if $row.scope != 'canonical' { return [] }
+    let source: SourceText = (try { open --raw $row.path } catch { '' })
+    findings-of $row.path $source
+}
+
+def scan-findings [files: FileRows]: nothing -> FindingRows {
+    $files | each {|row| file-findings $row} | flatten
+}
+
+def render-findings [hits: FindingRows, json: bool]: nothing -> nothing {
+    if $json {
+        print ($hits | to json)
+        return
+    }
+    let byRule: list<RuleCount> = ($RULES
+    | each {|rule| {rule: $rule.id, disposition: $rule.disposition, findings: (count-by $hits $rule.id)}}
+    | where {|r| $r.findings > 0}
+    | sort-by findings -r)
+    let byFile: list<FileFindingCount> = ($hits
+    | group-by path
+    | transpose path rows
+    | each {|g| {path: $g.path, findings: ($g.rows | length)}}
+    | sort-by findings -r
+    | first 25)
+    print 'Nushell findings — raw candidates, read-only'
+    print ''
+    print $"findings: ($hits | length) across ($hits | get path | uniq | length) files"
+    print ''
+    print ($byRule | each {|r| $"($r.rule) · ($r.disposition): ($r.findings)"} | str join (char nl))
+    print ''
+    print 'top files:'
+    print ($byFile | each {|r| $"($r.findings) · ($r.path)"} | str join (char nl))
+}
+
 def print-partial [errors: Errors]: nothing -> nothing {
     if ($errors | is-empty) { return }
     print ''
@@ -192,7 +232,7 @@ def print-partial [errors: Errors]: nothing -> nothing {
     for message in $errors { print $"- ($message)" }
 }
 
-def main [--json, --no-defaults, --no-stray, ...paths: string]: nothing -> nothing {
+def main [--json, --findings, --no-defaults, --no-stray, ...paths: string]: nothing -> nothing {
     let base: Scan = (if $no_defaults {
         empty-scan
     } else {
@@ -212,6 +252,12 @@ def main [--json, --no-defaults, --no-stray, ...paths: string]: nothing -> nothi
     })
     let all: FileRows = (dedupe ($merged.files ++ $stray.files))
     let errors: Errors = (($merged.errors ++ $stray.errors) | uniq)
+
+    if $findings {
+        let hits: FindingRows = (scan-findings (editable $all))
+        render-findings $hits $json
+        return
+    }
 
     if $json {
         print ($all | to json)

@@ -9,9 +9,16 @@ const SCRIPT: path = ($SELF | path expand | path dirname | path dirname | path d
 type Fired = record<exit_code: int, stdout: string, stderr: string>
 type AuditRow = record<path: string, repo: string, kind: string, tracked: string, lines: int, scope: string>
 type AuditRows = list<AuditRow>
+type FindingRow = record<path: string, line: int, rule: string, severity: string, text: string, disposition: string>
+type FindingRows = list<FindingRow>
 
 def fire [paths: list<string>]: nothing -> Fired {
     let answer: Fired = (do { ^$nu.current-exe $SCRIPT '--json' '--no-defaults' ...$paths } | complete)
+    {exit_code: $answer.exit_code, stdout: $answer.stdout, stderr: $answer.stderr}
+}
+
+def fire-findings [paths: list<string>]: nothing -> Fired {
+    let answer: Fired = (do { ^$nu.current-exe $SCRIPT '--json' '--findings' '--no-defaults' ...$paths } | complete)
     {exit_code: $answer.exit_code, stdout: $answer.stdout, stderr: $answer.stderr}
 }
 
@@ -20,7 +27,7 @@ def main []: nothing -> nothing {
     let repo: string = (mktemp -d)
 
     mkdir ($tmp | path join 'tests')
-    'print 1' | save -f ($tmp | path join 'sample.nu')
+    (['let value: any = read' 'mut total = 0'] | str join (char nl)) | save -f ($tmp | path join 'sample.nu')
     'print 2' | save -f ($tmp | path join 'tests' 'sample.nu')
 
     let treeRun: Fired = (fire [$tmp])
@@ -31,9 +38,18 @@ def main []: nothing -> nothing {
     let testRow: AuditRow = ($treeRows | where {|r| $r.path | str ends-with '/tests/sample.nu'} | first)
     assert equal $source.kind 'source'
     assert equal $source.scope 'canonical'
-    assert equal $source.lines 1
+    assert equal $source.lines 2
     assert equal $testRow.kind 'test'
     assert equal $testRow.scope 'canonical'
+
+    let findingsRun: Fired = (fire-findings [$tmp])
+    assert equal $findingsRun.exit_code 0 'the findings scan exits 0'
+    let found: FindingRows = ($findingsRun.stdout | from json)
+    let rootFindings: FindingRows = ($found | where {|f| ($f.path | str ends-with '/sample.nu') and (not ($f.path | str contains '/tests/'))})
+    assert equal (($rootFindings | where {|f| $f.rule == 'weak-any'} | length)) 1 'one any finding'
+    assert equal (($rootFindings | where {|f| $f.rule == 'mutation'} | length)) 1 'one mut finding'
+    let testFindings: FindingRows = ($found | where {|f| $f.path | str ends-with '/tests/sample.nu'})
+    assert equal (($testFindings | where {|f| $f.rule == 'weak-any'} | length)) 0 'the test fixture carries no any'
 
     ^git -C $repo init -q
     'print tracked' | save -f ($repo | path join 'tracked.nu')
