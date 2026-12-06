@@ -3540,7 +3540,7 @@
     "repo": "Projects/agent-brain",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 38,
+    "lines": 41,
     "scope": "canonical"
   },
   {
@@ -5104,11 +5104,27 @@
     "scope": "canonical"
   },
   {
+    "path": "/Users/lattenero/Scripts/lib/docker-event.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 45,
+    "scope": "canonical"
+  },
+  {
     "path": "/Users/lattenero/Scripts/lib/eval-numbers.nu",
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
     "lines": 92,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/file-event.nu",
+    "repo": "Scripts",
+    "kind": "source",
+    "tracked": "tracked",
+    "lines": 27,
     "scope": "canonical"
   },
   {
@@ -5308,7 +5324,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 9,
+    "lines": 8,
     "scope": "canonical"
   },
   {
@@ -5349,14 +5365,6 @@
     "kind": "source",
     "tracked": "tracked",
     "lines": 35,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/wait.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 28,
     "scope": "canonical"
   },
   {
@@ -5421,14 +5429,6 @@
     "kind": "test",
     "tracked": "tracked",
     "lines": 19,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_wait.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 32,
     "scope": "canonical"
   },
   {
@@ -5692,7 +5692,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 328,
+    "lines": 332,
     "scope": "canonical"
   },
   {
@@ -5976,11 +5976,27 @@
     "scope": "canonical"
   },
   {
+    "path": "/Users/lattenero/Scripts/tests/lib/docker-event.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 18,
+    "scope": "canonical"
+  },
+  {
     "path": "/Users/lattenero/Scripts/tests/lib/eval-numbers.nu",
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
     "lines": 75,
+    "scope": "canonical"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/tests/lib/file-event.nu",
+    "repo": "Scripts",
+    "kind": "test",
+    "tracked": "tracked",
+    "lines": 26,
     "scope": "canonical"
   },
   {
