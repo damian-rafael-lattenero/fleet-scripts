@@ -4,6 +4,9 @@
 use std/assert
 use ../../lib/usage-report.nu *
 
+type LedgerCounts = record<ram_clean: int, fleet_healthcheck: int>
+type Ledger = record<counts: LedgerCounts>
+
 # 1. count-query: one column per name, both spellings, and ONLY Bash calls —
 #    a Write part carries the script's source and would count an edit as a run.
 let q: string = (count-query ['ram-clean' 'brain'] 1000)
@@ -16,7 +19,7 @@ assert ($q | str contains "' ' || json_extract") "the command text itself is pad
 assert ($q | str contains 'time_created > 1000') "the window rides the query"
 
 # 2. agent-counts: a column the query did not answer is zero, never null.
-let agent: list<record<name: string, count: int>> = (agent-counts {ram-clean: 7} ['ram-clean' 'brain'])
+let agent: CountRows = (agent-counts ({ram-clean: 7} | transpose key value) ['ram-clean' 'brain'])
 assert equal ($agent | where name == ram-clean | get 0.count) 7
 assert equal ($agent | where name == brain | get 0.count) 0
 
@@ -28,14 +31,14 @@ let history: string = ([
     'nu /Users/lattenero/Scripts/scripts/brain.nu --recent'
     'fleet ram-clean --clean'
 ] | str join (char nl))
-let t: list<record<name: string, count: int>> = (text-counts $history ['brain' 'brain-eval' 'ram-clean'])
+let t: CountRows = (text-counts $history ['brain' 'brain-eval' 'ram-clean'])
 assert equal ($t | where name == brain | get 0.count) 2 "two literal brain lines (the third is brain.nu, counted under brain too)"
 assert equal ($t | where name == brain-eval | get 0.count) 1
 assert equal ($t | where name == ram-clean | get 0.count) 1
 
 # 4. phone-counts: the ledger keys are palette names (snake), the verbs kebab.
-let ledger: record = {counts: {ram_clean: 3, fleet_healthcheck: 5}}
-let p: list<record<name: string, count: int>> = (phone-counts $ledger ['ram-clean' 'healthcheck' 'brain'])
+let ledger: Ledger = {counts: {ram_clean: 3, fleet_healthcheck: 5}}
+let p: CountRows = (phone-counts ($ledger.counts | transpose key value) ['ram-clean' 'healthcheck' 'brain'])
 assert equal ($p | where name == ram-clean | get 0.count) 3
 assert equal ($p | where name == healthcheck | get 0.count) 5
 assert equal ($p | where name == brain | get 0.count) 0
