@@ -1,6 +1,7 @@
 # rag-guard / design-guard transport laws: typed hits, a real timeout, and
 # fail-silent degradation. The live corpus is proved separately; these tests
 # never depend on it or on a key.
+# covers: /Users/lattenero/Scripts/lib/brain-query.nu
 use std/assert
 
 const SELF: path = (path self)
@@ -53,10 +54,10 @@ def main []: nothing -> nothing {
         }
     }
     with-env { RAG_BRAIN_URL: "http://127.0.0.1:1/rag/query" } {
-        let rag: Fired = (fire "/Users/lattenero/Projects/.worktrees/Scripts-hook-rag-fix/scripts/hooks/rag-guard.nu" $payload)
+        let rag: Fired = (fire "/Users/lattenero/.zcode/hooks/rag-guard.nu" $payload)
         assert equal $rag.exit_code 0
         assert equal $rag.stdout ""
-        let design: Fired = (fire "/Users/lattenero/Projects/.worktrees/Scripts-hook-rag-fix/scripts/hooks/design-guard.nu" {
+        let design: Fired = (fire "/Users/lattenero/.zcode/hooks/design-guard.nu" {
             hook_event_name: "UserPromptSubmit"
             prompt: "design the new retry schedule and circuit breaker module"
         })
