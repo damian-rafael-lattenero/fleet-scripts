@@ -5,17 +5,48 @@
 # redirected with --log — so nothing touches ~/.zcode.
 # covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
 # covers: /Users/lattenero/Scripts/scripts/hooks/nushell-law.nu
+# kind: e2e
 use std/assert
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
 
 # The hooks fire for real below; keep their trace out of the owner's live log.
 $env.ZCODE_TRACE = '0'
 
-const SELF: path = (path self)
-const SID: string = 'ses_ledger_test'
-const FILE: string = '/tmp/ledger-case/sample.nu'
+type SelfPath = path
+type HubPath = path
+type TmpDir = path
+type HookPath = path
+type LogPath = path
+type SessionId = string
+type FixturePath = string
+type HookName = string
+type NameText = string
+type RuleName = string
+type Language = string
+type TargetText = string
+type MessageText = string
+type ToolName = string
+type BodyText = string
+type CommandText = string
+type LongText = string
+type Line = string
+type Lines = list<Line>
+type Fields = list<string>
+type Count = int
+type ScriptText = string
+type ShellRun = record<exit_code: int, stdout: string, stderr: string>
 
-let HUB: path = ($SELF | path expand | path dirname | path dirname | path dirname)
+# boundary: hook stdin payloads are JSON built by this test and parsed by the hook.
+type HookPayload = any
+
+# boundary: the allow's stdout is JSON; updatedInput.command is read from it.
+type AllowAnswer = any
+
+const SELF: SelfPath = (path self)
+const SID: SessionId = 'ses_ledger_test'
+const FILE: FixturePath = '/tmp/ledger-case/sample.nu'
+
+let HUB: HubPath = ($SELF | path expand | path dirname | path dirname | path dirname)
 
 # The Edit payloads below target a real file: the whole-file law reads the
 # current source before judging an Edit, so a missing fixture would fail as
@@ -24,33 +55,36 @@ try { mkdir ($FILE | path dirname) } catch { }
 'print 0' | save -f $FILE
 
 # One denial a hook must make: what goes in, and what must come out.
-type Case = record<name: string, hook: string, payload: record, rule: string, language: string, target: string, says: string>
+type Case = record<name: NameText, hook: HookName, payload: HookPayload, rule: RuleName, language: Language, target: TargetText, says: MessageText>
+type Cases = list<Case>
 
 # One call a hook must let through.
-type Clean = record<name: string, hook: string, payload: record>
+type Clean = record<name: NameText, hook: HookName, payload: HookPayload>
+type Cleans = list<Clean>
 
 # One fired hook: the verdict, the reason and the allow's stdout (the
 # inline-transform's updatedInput rides it).
 type Fired = record<exit_code: int, stderr: string, stdout: string>
 
-# An Edit/Write payload for a .nu file.
-def write-payload [tool: string, text: string]: nothing -> record {
-    {tool_name: $tool, session_id: $SID, tool_input: {file_path: $FILE, old_string: 'a', new_string: $text, content: $text}}
+# An Edit/Write payload for a .nu file. The Edit replaces the fixture's body,
+# so the prospective whole file is exactly the offending fragment.
+def write-payload [tool: ToolName, text: BodyText]: nothing -> HookPayload {
+    {tool_name: $tool, session_id: $SID, tool_input: {file_path: $FILE, old_string: 'print 0', new_string: $text, content: $text}}
 }
 
 # A Bash payload for the shell hook.
-def bash-payload [command: string]: nothing -> record {
+def bash-payload [command: CommandText]: nothing -> HookPayload {
     {tool_name: 'Bash', session_id: $SID, tool_input: {command: $command}}
 }
 
 # Fire one hook for real: the payload on stdin, the ledger redirected.
-def fire [hook: path, payload: record, log: path]: nothing -> Fired {
-    let res: record = (do { $payload | to json -r | ^$nu.current-exe --stdin $hook --log $log } | complete)
+def fire [hook: HookPath, payload: HookPayload, log: LogPath]: nothing -> Fired {
+    let res: ShellRun = (do { $payload | to json -r | ^$nu.current-exe --stdin $hook --log $log } | complete)
     {exit_code: $res.exit_code, stderr: (fold-stderr $res), stdout: $res.stdout}
 }
 
 # The ledger's lines; an absent ledger is an empty one.
-def ledger-lines [log: path]: nothing -> list<string> {
+def ledger-lines [log: LogPath]: nothing -> Lines {
     if ($log | path exists) {
         open --raw $log | lines | where {|l| not ($l | is-empty) }
     } else {
@@ -59,16 +93,16 @@ def ledger-lines [log: path]: nothing -> list<string> {
 }
 
 # The fields of the ledger's last line.
-def last-fields [log: path]: nothing -> list<string> {
+def last-fields [log: LogPath]: nothing -> Fields {
     ledger-lines $log | last | split column "\t" | first | values
 }
 
 # The offending fragments, SPLIT so this test file never carries one whole
 # (the live hooks judge a .nu file like any other).
-let longZ: string = ('z' | fill --width 200 --character 'z')
-let longCommand: string = ('sl' + 'eep 30sec; print 1' + (char nl) + "\t" + $longZ)
+let longZ: LongText = ('z' | fill --width 200 --character 'z')
+let longCommand: LongText = ('sl' + 'eep 30sec; print 1' + (char nl) + "\t" + $longZ)
 
-let cases: list<Case> = [
+let cases: Cases = [
     {
         name: 'typing: hyphenated variable', hook: 'nu-law.nu'
         payload: (write-payload 'Edit' 'let my-var = 1')
@@ -241,7 +275,7 @@ let cases: list<Case> = [
         name: 'alias: strict scalar', hook: 'nu-law.nu'
         payload: (write-payload 'Write' ('# aliases: strict' + (char nl) + 'let x: string = "a"'))
         rule: 'scalar-without-alias', language: 'nu', target: $FILE
-        says: 'STRICT file'
+        says: 'raw type annotations'
     }
     {
         name: 'lint: nested if', hook: 'nu-law.nu'
@@ -281,7 +315,7 @@ let cases: list<Case> = [
     }
 ]
 
-let clean: list<Clean> = [
+let clean: Cleans = [
     {name: 'typing: a clean edit', hook: 'nu-law.nu', payload: (write-payload 'Edit' 'print "clean"')}
     {name: 'typing: not a .nu file', hook: 'nu-law.nu', payload: {tool_name: 'Edit', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.md', new_string: 'let my-var = 1'}}}
     {name: 'lint: a clean write', hook: 'nu-law.nu', payload: (write-payload 'Write' 'print "clean"')}
@@ -300,21 +334,21 @@ let clean: list<Clean> = [
     {name: 'alias: a documented boundary is legal', hook: 'nu-law.nu', payload: (write-payload 'Write' ('# boundary: stdin JSON' + (char nl) + 'type JsonValue = any' + (char nl) + 'let raw: JsonValue = {a: 1}'))}
 ]
 
-let tmp: path = ($"($env.TMPDIR? | default /tmp)/denial-ledger-(random uuid)")
+let tmp: TmpDir = ($"($env.TMPDIR? | default /tmp)/denial-ledger-(random uuid)")
 mkdir $tmp
-let ledger: path = ($tmp | path join 'denials.tsv')
+let ledger: LogPath = ($tmp | path join 'denials.tsv')
 # a regular file where the ledger's parent directory should be: mkdir fails
 'not a directory' | save --force ($tmp | path join 'blocked')
 
 for case in $cases {
-    let hook: path = ($HUB | path join 'scripts' 'hooks' $case.hook)
-    let before: int = (ledger-lines $ledger | length)
-    let run: record<exit_code: int, stderr: string> = (fire $hook $case.payload $ledger)
+    let hook: HookPath = ($HUB | path join 'scripts' 'hooks' $case.hook)
+    let before: Count = (ledger-lines $ledger | length)
+    let run: Fired = (fire $hook $case.payload $ledger)
     assert equal $run.exit_code 2 $"($case.name): the hook must deny"
     assert ($run.stderr | str contains $case.says) $"($case.name): the deny must still say why"
     assert equal ((ledger-lines $ledger | length)) ($before + 1) $"($case.name): exactly ONE ledger line per deny"
 
-    let f: list<string> = (last-fields $ledger)
+    let f: Fields = (last-fields $ledger)
     assert equal ($f | length) 6 $"($case.name): ts, session, hook, rule, language, target"
     assert equal ($f | get 0 | into datetime | describe) 'datetime' $"($case.name): the ts must be an ISO timestamp"
     assert equal ($f | get 1) $SID $"($case.name): the session id rides the payload"
@@ -331,15 +365,15 @@ for case in $cases {
     assert equal ($f | get 5 | str contains "\t") false $"($case.name): no tab inside a field"
 
     # the deny never depends on the ledger
-    let blocked: record<exit_code: int, stderr: string> = (fire $hook $case.payload ($tmp | path join 'blocked' 'denials.tsv'))
+    let blocked: Fired = (fire $hook $case.payload ($tmp | path join 'blocked' 'denials.tsv'))
     assert equal $blocked.exit_code 2 $"($case.name): an unwritable ledger must not lift the deny"
     assert equal $blocked.stderr $run.stderr $"($case.name): an unwritable ledger must not change the reason"
     assert equal ((ledger-lines $ledger | length)) ($before + 1) $"($case.name): an unwritable ledger writes nothing"
 }
 
 for case in $clean {
-    let before: int = (ledger-lines $ledger | length)
-    let run: record<exit_code: int, stderr: string> = (fire ($HUB | path join 'scripts' 'hooks' $case.hook) $case.payload $ledger)
+    let before: Count = (ledger-lines $ledger | length)
+    let run: Fired = (fire ($HUB | path join 'scripts' 'hooks' $case.hook) $case.payload $ledger)
     assert equal $run.exit_code 0 $"($case.name): the hook must let it through"
     assert equal ((ledger-lines $ledger | length)) $before $"($case.name): an allow writes no ledger line"
 }
@@ -347,13 +381,13 @@ for case in $clean {
 # The event-bound warn (owner law 28/11): sleep-as-synchronization teaches
 # without blocking; the bare <= 2 s race gap stays silent; a long sleep still
 # denies. Warns never touch the ledger.
-let sync: record<exit_code: int, stderr: string> = (fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec; print done')) $ledger)
+let sync: Fired = (fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec; print done')) $ledger)
 assert equal $sync.exit_code 0 'the sync-sleep warn must not block'
 assert ($sync.stderr | str contains 'event-bound') 'the warn must name the event-bound law'
-let gap: record<exit_code: int, stderr: string> = (fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec')) $ledger)
+let gap: Fired = (fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec')) $ledger)
 assert equal $gap.exit_code 0 'the bare race gap must stay legal'
 assert equal ($gap.stderr | str trim) '' 'the bare race gap must stay silent'
-let ledgerBefore: int = (ledger-lines $ledger | length)
+let ledgerBefore: Count = (ledger-lines $ledger | length)
 assert equal ((fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec; print done')) $ledger | get exit_code)) 0 'warns never deny'
 assert equal ((ledger-lines $ledger | length)) $ledgerBefore 'a warn writes no ledger line'
 
@@ -362,12 +396,12 @@ assert equal ((ledger-lines $ledger | length)) $ledgerBefore 'a warn writes no l
 # untouched (the greedy slice used to cross the LAST quote and the gate then
 # ran a different program than the one issued), and two calls never share
 # one temp script.
-let hook: path = ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu')
+let hook: HookPath = ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu')
 let single: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
 assert equal $single.exit_code 0 'a single payload transforms under an allow'
-let out: record = ($single.stdout | from json)
-let cmd: string = ($out | get hookSpecificOutput.updatedInput.command)
-let script: string = ($cmd | str substring 3..)
+let out: AllowAnswer = ($single.stdout | from json)
+let cmd: CommandText = ($out | get hookSpecificOutput.updatedInput.command)
+let script: ScriptText = ($cmd | str substring 3..)
 assert (($script | path type) == 'file') 'the rewritten command points at a real script'
 assert ($script | str ends-with '.nu') 'the rewritten command runs a .nu script'
 assert equal (open --raw $script) 'print (1 + 1)' 'the script IS the payload, nothing sliced away'
@@ -375,8 +409,7 @@ let compound: Fired = (fire $hook (bash-payload 'nu -c "print 1"; print "two"') 
 assert equal $compound.exit_code 0 'a compound command is allowed, not denied'
 assert equal ($compound.stdout | str trim) '' 'a compound command is NOT rewritten'
 let again: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
-let cmd2: string = (($again.stdout | from json) | get hookSpecificOutput.updatedInput.command)
+let cmd2: CommandText = (($again.stdout | from json) | get hookSpecificOutput.updatedInput.command)
 assert ($cmd2 != $cmd) 'two calls never share one temp script'
 
-rm -rf $tmp
 print $"scripts/denial-ledger ok — ($cases | length) denials logged and still enforced, ($clean | length) allows unlogged"

@@ -1,10 +1,13 @@
 # nu-law strict source — a partial Edit must be judged against the whole
 # prospective file: pre-existing debt cannot be smuggled past by editing an
-# unrelated line, and the strict marker cannot be removed by an Edit.
+# unrelated line. Every file is strict by default; `# aliases: loose` is the
+# explicit legacy opt-out.
 # covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
 # kind: e2e
 use std/assert
 
+type FixturePath = string
+type BodyText = string
 type EditInput = record<file_path: string, old_string: string, new_string: string, replace_all: bool>
 type Payload = record<tool_name: string, session_id: string, tool_input: EditInput>
 type Fired = record<exit_code: int, stdout: string, stderr: string>
@@ -12,11 +15,11 @@ type Fired = record<exit_code: int, stdout: string, stderr: string>
 const HOOK: string = '/Users/lattenero/.zcode/hooks/nu-law.nu'
 const LOG: string = '/tmp/nu-law-strict-test.tsv'
 
-def strict-header []: nothing -> string {
+def strict-header []: nothing -> BodyText {
     '# aliases: ' + 'strict'
 }
 
-def fire-edit [file: string, old: string, new: string]: nothing -> Fired {
+def fire-edit [file: FixturePath, old: BodyText, new: BodyText]: nothing -> Fired {
     let payload: Payload = {
         tool_name: 'Edit'
         session_id: 'nu-law-strict-test'
@@ -31,8 +34,13 @@ def fire-edit [file: string, old: string, new: string]: nothing -> Fired {
 }
 
 def main []: nothing -> nothing {
-    let strict: string = '/tmp/nu-law-strict-source.nu'
-    let clean: string = '/tmp/nu-law-strict-clean.nu'
+    let strict: FixturePath = '/tmp/nu-law-strict-source.nu'
+    let clean: FixturePath = '/tmp/nu-law-strict-clean.nu'
+    let multi: FixturePath = '/tmp/nu-law-strict-multiline.nu'
+    let queued: FixturePath = '/tmp/nu-law-strict-multiline-clean.nu'
+    let rawMulti: FixturePath = '/tmp/nu-law-strict-multiline-raw.nu'
+    let legacy: FixturePath = '/tmp/nu-law-default-strict.nu'
+    let loose: FixturePath = '/tmp/nu-law-loose.nu'
 
     ([(strict-header) 'let value: any = read' 'print $value'] | str join (char nl)) | save -f $strict
     ([(strict-header) 'type Name = string' 'let n: Name = "x"' 'print $n'] | str join (char nl)) | save -f $clean
@@ -41,14 +49,15 @@ def main []: nothing -> nothing {
     assert equal $hidden.exit_code 2 'pre-existing any is caught through a harmless edit'
     assert ($hidden.stderr | str contains 'No weak types') 'the whole-file deny names the weak type'
 
+    # Removing the now-redundant explicit marker cannot downgrade the file:
+    # default strict keeps the same judgment, and the debt still denies.
     let removed: Fired = (fire-edit $strict (strict-header) '# aliases: loose')
-    assert equal $removed.exit_code 2 'removing the strict marker is denied'
-    assert ($removed.stderr | str contains 'marker is a contract') 'the marker deny explains the contract'
+    assert equal $removed.exit_code 2 'the loose opt-out cannot hide pre-existing weak types'
+    assert ($removed.stderr | str contains 'No weak types') 'the deny is the debt, not the marker'
 
     let allowed: Fired = (fire-edit $clean 'print $n' 'print $n')
     assert equal $allowed.exit_code 0 'a clean strict edit passes'
 
-    let multi: string = '/tmp/nu-law-strict-multiline.nu'
     ([(strict-header) 'def bad [' '  x: string' ']: nothing -> any {' '  $x' '}' 'print 1'] | str join (char nl)) | save -f $multi
     let multiline: Fired = (fire-edit $multi 'print 1' 'print 2')
     assert equal $multiline.exit_code 2 'a multiline return type is checked as one signature'
@@ -57,7 +66,6 @@ def main []: nothing -> nothing {
     # A multiline signature separates its parameters by newline: each one is
     # still one annotation (measured 6/12 — the header flattening collapsed
     # them into a single raw type and denied a clean strict file).
-    let queued: string = '/tmp/nu-law-strict-multiline-clean.nu'
     ([
         (strict-header)
         'type Name = string'
@@ -73,12 +81,23 @@ def main []: nothing -> nothing {
     let cleanMulti: Fired = (fire-edit $queued 'print 1' 'print 2')
     assert equal $cleanMulti.exit_code 0 'aliased params on separate lines pass'
 
-    let rawMulti: string = '/tmp/nu-law-strict-multiline-raw.nu'
     ([(strict-header) 'def bad [' '  x: string' ']: nothing -> nothing {' '  $x' '}' 'print 1'] | str join (char nl)) | save -f $rawMulti
     let rawParam: Fired = (fire-edit $rawMulti 'print 1' 'print 2')
     assert equal $rawParam.exit_code 2 'a raw scalar on its own line is still denied'
     assert ($rawParam.stderr | str contains 'raw type annotations') 'the deny names the raw annotation'
 
-    rm -rf $strict $clean $multi $queued $rawMulti
-    print 'nu-law strict source ok — whole-file debt, marker removal, multiline and clean edits hold'
+    # Default strict: no marker at all, raw scalar → denied.
+    (['let n: string = "x"' 'print $n'] | str join (char nl)) | save -f $legacy
+    let defaultDenied: Fired = (fire-edit $legacy 'print $n' 'print $n')
+    assert equal $defaultDenied.exit_code 2 'an unmarked file is strict by default'
+    assert ($defaultDenied.stderr | str contains 'raw type annotations') 'the default deny names the raw annotation'
+
+    # The explicit opt-out: the same file with `# aliases: loose` passes
+    # (record/any rules would still apply, but there are none here).
+    (['# aliases: loose' 'let n: string = "x"' 'print $n'] | str join (char nl)) | save -f $loose
+    let looseAllowed: Fired = (fire-edit $loose 'print $n' 'print $n')
+    assert equal $looseAllowed.exit_code 0 'the explicit loose opt-out allows legacy scalar debt'
+
+    rm -rf $strict $clean $multi $queued $rawMulti $legacy $loose
+    print 'nu-law strict source ok — whole-file debt, default strict, explicit loose, multiline and clean edits hold'
 }

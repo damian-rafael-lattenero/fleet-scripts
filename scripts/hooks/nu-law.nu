@@ -18,8 +18,10 @@
 #  · BOUNDARY: untrusted runtime data enters through ONE alias preceded by
 #    `# boundary: <reason>` and is parsed into a typed record immediately.
 #    That is the only place `any` is allowed to exist.
-#  · STRICT: a file marked `# aliases: strict` must annotate EVERY binding
-#    and signature with a named alias, raw scalars included.
+#  · STRICT: every owner file is strict by default — every binding and
+#    signature carries a named alias, raw scalars included. A legacy file
+#    opts out explicitly and visibly with a standalone `# aliases: loose`
+#    line; `any` and record rules still apply there.
 #  · ANTI-PATTERN: no else-if chains and no if-inside-if (AST), plus the
 #    regex rules HIGH denies / MEDIUM-LOW advisories.
 #  · ENGLISH: Spanish-looking comments warn on every source extension.
@@ -129,8 +131,11 @@ def empty-verdict []: nothing -> GateVerdict {
 
 # The marker is a line of its own, never a substring inside a fixture,
 # message or interpolated string.
+# Every owner file is STRICT BY DEFAULT. `# aliases: loose` is the explicit,
+# reviewable opt-out for a legacy file; the record/any rules still apply there.
 def strict-marker? [source: Body]: nothing -> Flag {
-    $source | lines | any {|line| ($line | str trim) == '# aliases: strict'}
+    let loose: Flag = ($source | lines | any {|line| ($line | str trim) == '# aliases: loose'})
+    not $loose
 }
 
 def no-finding []: nothing -> AliasFinding {
@@ -427,7 +432,7 @@ def alias-verdict [body: Body]: nothing -> GateVerdict {
     let scalars: AliasFindings = ($findings | where {|f| $f.kind == 'scalar' })
     if not ($scalars | is-empty) {
         let detail: Message = ($scalars | first 3 | each {|f| $"line ($f.line) ($f.name): ($f.type)" } | str join ' · ')
-        let text: Message = $"⛔ Alias law, STRICT file # aliases: strict — raw type annotations: ($detail). Declare the role above — type Name = string, type Count = int, type Items = list<string> — then annotate with the alias."
+        let text: Message = $"⛔ Alias law — raw type annotations: ($detail). Every owner file is strict by default: declare the role above — type Name = string, type Count = int, type Items = list<string> — then annotate with the alias. The standalone backticked line `# aliases: loose` is the explicit opt-out for a legacy file; record/any rules still apply."
         return {deny: true, rule: 'scalar-without-alias', message: $text, warnings: []}
     }
     empty-verdict
@@ -654,7 +659,6 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
     let lang: Language = ($file | path parse | get extension | default '')
     let isNu: Flag = ($file | str lowercase | str ends-with '.nu')
     let isEdit: Flag = ($tool == "Edit")
-    let marker: Message = '# aliases: strict'
 
     let oldAttempt: SourceAttempt = (if ($isEdit and $isNu) {
         read-old-source $file
@@ -666,9 +670,9 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
         deny-and-stop $denied $file $lang $tool $sid $log
     }
 
-    let strictOld: Flag = (strict-marker? $oldAttempt.source)
-    let strictTouched: Flag = (strict-marker? $fragment)
-    let needsFull: Flag = ($isNu and $isEdit and ($strictOld or $strictTouched))
+    # Every .nu Edit is judged against the whole prospective file: a partial
+    # edit can never smuggle pre-existing debt past the law.
+    let needsFull: Flag = ($isNu and $isEdit)
     let editAttempt: SourceAttempt = (if $needsFull {
         (prospective-source $file $payload.tool_input.old_string $fragment $payload.tool_input.replace_all)
     } else {
@@ -680,11 +684,6 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
     }
 
     let checkBody: Body = (if $needsFull { $editAttempt.source } else { $fragment })
-    let strictNow: Flag = (strict-marker? $checkBody)
-    if $isNu and $isEdit and $strictOld and (not $strictNow) {
-        let denied: GateVerdict = {deny: true, rule: 'strict-marker-removed', message: "⛔ The edit removes `# aliases: strict` from a strict file. The marker is a contract, not a switch: keep it, or migrate the whole file before downgrading it.", warnings: []}
-        deny-and-stop $denied $file $lang $tool $sid $log
-    }
 
     let typing: GateVerdict = (if $isNu { typing-verdict $file $checkBody } else { empty-verdict })
     if $typing.deny { deny-and-stop $typing $file $lang $tool $sid $log }

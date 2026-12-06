@@ -13,11 +13,11 @@ or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 298 | 22,481 |
-| Canonical tests | 93 | 5,808 |
+| Canonical source | 299 | 22,671 |
+| Canonical tests | 95 | 5,897 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 212 |
-| **Canonical total** | **393** | **28,501** |
+| **Canonical total** | **396** | **28,780** |
 | Inventory-only | 409 | — |
 | Unclassified | 0 | — |
 
@@ -25,26 +25,26 @@ Inventory-only: 277 worktree copies, 102 ephemeral `.zcode/workspace|tmp`
 scripts, 12 installed hook symlinks, 15 vendored copies, 3 archives. They are
 discovered and counted, never edit targets.
 
-Canonical files by owner: `Scripts` 178 · `pg-base` 77 · `canonical-drills`
+Canonical files by owner: `Scripts` 180 · `pg-base` 77 · `canonical-drills`
 50 · `agent-brain` 29 · `zcode-bot-kotlin` 16 · `ZCode` 10 · `.zcode` 8 ·
 `.agents` 7 · `bot` 4 · `whatsdigest-kt` 3 · `nushell-kb/notes` 3 · `kap` 3 ·
 `cv` 2 · Nushell config 2 · `zcode-diff-ask` 1.
 
 ## Current findings
 
-**1,202 raw candidates across 237 canonical files.**
+**1,145 raw candidates across 237 canonical files.**
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `record-bare` | design review | 450 |
+| `record-bare` | design review | 414 |
 | `process-exit` | edge review | 144 |
-| `weak-any` | generic elimination | 121 |
 | `ambient-effect` | effects | 115 |
-| `reassignment` | purity | 104 |
-| `for-loop` | purity | 77 |
-| `record-inline` | design review | 67 |
+| `weak-any` | generic elimination | 114 |
+| `reassignment` | purity | 98 |
+| `for-loop` | purity | 76 |
+| `record-inline` | design review | 62 |
 | `error-throw` | edge review | 65 |
-| `mutation` | purity | 39 |
+| `mutation` | purity | 37 |
 | `polling` | reactive | 16 |
 | `sleep` | reactive | 3 |
 | `alias-nested` | design review | 1 |

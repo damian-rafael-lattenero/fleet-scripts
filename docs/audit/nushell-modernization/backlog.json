@@ -1002,105 +1002,14 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 22,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 25,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 29,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 34,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 38,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 42,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 47,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 53,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 57,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 62,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 67,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 72,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 79,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 83,
+    "line": 91,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
-    "line": 89,
+    "line": 115,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -1240,80 +1149,24 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 39,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 48,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 50,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
     "line": 86,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 94,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 100,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 113,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 116,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 118,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 123,
+    "line": 154,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-doctor.nu",
-    "line": 125,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 161,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-dream.nu",
@@ -1345,70 +1198,14 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 31,
+    "line": 33,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 48,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 68,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 70,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 71,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 72,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 74,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 80,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 86,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/brain-sentinel.nu",
-    "line": 102,
+    "line": 151,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
@@ -1471,56 +1268,49 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 31,
+    "line": 44,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 32,
+    "line": 45,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 33,
+    "line": 46,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 36,
+    "line": 49,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 41,
+    "line": 54,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 54,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 74,
+    "line": 87,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu",
-    "line": 78,
+    "line": 91,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -1793,59 +1583,17 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 23,
+    "line": 45,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 24,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 25,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 26,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 33,
+    "line": 55,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 35,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 38,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/lora-gate.nu",
-    "line": 48,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/memory-translate-run.nu",
@@ -1863,108 +1611,31 @@
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 27,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 51,
+    "line": 90,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 60,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 67,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 77,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 86,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 93,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 122,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 132,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 136,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/rag-nightly.nu",
-    "line": 145,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Projects/agent-brain/scripts/serve-brain.nu",
+    "line": 33,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/serve-brain.nu",
-    "line": 15,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 34,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/serve-brain.nu",
-    "line": 18,
+    "line": 41,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/serve-brain.nu",
-    "line": 29,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/agent-brain/scripts/serve-brain.nu",
-    "line": 30,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/scripts/sqldelight-fork-watch.nu",
@@ -5790,42 +5461,42 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 119,
+    "line": 121,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 493,
+    "line": 498,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 494,
+    "line": 499,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 495,
+    "line": 500,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 641,
+    "line": 646,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/hooks/nu-law.nu",
-    "line": 705,
+    "line": 704,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -7638,94 +7309,24 @@
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 12,
+    "line": 13,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 37,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 42,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 47,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 48,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 309,
+    "line": 343,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 312,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 334,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 340,
+    "line": 374,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 342,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 350,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 353,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/tests/scripts/denial-ledger.nu",
-    "line": 368,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/tests/scripts/fleet.nu",
