@@ -13,11 +13,11 @@ or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 297 | 21,935 |
-| Canonical tests | 91 | 5,870 |
+| Canonical source | 296 | 21,546 |
+| Canonical tests | 90 | 5,649 |
 | Canonical examples | 0 | 0 |
-| Canonical config (`config.nu`, `env.nu`) | 2 | 215 |
-| **Canonical total** | **390** | **28,020** |
+| Canonical config (`config.nu`, `env.nu`) | 2 | 212 |
+| **Canonical total** | **388** | **27,407** |
 | Inventory-only | 409 | — |
 | Unclassified | 0 | — |
 
@@ -25,37 +25,36 @@ Inventory-only: 277 worktree copies, 102 ephemeral `.zcode/workspace|tmp`
 scripts, 12 installed hook symlinks, 15 vendored copies, 3 archives. They are
 discovered and counted, never edit targets.
 
-Canonical files by owner: `Scripts` 175 · `pg-base` 77 · `canonical-drills`
+Canonical files by owner: `Scripts` 173 · `pg-base` 77 · `canonical-drills`
 50 · `agent-brain` 29 · `zcode-bot-kotlin` 16 · `ZCode` 10 · `.zcode` 8 ·
 `.agents` 7 · `bot` 4 · `whatsdigest-kt` 3 · `nushell-kb/notes` 3 · `kap` 3 ·
 `cv` 2 · Nushell config 2 · `zcode-diff-ask` 1.
 
 ## Current findings
 
-**1,566 raw candidates across 251 canonical files.**
+**1,381 raw candidates across 243 canonical files.**
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `record-bare` | design review | 582 |
-| `weak-any` | generic elimination | 282 |
+| `record-bare` | design review | 556 |
 | `process-exit` | edge review | 143 |
-| `reassignment` | purity | 115 |
+| `weak-any` | generic elimination | 133 |
+| `reassignment` | purity | 113 |
 | `ambient-effect` | effects | 111 |
-| `record-inline` | design review | 101 |
-| `for-loop` | purity | 87 |
-| `error-throw` | edge review | 66 |
-| `mutation` | purity | 54 |
+| `record-inline` | design review | 98 |
+| `for-loop` | purity | 86 |
+| `error-throw` | edge review | 65 |
+| `mutation` | purity | 51 |
 | `polling` | reactive | 18 |
 | `sleep` | reactive | 3 |
 | `alias-nested` | design review | 2 |
 | `alias-list-record` | design review | 1 |
 | `alias-weak` | design review | 1 |
 
-Top files by raw count: `nushell-fp/mods/highlight.nu` 84,
-`.agents/.../healthcheck.nu` 45, `scripts/zcode-original.nu` 43,
-`zcode-bot-kotlin/scripts/watchdog-check.nu` 38, `tests/scripts/kotlin-law.nu`
-36, `scripts/index-brain.nu` 34, `lib/brain-baseline.nu` 32,
-`zcode-bot-kotlin/scripts/auth-sentinel.nu` 28.
+Top files by raw count: `scripts/zcode-original.nu` 43,
+`.agents/.../healthcheck.nu` 41, `zcode-bot-kotlin/scripts/watchdog-check.nu`
+38, `tests/scripts/kotlin-law.nu` 35, `scripts/index-brain.nu` 34,
+`zcode-bot-kotlin/scripts/auth-sentinel.nu` 28, `lib/brain-baseline.nu` 27.
 
 The complete per-file/per-line list is `backlog.json`; `inventory.json` holds
 the coverage universe. Do not trust a line after an edit: regenerate first.

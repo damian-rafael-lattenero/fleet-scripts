@@ -164,7 +164,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 239,
+    "lines": 243,
     "scope": "inventory"
   },
   {
@@ -1060,7 +1060,7 @@
     "repo": "Library/Application Support/nushell",
     "kind": "config",
     "tracked": "tree",
-    "lines": 197,
+    "lines": 194,
     "scope": "canonical"
   },
   {
@@ -5228,7 +5228,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 53,
+    "lines": 67,
     "scope": "canonical"
   },
   {
@@ -5320,14 +5320,6 @@
     "scope": "canonical"
   },
   {
-    "path": "/Users/lattenero/Scripts/nushell-fp/mods/highlight.nu",
-    "repo": "Scripts",
-    "kind": "source",
-    "tracked": "tracked",
-    "lines": 408,
-    "scope": "canonical"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/mods/log.nu",
     "repo": "Scripts",
     "kind": "source",
@@ -5389,14 +5381,6 @@
     "kind": "test",
     "tracked": "tracked",
     "lines": 29,
-    "scope": "canonical"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/tests/test_highlight.nu",
-    "repo": "Scripts",
-    "kind": "test",
-    "tracked": "tracked",
-    "lines": 224,
     "scope": "canonical"
   },
   {
@@ -5652,7 +5636,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 239,
+    "lines": 243,
     "scope": "canonical"
   },
   {
@@ -5876,7 +5860,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 94,
+    "lines": 95,
     "scope": "canonical"
   },
   {
@@ -6060,7 +6044,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 75,
+    "lines": 76,
     "scope": "canonical"
   },
   {
@@ -6300,7 +6284,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 88,
+    "lines": 90,
     "scope": "canonical"
   },
   {
