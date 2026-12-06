@@ -19,7 +19,7 @@
 #   fleet tab status <label> [--json]    # exited <code> <secs> | running | lost | none
 #   fleet tab close <label>              # close the tab(s) titled with the label
 use ../lib/tab.nu *
-use ../nushell-fp/mods/wait.nu wait-until
+use ../lib/file-event.nu await-created
 
 # complete's answer: stdout, stderr and the exit code as one concrete row.
 type OsascriptRun = record<exit_code: int, stdout: string, stderr: string>
@@ -65,7 +65,7 @@ def run-in-tab [label: string, command: string, cwd: string]: nothing -> nothing
         print -e $"⛔ osascript failed: ($osa.stderr | str trim)"
         exit 1
     }
-    if not (wait-until 2sec {|| $p.started | path exists } --interval 100ms) {
+    if not (await-created $p.started 2sec) {
         print -e $"⛔ no runner started for ($label) — is Ghostty running?"
         exit 1
     }

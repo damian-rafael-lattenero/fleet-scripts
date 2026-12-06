@@ -47,11 +47,13 @@ returns the typed process record, or `null` when the budget expires. The old
 generic `traverse-jobs`, `build-record-jobs` and `apply-async` had no
 production importers and were removed with their `any` signatures.
 
-### wait.nu — bounded readiness polling (retired next phase)
+### wait.nu — REMOVED (Phase 5, 2026-12-06)
 
-`wait-until` is kept only because its callers have not migrated yet. Phase 5
-erases it: readiness is a completion event, or the script fails fast and the
-supervisor retries. No new caller may import it.
+`wait-until` was bounded polling: a probe loop with a sleep between attempts,
+which the event-bound law forbids. Its callers now await a real completion
+event (`~/Scripts/lib/file-event.nu` watches a path creation; `job recv
+--timeout` is the deadline) or run a synchronous command whose return IS the
+completion. No new caller may reintroduce a probe loop.
 
 ### telegram.nu — the deploy announce rung
 

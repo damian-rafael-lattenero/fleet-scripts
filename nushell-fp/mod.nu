@@ -1,7 +1,6 @@
 # mod.nu — the one import for the whole library: `use nushell-fp/mod.nu *`.
 # Every module's exports land in scope; the modules are also importable one
 # by one (mods/<name>.nu) when a script wants a narrower surface.
-export use mods/wait.nu *
 export use mods/async.nu *
 export use mods/proc.nu *
 export use mods/log.nu *

@@ -31,7 +31,7 @@
 #
 # WARN rows (teach, never block): sleep-sync — a sleep under 10 s followed by
 # more statements is the busy-wait shape; the event-bound law (fp-kb
-# event-bound-waits.md) wants job recv --timeout / wait-until / complete, and
+# event-bound-waits.md) wants job recv --timeout / watch / complete, and
 # the one exception is the <= 2 s mechanical race gap.
 #
 # Never silent on deny: stderr = the reason the model reads. The ledger gets

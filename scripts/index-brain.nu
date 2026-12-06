@@ -14,12 +14,12 @@
 # The ladder (top blocks bottom):
 #   1 launchd     the boot chain loaded (colima, stack-up, agent-brain, brain-mcp)
 #   2 colima      the VM up            repair = the watchdog's own script
-#   3 docker      the daemon answers   repair = bounded wait (colima just came up)
+#   3 docker      the daemon answers   repair = await the socket creation event
 #   4 containers  agent-brain-* healthy repair = docker compose up -d --wait
 #   5 pgvector    pg answers + vector  repair = CREATE EXTENSION IF NOT EXISTS
 #   6 ollama      embedder model loaded repair = ollama pull nomic-embed-text
 #   7 serve       /ready: db + migrations + a real embedding probe
-#                                      repair = launchctl kickstart -k + wait
+#                                      repair = launchctl kickstart -k, then ONE re-probe
 #   8 index       BOTH legs, sequential (shared DB + one embedder — parallel
 #                 would thrash ollama): `index` (corpus.txt) then `index-repos`
 #   9 verify      doc count + freshest updated_at + query/memory/bus smokes
@@ -43,6 +43,7 @@ const OLLAMA_TAGS: string = "http://127.0.0.1:11434/api/tags"
 const PG_CONTAINER: string = "agent-brain-pg"
 const PG_DB: string = "agent_brain"
 const PG_USER: string = "brain"
+const DOCKER_SOCKET: path = "/Users/lattenero/.colima/default/docker.sock"
 # the boot chain the health-check and stack-up already agree on
 const AGENTS: list<string> = ["com.zcode.colima" "com.zcode.stack-up" "com.zcode.agent-brain" "com.zcode.brain-mcp"]
 
@@ -53,12 +54,18 @@ type Layer = record<name: string, hint: string, probe: closure, repair: closure>
 type IndexLeg = record<leg: string, args: list<string>>
 type LegResult = record<leg: string, ok: bool, exit: int, secs: int, detail: string>
 type VerifyRow = record<check: string, ok: bool, detail: string>
+type ShellRun = record<exit_code: int, stdout: string, stderr: string>
+type ContainerRow = record<name: string, status: string>
+type ContainerRows = table<name: string, status: string>
+
+# boundary: /ready's JSON is an external contract; serve-verdict checks every field it reads.
+type ReadyBody = any
 
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
-use /Users/lattenero/Scripts/nushell-fp/mods/wait.nu wait-until
 use ../lib/index-brain.nu *
 use ../lib/json-lines.nu json-or-null
+use ../lib/file-event.nu await-created
 
 # One voice for stdout AND the run log — the shared mod does the work.
 def emit [line: string]: nothing -> nothing {
@@ -70,7 +77,7 @@ def emit [line: string]: nothing -> nothing {
 # uses. Without it, index and the smokes die on "API key is not set".
 const KEY_FILE: string = "/Users/lattenero/.zcode/agent-brain/judge-api-key"
 
-def cli [args: list<string>]: nothing -> record {
+def cli [args: list<string>]: nothing -> ShellRun {
     let key: string = (if ($KEY_FILE | path exists) { open --raw $KEY_FILE | str trim } else { "" })
     with-env {OPENCODE_API_KEY: $key, GLM_API_KEY: $key} { run-external $BIN ...$args | complete }
 }
@@ -78,7 +85,7 @@ def cli [args: list<string>]: nothing -> record {
 # ── the probes (pure reads: every external is parsed ONCE into a record) ──
 
 def missing-agents []: nothing -> list<string> {
-    let l: record = (^launchctl list | complete)
+    let l: ShellRun = (^launchctl list | complete)
     if $l.exit_code != 0 { return $AGENTS }
     # the table parse rides lib/index-brain.nu (missing-from, tested)
     missing-from $l.stdout $AGENTS
@@ -91,32 +98,32 @@ def probe-launchd []: nothing -> LayerProbe {
 }
 
 def probe-colima []: nothing -> LayerProbe {
-    let s: record = (^$COLIMA status | complete)
+    let s: ShellRun = (^$COLIMA status | complete)
     {ok: ($s.exit_code == 0), detail: (if $s.exit_code == 0 { "up" } else { "down" })}
 }
 
 def probe-docker []: nothing -> LayerProbe {
-    let d: record = (^docker ps --format "{{.Names}}" | complete)
+    let d: ShellRun = (^docker ps --format "{{.Names}}" | complete)
     {ok: ($d.exit_code == 0), detail: (if $d.exit_code == 0 { "daemon answers" } else { "daemon not answering" })}
 }
 
 def probe-containers []: nothing -> LayerProbe {
-    let ps: record = (^docker ps --format "{{.Names}}\t{{.Status}}" | complete)
+    let ps: ShellRun = (^docker ps --format "{{.Names}}\t{{.Status}}" | complete)
     if $ps.exit_code != 0 { return {ok: false, detail: "docker not answering"} }
-    let rows: table = ($ps.stdout | lines | where {|l| ($l | str trim) != "" } | parse "{name}\t{status}")
+    let rows: ContainerRows = ($ps.stdout | lines | where {|l| ($l | str trim) != "" } | parse "{name}\t{status}")
     # the "(healthy)"-exact verdict rides lib/index-brain.nu (tested)
     containers-verdict $rows $PG_CONTAINER
 }
 
 def probe-pgvector []: nothing -> LayerProbe {
-    let q: record = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -t -A -c "select extversion from pg_extension where extname='vector';" | complete)
+    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -t -A -c "select extversion from pg_extension where extname='vector';" | complete)
     if $q.exit_code != 0 { return {ok: false, detail: "psql not answering"} }
     let v: string = ($q.stdout | lines | where {|l| ($l | str trim) != "" } | first | default "" | str trim)
     pgvector-verdict $v
 }
 
 def probe-ollama []: nothing -> LayerProbe {
-    let t: record = (^curl -s -m 5 $OLLAMA_TAGS | complete)
+    let t: ShellRun = (^curl -s -m 5 $OLLAMA_TAGS | complete)
     if $t.exit_code != 0 or ($t.stdout | str trim | is-empty) { return {ok: false, detail: "ollama not answering"} }
     # the shape-checked parse: garbage or a wrong shape answers [] (the
     # shared gate), never a string flowing into the verdict
@@ -125,15 +132,15 @@ def probe-ollama []: nothing -> LayerProbe {
 }
 
 def probe-serve []: nothing -> LayerProbe {
-    let r: record = (^curl -s -m 6 $SERVE_READY | complete)
+    let r: ShellRun = (^curl -s -m 6 $SERVE_READY | complete)
     if $r.exit_code != 0 or ($r.stdout | str trim | is-empty) { return {ok: false, detail: "/ready not answering"} }
     # the shape-checked parse: a non-JSON body answers the honest sentinel,
     # never a string flowing into the verdict
-    let j: record = (($r.stdout | json-or-null "record") | default {status: "unparseable"})
+    let j: ReadyBody = (($r.stdout | json-or-null "record") | default {status: "unparseable"})
     serve-verdict $j
 }
 
-# ── the repairs (each bounded by wait-until — no blind long sleeps) ──
+# ── the repairs: each returns when ITS OWN work is done ──────────────────
 
 def repair-launchd []: nothing -> nothing {
     for label in (missing-agents) {
@@ -142,26 +149,28 @@ def repair-launchd []: nothing -> nothing {
             emit $"   ($label).plist does not exist — cannot bootstrap"
             continue
         }
-        let r: record = (^launchctl bootstrap $"gui/(id -u)" $plist | complete)
+        let r: ShellRun = (^launchctl bootstrap $"gui/(id -u)" $plist | complete)
         emit $"   bootstrap ($label): exit ($r.exit_code)"
     }
 }
 
 def repair-colima []: nothing -> nothing {
     # Composition, not a copy: the LaunchAgent's own watchdog starts the VM.
-    let r: record = (^nu $COLIMA_WATCHDOG | complete)
+    let r: ShellRun = (^nu $COLIMA_WATCHDOG | complete)
     emit $"   colima-watchdog: exit ($r.exit_code)"
 }
 
 def repair-docker []: nothing -> nothing {
-    # Nothing to start that is not colima's job: wait for the socket.
-    let ok: bool = (wait-until 60sec {|| (probe-docker).ok } --interval 1sec)
-    let state: string = (if $ok { "up" } else { "still down" })
-    emit $"   docker wait: ($state)"
+    # Nothing to start that is not colima's job: the socket's creation IS the
+    # event; no probe loop.
+    let ok: bool = (await-created $DOCKER_SOCKET 60sec)
+    let state: string = (if $ok { "socket up" } else { "socket did not appear" })
+    emit $"   docker: ($state)"
 }
 
 def repair-containers []: nothing -> nothing {
-    let r: record = (^docker compose -f $COMPOSE up -d --wait | complete)
+    # `up -d --wait` returns when the healthchecks pass — the wait is docker's.
+    let r: ShellRun = (^docker compose -f $COMPOSE up -d --wait | complete)
     emit $"   compose up --wait: exit ($r.exit_code)"
     if $r.exit_code != 0 {
         emit $"   (fold-stderr $r | str substring 0..200)"
@@ -169,24 +178,21 @@ def repair-containers []: nothing -> nothing {
 }
 
 def repair-pgvector []: nothing -> nothing {
-    let r: record = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -c "create extension if not exists vector;" | complete)
+    # psql returns AFTER the extension exists: the command is the completion.
+    let r: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -c "create extension if not exists vector;" | complete)
     emit $"   create extension vector: exit ($r.exit_code)"
-    (wait-until 30sec {|| (probe-pgvector).ok } --interval 1sec) | ignore
 }
 
 def repair-ollama []: nothing -> nothing {
     emit $"   pulling ($EMBED_MODEL) (network — the one fix that can take minutes)…"
-    let r: record = (^$OLLAMA pull $EMBED_MODEL | complete)
+    # `ollama pull` streams until the model is stored: the command is the event.
+    let r: ShellRun = (^$OLLAMA pull $EMBED_MODEL | complete)
     emit $"   ollama pull: exit ($r.exit_code)"
-    (wait-until 30sec {|| (probe-ollama).ok } --interval 1sec) | ignore
 }
 
 def repair-serve []: nothing -> nothing {
-    let r: record = (^launchctl kickstart -k $"gui/(id -u)/com.zcode.agent-brain" | complete)
-    emit $"   kickstart com.zcode.agent-brain: exit ($r.exit_code)"
-    let ok: bool = (wait-until 120sec {|| (probe-serve).ok } --interval 1sec)
-    let state: string = (if $ok { "up" } else { "still not ready" })
-    emit $"   /ready wait: ($state)"
+    let r: ShellRun = (^launchctl kickstart -k $"gui/(id -u)/com.zcode.agent-brain" | complete)
+    emit $"   kickstart com.zcode.agent-brain: exit ($r.exit_code) — the ladder's one re-probe decides"
 }
 
 # ── the ladder as DATA: order = dependency order (top blocks bottom) ──
@@ -194,7 +200,7 @@ def layers []: nothing -> list<Layer> {
     [
         {name: "launchd", hint: "bootstrap the missing plists from ~/Library/LaunchAgents", probe: {|| probe-launchd }, repair: {|| repair-launchd }}
         {name: "colima", hint: "start the VM via its own watchdog", probe: {|| probe-colima }, repair: {|| repair-colima }}
-        {name: "docker", hint: "wait for the daemon socket (colima just came up)", probe: {|| probe-docker }, repair: {|| repair-docker }}
+        {name: "docker", hint: "await the docker socket creation event", probe: {|| probe-docker }, repair: {|| repair-docker }}
         {name: "containers", hint: "docker compose up -d --wait", probe: {|| probe-containers }, repair: {|| repair-containers }}
         {name: "pgvector", hint: "CREATE EXTENSION IF NOT EXISTS vector", probe: {|| probe-pgvector }, repair: {|| repair-pgvector }}
         {name: "ollama", hint: $"ollama pull ($EMBED_MODEL)", probe: {|| probe-ollama }, repair: {|| repair-ollama }}
@@ -207,7 +213,8 @@ def probe-it [layer: Layer]: nothing -> LayerProbe {
 }
 
 # Probe → (in fix mode) repair once → re-probe. One repair per layer per run:
-# a repair that needs a second pass is a bug to read, not to loop on.
+# a repair that needs a second pass is a bug to read, not to loop on. The
+# re-probe is ONE attempt — no hidden wait, no invented interval.
 def ensure [layer: Layer, fix: bool]: nothing -> LayerProbe {
     let before: LayerProbe = (probe-it $layer)
     if $before.ok {
@@ -232,7 +239,7 @@ def ensure [layer: Layer, fix: bool]: nothing -> LayerProbe {
 # ── the index + the receipts ──
 
 def doc-stats []: nothing -> MaybeDocStats {
-    let q: record = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -t -A -c "select count(*)::text || '|' || coalesce(to_char(max(updated_at), 'YYYY-MM-DD'), '-') from documents;" | complete)
+    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -t -A -c "select count(*)::text || '|' || coalesce(to_char(max(updated_at), 'YYYY-MM-DD'), '-') from documents;" | complete)
     if $q.exit_code != 0 { return null }
     # the count|freshest parse rides lib/index-brain.nu (doc-stats-parse)
     doc-stats-parse $q.stdout
@@ -248,7 +255,7 @@ def index-legs []: nothing -> list<IndexLeg> {
 def run-leg [leg: IndexLeg]: nothing -> LegResult {
     emit $"📚 indexing — ($leg.leg)…"
     let t0: datetime = (date now)
-    let r: record = (cli $leg.args)
+    let r: ShellRun = (cli $leg.args)
     let secs: int = ((((date now) - $t0) / 1sec) | into int)
     let ok: bool = ($r.exit_code == 0)
     let detail: string = (if $ok { "ok" } else { (fold-stderr $r | str substring 0..200) })
@@ -258,9 +265,9 @@ def run-leg [leg: IndexLeg]: nothing -> LegResult {
 }
 
 def verify-rows []: nothing -> list<VerifyRow> {
-    let q: record = (cli ["query" "nushell job recv timeout" "--k" "1"])
-    let m: record = (cli ["memory" "search" "kap functional design" "--k" "1"])
-    let b: record = (cli ["bus" "status"])
+    let q: ShellRun = (cli ["query" "nushell job recv timeout" "--k" "1"])
+    let m: ShellRun = (cli ["memory" "search" "kap functional design" "--k" "1"])
+    let b: ShellRun = (cli ["bus" "status"])
     [
         {check: "rag query", ok: ($q.exit_code == 0), detail: (if $q.exit_code == 0 { "ok" } else { fold-stderr $q | str substring 0..120 })}
         {check: "memory search", ok: ($m.exit_code == 0), detail: (if $m.exit_code == 0 { "ok" } else { fold-stderr $m | str substring 0..120 })}
@@ -298,27 +305,24 @@ def main [--check]: nothing -> nothing {
     }
 
     # The index legs: sequential on purpose (one DB, one embedder).
-    mut legFailures: int = 0
-    if $fix {
-        for leg in (index-legs) {
-            let r: LegResult = (run-leg $leg)
-            if not $r.ok { $legFailures = $legFailures + 1 }
-        }
+    let legResults: list<LegResult> = (if $fix {
+        index-legs | each {|leg| run-leg $leg}
     } else {
         emit "⏭️  index legs skipped in --check mode"
-    }
+        []
+    })
+    let legFailures: int = ($legResults | where {|r| not $r.ok} | length)
 
     # The receipts: docs before → after, plus the three smoke calls.
     let after: MaybeDocStats = (doc-stats)
     let delta: string = (delta-line $before $after)
     emit $"📄 documents: ($delta)"
     let checks: list<VerifyRow> = (verify-rows)
-    mut verifyFailures: int = 0
-    for c in $checks {
+    $checks | each {|c|
         let mark: string = (if $c.ok { "✅" } else { "✗" })
         emit $"($mark) ($c.check) — ($c.detail)"
-        if not $c.ok { $verifyFailures = $verifyFailures + 1 }
-    }
+    } | ignore
+    let verifyFailures: int = ($checks | where {|c| not $c.ok} | length)
 
     if ($dead + $legFailures + $verifyFailures) > 0 {
         emit $"🛑 FAIL — ($dead) dead layers · ($legFailures) failed index legs · ($verifyFailures) failed smokes"
