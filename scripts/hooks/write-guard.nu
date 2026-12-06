@@ -120,7 +120,7 @@ def sql-str [s: SqlText]: nothing -> SqlText {
 # Latest completed state-establishing part (Read/Write/Edit) for `paths` in `sid`.
 # Returns {found, partial, end_ms}; found=false on any doubt (fail-open upstream).
 # effect: database — one readonly scan of the session store
-def latest-state [sid: SessionId, paths: Paths]: nothing -> StateRecord {
+export def latest-state [db: DbPath, sid: SessionId, paths: Paths]: nothing -> StateRecord {
     let in_list: SqlList = ($paths | each {|p| sql-str $p } | str join ',')
     let q: SqlText = ([
         "select json_extract(data,'$.tool'),"
@@ -129,10 +129,10 @@ def latest-state [sid: SessionId, paths: Paths]: nothing -> StateRecord {
         " from part where session_id=" (sql-str $sid)
         " and json_extract(data,'$.tool') in ('Read','Write','Edit')"
         " and json_extract(data,'$.state.input.file_path') in (" $in_list ")"
-        " and json_extract(data,'$.status')='completed'"
+        " and json_extract(data,'$.state.status')='completed'"
         " order by coalesce(json_extract(data,'$.state.time.end'),time_created) desc limit 1;"
     ] | str join '')
-    let res: ShellRun = (do { ^$SQLITE $DB_PATH $q } | complete)
+    let res: ShellRun = (do { ^$SQLITE $db $q } | complete)
     if $res.exit_code != 0 {
         return {found: false, partial: false, end_ms: 0}
     }
@@ -185,7 +185,7 @@ def main []: HookInput -> nothing {
     let exists: ExistsFlag = ($path | path exists)
     if not $exists { exit 0 }
 
-    let state: StateRecord = (latest-state $sid [$raw $path])
+    let state: StateRecord = (latest-state $DB_PATH $sid [$raw $path])
     let tag: Tag = (decide $exists $state.found $state.partial $state.end_ms (mtime-seconds $path))
     if $tag == 'allow' { exit 0 }
 
