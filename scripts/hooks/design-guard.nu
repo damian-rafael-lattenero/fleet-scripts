@@ -35,8 +35,8 @@ const SELF: path = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'brain-query.nu')
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
-const CANON_BUDGET: duration = 12sec
-const PROMPT_BUDGET: duration = 12sec
+const CANON_BUDGET: duration = 5sec
+const PROMPT_BUDGET: duration = 5sec
 const LEDGER: path = '/Users/lattenero/.zcode/hooks/state/rag-guard.tsv'
 
 def canon-hits [stem: string]: nothing -> string {

@@ -16,6 +16,9 @@
 const BUS: string = '/Users/lattenero/.zcode/agent-brain/bus-events.jsonl'
 const LOG: string = '/Users/lattenero/.zcode/hooks/logs/session-learn.jsonl'
 const REPLY_CAP: int = 8000
+# The diff-ask turn inbox: folded in from turn-tap.nu (one Stop process, two
+# destinations) — the panel's data shape is unchanged.
+const TAP: string = '/Users/lattenero/.zcode/diff-ask/turn-events.jsonl'
 
 # The trace boundary: the Stop event closes the prompt it learned from.
 const SELF: path = (path self)
@@ -48,6 +51,18 @@ def learn [payload: record]: nothing -> nothing {
     }
   }
   (($evt | to json -r) + (char newline)) | save --append $BUS
+  # The diff-ask tap: the same stop line turn-tap wrote, now from the same
+  # process that learns the reply.
+  let stopTap: record = {
+    type: 'stop'
+    sid: $sid
+    cwd: $ws
+    prompt: ''
+    reply: ($reply | str substring 0..<$REPLY_CAP)
+    at: (date now | date to-timezone UTC | format date '%Y-%m-%dT%H:%M:%S%.3fZ')
+  }
+  (($stopTap | to json -r) + (char newline)) | save --append $TAP
+  trace-event $sid 'session-learn' 'tap' 'diff-ask' --chars $chars --text 'turn forwarded to the diff-ask turn index'
   (({at: $now, sid: $sid, chars: $chars, published: true} | to json -r) + (char newline))
   | save --append $LOG
   let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)

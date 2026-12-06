@@ -4,7 +4,7 @@
 # that obeyed the law). An anonymous deep record in a signature warns, and the
 # warn BUILDS: two prose parens inside its message once crashed the hook.
 # The hook runs for real — the payload on stdin — so nothing touches ~/.zcode.
-# covers: /Users/lattenero/Scripts/scripts/hooks/nushell-typing.nu
+# covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
 use std/assert
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
 
@@ -20,7 +20,7 @@ type Run = record<exit_code: int, stdout: string>
 type Case = record<name: string, text: string, warns: bool>
 
 let HUB: path = ($SELF | path expand | path dirname | path dirname | path dirname)
-let HOOK: path = ($HUB | path join 'scripts' 'hooks' 'nushell-typing.nu')
+let HOOK: path = ($HUB | path join 'scripts' 'hooks' 'nu-law.nu')
 
 # The shapes, SPLIT so this test file never carries a whole offending one
 # (the live hooks judge a .nu file like any other).

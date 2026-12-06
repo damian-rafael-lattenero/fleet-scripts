@@ -14,6 +14,9 @@
 const BUS: string = '/Users/lattenero/.zcode/agent-brain/bus-events.jsonl'
 const LOG: string = '/Users/lattenero/.zcode/hooks/logs/prompt-learn.jsonl'
 const PROMPT_CAP: int = 4000
+# The diff-ask turn inbox: folded in from turn-tap.nu (one prompt process,
+# two destinations) — the panel's data shape is unchanged.
+const TAP: string = '/Users/lattenero/.zcode/diff-ask/turn-events.jsonl'
 
 # The trace boundary: prompt-learn records what it published to the brain bus,
 # so `fleet trace` shows the learning half beside the injections.
@@ -27,6 +30,20 @@ def learn [payload: record]: nothing -> nothing {
   trace-start $sid $prompt | ignore
   let chars: int = ($prompt | str trim | str length)
   let now: int = (date now | into int) // 1_000_000 # epoch ms — into int is ns
+  # The diff-ask tap: every non-empty prompt, whatever its length (the old
+  # turn-tap wrote this line for every prompt).
+  if ($prompt | str trim | str length) > 0 {
+    let tapEvt: record = {
+      type: 'prompt'
+      sid: $sid
+      cwd: $ws
+      prompt: ($prompt | str substring 0..<$PROMPT_CAP)
+      reply: ''
+      at: (date now | date to-timezone UTC | format date '%Y-%m-%dT%H:%M:%S%.3fZ')
+    }
+    (($tapEvt | to json -r) + (char newline)) | save --append $TAP
+    trace-event $sid 'prompt-learn' 'tap' 'diff-ask' --chars ($prompt | str length) --text 'prompt forwarded to the diff-ask turn index'
+  }
   if $chars < 12 {
     (({at: $now, sid: $sid, chars: $chars, published: false, why: 'too short to teach'} | to json -r) + (char newline))
     | save --append $LOG

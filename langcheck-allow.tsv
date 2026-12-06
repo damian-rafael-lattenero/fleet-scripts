@@ -1,12 +1,10 @@
 # Approved exceptions for the English gate (owner 2026-11-26).
 # Format: <path-prefix><TAB><reason>. One reason per line; never a silent entry.
 # Rule 5 of the sweep contract — the detector inputs the gates need to see Spanish.
-/Users/lattenero/Scripts/scripts/hooks/english-law.nu	detector input: the Spanish stopword list
+/Users/lattenero/Scripts/scripts/hooks/nu-law.nu	detector input: the Spanish stopword list and the accented identifier class
 /Users/lattenero/Scripts/scripts/hooks/design-guard.nu	detector input: the Spanish intent keywords
-/Users/lattenero/Scripts/scripts/hooks/nushell-typing.nu	detector input: the accented identifier class
-/Users/lattenero/.zcode/hooks/english-law.nu	detector input: live copy of the same list
+/Users/lattenero/.zcode/hooks/nu-law.nu	detector input: live copy of the same list and class
 /Users/lattenero/.zcode/hooks/design-guard.nu	detector input: live copy of the same keywords
-/Users/lattenero/.zcode/hooks/nushell-typing.nu	detector input: live copy of the same class
 # Rule 2 of the sweep contract — machine data.
 /Users/lattenero/Projects/whatsdigest-kt/sidecar/auth	machine data: live WhatsApp session
 /Users/lattenero/Projects/whatsdigest-kt/sidecar/stanzas.jsonl	machine data: recorded stanzas

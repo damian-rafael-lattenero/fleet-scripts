@@ -44,7 +44,10 @@ injected, every deny and warning, the compiler verdicts, the bus publishes
 and the latencies. `fleet trace on` / `off` flips the switch;
 `fleet trace show <id> --full` prints the untruncated text of one prompt;
 `fleet trace prune --keep N` deletes history. The boundary is
-`lib/hook-trace.nu`; the reader is `scripts/trace.nu`.
+`lib/hook-trace.nu`; the reader is `scripts/trace.nu`. The `.nu` edit gates
+(typing, anti-pattern, English) run as one `scripts/hooks/nu-law.nu`
+dispatcher, and the prompt/stop learning hooks also carry the diff-ask tap,
+so one write costs one gate process.
 
 ## Rules for a change
 

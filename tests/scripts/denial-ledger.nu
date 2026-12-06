@@ -3,8 +3,7 @@
 # the ledger: with the log path unwritable the hook still exits 2 with the
 # same stderr. The hooks run for real — the payload on stdin, the ledger
 # redirected with --log — so nothing touches ~/.zcode.
-# covers: /Users/lattenero/Scripts/scripts/hooks/nushell-typing.nu
-# covers: /Users/lattenero/Scripts/scripts/hooks/anti-pattern-lint.nu
+# covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
 # covers: /Users/lattenero/Scripts/scripts/hooks/nushell-law.nu
 use std/assert
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
@@ -65,43 +64,43 @@ let longCommand: string = ('sl' + 'eep 30sec; print 1' + (char nl) + "\t" + $lon
 
 let cases: list<Case> = [
     {
-        name: 'typing: hyphenated variable', hook: 'nushell-typing.nu'
+        name: 'typing: hyphenated variable', hook: 'nu-law.nu'
         payload: (write-payload 'Edit' 'let my-var = 1')
         rule: 'hyphenated-variable', language: 'nu', target: $FILE
         says: 'hyphenated variables are INVALID'
     }
     {
-        name: 'typing: blind sleep', hook: 'nushell-typing.nu'
+        name: 'typing: blind sleep', hook: 'nu-law.nu'
         payload: (write-payload 'Edit' ('sl' + 'eep 20sec'))
         rule: 'blind-sleep', language: 'nu', target: $FILE
         says: ('blind sl' + 'eep 20sec FORBIDDEN')
     }
     {
-        name: 'typing: def without IO signature', hook: 'nushell-typing.nu'
+        name: 'typing: def without IO signature', hook: 'nu-law.nu'
         payload: (write-payload 'Write' ('de' + 'f g [] { 2 }'))
         rule: 'def-without-signature', language: 'nu', target: $FILE
         says: 'defs WITHOUT an IO signature'
     }
     {
-        name: 'typing: untyped params', hook: 'nushell-typing.nu'
+        name: 'typing: untyped params', hook: 'nu-law.nu'
         payload: (write-payload 'Edit' ('de' + 'f h [a b]: nothing -> nothing { }'))
         rule: 'untyped-params', language: 'nu', target: $FILE
         says: 'params WITHOUT a type'
     }
     {
-        name: 'lint: else-if chain', hook: 'anti-pattern-lint.nu'
+        name: 'lint: else-if chain', hook: 'nu-law.nu'
         payload: (write-payload 'Write' ('if $a { 1 } el' + 'se if $b { 2 } el' + 'se if $c { 3 } else { 4 }'))
         rule: 'dispatch-chain', language: 'nu', target: $FILE
         says: 'dispatch-chain'
     }
     {
-        name: 'lint: orphaned branch', hook: 'anti-pattern-lint.nu'
+        name: 'lint: orphaned branch', hook: 'nu-law.nu'
         payload: (write-payload 'Write' ('if $a { 1 }' + (char nl) + '    or print 2'))
         rule: 'orphaned-branch', language: 'nu', target: $FILE
         says: 'anti-pattern orphaned-branch'
     }
     {
-        name: 'lint: paren-wrapped let', hook: 'anti-pattern-lint.nu'
+        name: 'lint: paren-wrapped let', hook: 'nu-law.nu'
         payload: (write-payload 'Write' ('print (' + 'let x = 1) + 2'))
         rule: 'paren-let', language: 'nu', target: $FILE
         says: 'paren-wrapped let'
@@ -223,9 +222,9 @@ let cases: list<Case> = [
 ]
 
 let clean: list<Clean> = [
-    {name: 'typing: a clean edit', hook: 'nushell-typing.nu', payload: (write-payload 'Edit' 'print "clean"')}
-    {name: 'typing: not a .nu file', hook: 'nushell-typing.nu', payload: {tool_name: 'Edit', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.md', new_string: 'let my-var = 1'}}}
-    {name: 'lint: a clean write', hook: 'anti-pattern-lint.nu', payload: (write-payload 'Write' 'print "clean"')}
+    {name: 'typing: a clean edit', hook: 'nu-law.nu', payload: (write-payload 'Edit' 'print "clean"')}
+    {name: 'typing: not a .nu file', hook: 'nu-law.nu', payload: {tool_name: 'Edit', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.md', new_string: 'let my-var = 1'}}}
+    {name: 'lint: a clean write', hook: 'nu-law.nu', payload: (write-payload 'Write' 'print "clean"')}
     {name: 'law: a clean command', hook: 'nushell-law.nu', payload: (bash-payload 'print "clean"')}
     {name: 'law: one let is legal', hook: 'nushell-law.nu', payload: (bash-payload 'let r = (ls | complete); print $r.exit_code')}
     {name: 'law: caret on an external is legal', hook: 'nushell-law.nu', payload: (bash-payload 'git -C /tmp status --short')}

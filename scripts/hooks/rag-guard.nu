@@ -11,7 +11,7 @@
 const STATE: string = '/Users/lattenero/.zcode/hooks/rag-guard-last'
 const LEDGER: string = '/Users/lattenero/.zcode/hooks/state/rag-guard.tsv'
 const FLOOR_S: int = 60
-const QUERY_BUDGET: duration = 12sec
+const QUERY_BUDGET: duration = 8sec
 # The helper resolves from this script's real hub, including through a symlink.
 const SELF: path = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib/brain-query.nu')
