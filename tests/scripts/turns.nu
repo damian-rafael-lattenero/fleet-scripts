@@ -19,9 +19,9 @@ assert equal ($data.turns | length) 0 'an empty slice reports zero turns honestl
 let now: record = (do { ^nu $SCRIPT --json --since (date now | format date "%Y-%m-%dT00:00") } | complete)
 assert equal $now.exit_code 0 'today slice exits 0'
 let today: any = ($now.stdout | from json)
-assert (($today.turns | length) >= 1) 'today holds at least one turn'
-# nu parses a JSON array of records as a table and an empty one as list<any>:
-# the honest check accepts both shapes (KB: from-json table coercion).
+# A day boundary may hold zero turns. The contract is the list shape and exit 0,
+# never a fabricated turn just to make this test pass.
+assert equal ($today.turns | describe | str starts-with "list") true 'today answers with a turns list'
 assert (($today.turns | all {|t|
     ($t.files | describe | str contains "list") or ($t.files | describe | str contains "table")
 })) 'every row carries files[] (as nu list or table)'
