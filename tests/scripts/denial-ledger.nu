@@ -219,6 +219,30 @@ let cases: list<Case> = [
         rule: 'long-command', language: 'shell', target: 'gradle build'
         says: '2-minute law'
     }
+    {
+        name: 'alias: a bare record', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'let result: record = {a: 1}')
+        rule: 'record-without-alias', language: 'nu', target: $FILE
+        says: 'Alias law'
+    }
+    {
+        name: 'alias: an inline record', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'let result: record<a: int> = {a: 1}')
+        rule: 'record-without-alias', language: 'nu', target: $FILE
+        says: 'Alias law'
+    }
+    {
+        name: 'alias: strict scalar', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('# aliases: strict' + (char nl) + 'let x: string = "a"'))
+        rule: 'scalar-without-alias', language: 'nu', target: $FILE
+        says: 'STRICT file'
+    }
+    {
+        name: 'lint: nested if', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('if true {' + (char nl) + '  if true { print 1 }' + (char nl) + '}'))
+        rule: 'nested-if', language: 'nu', target: $FILE
+        says: 'nested-if'
+    }
 ]
 
 let clean: list<Clean> = [

@@ -1,9 +1,10 @@
-# typing-warn.nu — the typing hook's ADVISORY path (the type-alias law).
-# A NAMED alias is the fix and never warns — `type X = ...` and the exported
-# `export type X = ...` alike (the exported form used to warn on every file
-# that obeyed the law). An anonymous deep record in a signature warns, and the
-# warn BUILDS: two prose parens inside its message once crashed the hook.
-# The hook runs for real — the payload on stdin — so nothing touches ~/.zcode.
+# typing-warn.nu — the .nu gate's ADVISORY path. A named alias never warns
+# (`type X = ...` and `export type X = ...` alike); the advisory shapes are an
+# untyped binding, prose parens in interpolation, and a repetition carrying a
+# sleep. The warn BUILDS: two prose parens inside its message once crashed the
+# hook. Anonymous records are now a DENY — the alias law, covered by
+# denial-ledger.nu. The hook runs for real — the payload on stdin — so
+# nothing touches ~/.zcode.
 # covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
 use std/assert
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
@@ -35,13 +36,15 @@ def fire [hook: path, text: string]: nothing -> Run {
 let cases: list<Case> = [
     {name: 'a plain alias is the fix', text: ($'type Shape = ($deep)\nprint 1'), warns: false}
     {name: 'an exported alias is the fix too', text: ($'export type Shape = ($deep)\nprint 1'), warns: false}
-    {name: 'an anonymous deep record in a signature warns', text: ($'def f [x: ($deep)]: nothing -> int { $x.a }'), warns: true}
+    {name: 'an untyped binding warns', text: 'let x = 1', warns: true}
+    {name: 'prose parens in interpolation warn', text: ('$' + '"value (foo bar baz)"'), warns: true}
+    {name: 'a repetition carrying a sleep warns', text: ('whi' + 'le $true { sle' + 'ep 1sec }'), warns: true}
 ]
 
 for case in $cases {
     let run: Run = (fire $HOOK $case.text)
     assert equal $run.exit_code 0 $"($case.name): the hook advises, it never denies here"
-    let spoke: bool = ($run.stdout | str contains 'TYPE-ALIAS LAW')
+    let spoke: bool = ($run.stdout | str contains 'Nushell law on')
     assert equal $spoke $case.warns $"($case.name): warns = ($case.warns)"
     if $spoke {
         # the warn BUILDS: it is the hook contract's JSON, not a crash's prose
@@ -49,4 +52,4 @@ for case in $cases {
     }
 }
 
-print $"scripts/typing-warn ok — ($cases | length) cases: named aliases stay silent, the anonymous one warns and builds"
+print $"scripts/typing-warn ok — ($cases | length) cases: aliases stay silent, the three advisory shapes warn and build"
