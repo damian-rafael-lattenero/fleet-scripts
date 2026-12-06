@@ -32,23 +32,55 @@
 # vocabularies: allowed. Strings and comments are stripped before the
 # totality scan — a "Hello!!" in prose is never denied. Fail-open: any crash
 # exits nonzero-but-not-2 and never blocks.
+#
+# aliases: strict
+# purity: strict
 
-const DENIALS: path = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
+export type DenialsPath = path
+export type LogPath = path
+export type SessionId = string
+export type HookName = string
+export type RuleName = string
+export type Language = string
+export type TargetText = string
+export type Line = string
+export type HookInput = string
+export type Description = string
+export type MessageText = string
+export type ContentText = string
+export type CodeText = string
+export type NameText = string
+export type KindText = string
+export type NameRuns = list<NameText>
+export type RuleNames = list<RuleName>
+export type RowBool = bool
+export type LiteralCount = int
+export type CeFlag = bool
+export type TestFlag = bool
+export type Finding = record<rule: RuleName, name: NameText, kind: KindText>
+export type Findings = table<rule: RuleName, name: NameText, kind: KindText>
+
+# boundary: the harness's PreToolUse event is JSON on stdin; the record shape is checked before any field is read.
+export type HookPayload = any
+
+const DENIALS: DenialsPath = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
 
 # The trace boundary: a Kotlin-law deny is a decision; the prompt timeline
 # carries the rule and the exact teaching text.
 use /Users/lattenero/Scripts/lib/hook-trace.nu trace-event
 
-# One law violation: the rule dispatches the message, name names the offender.
-type Finding = record<rule: string, name: string, kind: string>
-
 # The vocabulary name runs that mark a taxonomy constant (measured census:
 # CORRECTION_KINDS, BREAKER_STATES — and zero false positives fleet-wide).
-const NAME_RUNS = ['KINDS' 'VOCAB' 'STATES' 'TYPES']
+const NAME_RUNS: NameRuns = ['KINDS' 'VOCAB' 'STATES' 'TYPES']
+
+# The laws a TEST source still obeys: the immutability and CE laws are
+# exempt there (fixtures, lateinit and test-time catching live there).
+const TEST_SCOPE_RULES: RuleNames = ['closed-vocabulary' 'force-unwrap' 'silent-skip-test']
 
 # The code face of an edit: triple-quoted strings, strings, block comments
 # and line comments removed, so prose bangs never trip the totality scan.
-def code-only [content: string]: nothing -> string {
+# pure
+def code-only [content: ContentText]: nothing -> CodeText {
     $content
     | str replace -a -r '(?s)""".*?"""' ''
     | str replace -a -r '"(?:[^"\\]|\\.)*"' ''
@@ -58,38 +90,39 @@ def code-only [content: string]: nothing -> string {
 
 # The law's one predicate. Returns one row per finding:
 # {rule, name, kind} — rule is the dispatch key, name the offender.
-export def findings-of [content: string]: nothing -> table<rule: string, name: string, kind: string> {
-    let vocab: table<rule: string, name: string, kind: string> = ($content
+# pure
+export def findings-of [content: ContentText]: nothing -> Findings {
+    let vocab: Findings = ($content
         | parse -r '(?s)(?:const\s+)?val\s+(?<name>[A-Z][A-Za-z0-9_]*)\s*(?::[^=\n]+)?=\s*(?<init>setOf|listOf|arrayOf)\s*\((?<args>[^)]*)\)'
         | where {|row|
-            let named: bool = ($NAME_RUNS | any {|run| ($row.name | str contains $run)})
-            let literals: int = ($row.args | parse -r '"[^"]*"' | length)
+            let named: RowBool = ($NAME_RUNS | any {|run| ($row.name | str contains $run)})
+            let literals: LiteralCount = ($row.args | parse -r '"[^"]*"' | length)
             $named and ($literals >= 2)
         }
         | each {|row| {rule: 'closed-vocabulary', name: $row.name, kind: $row.init}})
-    let code: string = (code-only $content)
-    let bangs: table<rule: string, name: string, kind: string> = ($code
+    let code: CodeText = (code-only $content)
+    let bangs: Findings = ($code
         | parse -r '(?<prev>\S)\s*!!'
         | each {|row| {rule: 'force-unwrap', name: '!!', kind: ($row.prev | str trim)}})
-    let skips: table<rule: string, name: string, kind: string> = ($code
+    let skips: Findings = ($code
         | parse -r '@Test\s+(?:override\s+)?fun\s+(?<name>\w+)\s*\([^)]*\)\s*=\s*(?<fam>runBlocking|runTest|runBlockingTest)\s*(?<gen><[^>]+>)?'
         | where {|row| ($row.gen | is-empty)}
         | each {|row| {rule: 'silent-skip-test', name: $row.name, kind: $row.fam}})
-    let vars: table<rule: string, name: string, kind: string> = ($code
+    let vars: Findings = ($code
         | parse -r '\bvar\s+(?<name>[A-Za-z_]\w*)'
         | each {|row| {rule: 'var-in-main', name: $row.name, kind: 'var'}})
     # The CE law: runCatching over a suspend-family call, or a wide catch arm
     # with no CancellationException arm anywhere in the fragment. The suspend
     # list is name-based and evidenced (the 17/11 audit's laundering shapes).
-    let ceArmed: bool = ($code =~ 'catch \(\w+: CancellationException\)')
-    let laundering: table<rule: string, name: string, kind: string> = (if $ceArmed {
+    let ceArmed: CeFlag = ($code =~ 'catch \(\w+: CancellationException\)')
+    let laundering: Findings = (if $ceArmed {
         []
     } else {
-        let wrapping: table = ($code
+        let wrapping: Findings = ($code
             | parse -r '(?s)runCatching\s*\{(?<body>[^}]{0,300})\}'
             | where {|row| ($row.body =~ '\b(withContext|withLock|delay\(|await|\.call\(|client\.query|\.send\(|\.steer\()')}
             | each {|row| {rule: 'ce-laundering', name: 'runCatching', kind: 'suspend-body'}})
-        let wide: table = ($code
+        let wide: Findings = ($code
             | parse -r 'catch \(\w+: (?:Exception|Throwable)\)'
             | each {|row| {rule: 'ce-laundering', name: 'catch Exception', kind: 'wide arm'}})
         [$wrapping $wide] | flatten
@@ -99,39 +132,42 @@ export def findings-of [content: string]: nothing -> table<rule: string, name: s
 
 # The denial ledger: same shape and same law as the nushell hooks' (the row is
 # written right before the deny; a failed write never moves the verdict).
-def log-denial [log: path, sid: string, hook: string, rule: string, language: string, target: string]: nothing -> nothing {
+# effect: filesystem, date — appends the denial ledger
+def log-denial [log: LogPath, sid: SessionId, hook: HookName, rule: RuleName, language: Language, target: TargetText]: nothing -> nothing {
     try {
         mkdir ($log | path dirname)
-        [(date now | format date '%FT%T%:z') $sid $hook $rule $language ($target | str replace -a "\t" ' ' | str replace -a "\n" ' ' | str replace -a "\r" ' ' | str substring 0..119)]
-        | str join "\t"
-        | $"($in)\n"
-        | save --append $log
+        let line: Line = ([(date now | format date '%FT%T%:z') $sid $hook $rule $language ($target | str replace -a "\t" ' ' | str replace -a "\n" ' ' | str replace -a "\r" ' ' | str substring 0..119)]
+          | str join "\t")
+        $"($line)\n" | save --append $log
     } catch { }
 }
 
-def main [--log: path = $DENIALS]: string -> nothing {
-    let payload: record = ($in | from json)
-    let path: string = ($payload | get -o tool_input.file_path | default '')
+# effect: stdin, filesystem, trace, stdout — the Kotlin write gate
+def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
+    let raw: HookPayload = (try { $in | from json } catch { null })
+    let d: Description = ($raw | describe)
+    if not ($d starts-with 'record') { exit 0 }
+    let path: TargetText = ($raw | get -o tool_input.file_path | default '')
     if not (($path | str ends-with '.kt') or ($path | str ends-with '.kts')) { exit 0 }
-    let added: string = ($payload
+    let added: ContentText = ($raw
         | get -o tool_input.content
-        | default ($payload | get -o tool_input.new_string | default ''))
+        | default ($raw | get -o tool_input.new_string | default ''))
     if ($added | is-empty) { exit 0 }
-    let sid: string = ($payload | get -o session_id | default '')
+    let sid: SessionId = ($raw | get -o session_id | default '')
 
-    let hits: table<rule: string, name: string, kind: string> = (findings-of $added)
+    let hits: Findings = (findings-of $added)
     # The immutability + CE laws' jurisdiction: test sources are exempt —
     # fixtures, lateinit and test-time catching live there.
-    let isTest: bool = ($path | str contains '/src/test/')
-    let relevant: table<rule: string, name: string, kind: string> = (if $isTest {
-        $hits | where rule in ['closed-vocabulary', 'force-unwrap', 'silent-skip-test']
+    let isTest: TestFlag = ($path | str contains '/src/test/')
+    let relevant: Findings = (if $isTest {
+        $hits | where rule in $TEST_SCOPE_RULES
     } else {
         $hits
     })
     if ($relevant | is-not-empty) {
         let hit: Finding = ($relevant | first)
         log-denial $log $sid 'kotlin-law' $hit.rule 'kotlin' $path
-        let msg: string = (match $hit.rule {
+        let msg: MessageText = (match $hit.rule {
             'closed-vocabulary' => $"⛔ The closed-vocabulary law, plan U11: ($hit.name) re-declares a taxonomy as a collection of string literals via ($hit.kind). Declare the SUM TYPE instead: an enum with a `wire` property and a TOTAL parse — byWire map + degraded constructor, never enumValueOf, which throws on an unknown wire. The fleet's compiled example: dev.lattenero.brain.bus.CorrectionKind. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section sum-product-types."
             'force-unwrap' => $"⛔ The totality law, plan U12: `!!` throws a bare NPE with no context — the failure says nothing about which row was null. Replace it: `?: return` at the edge, `requireNotNull x { message }` when the invariant is real, or `assertNotNull x` before the use in a test, so the failure NAMES its row. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section total-functions."
             'silent-skip-test' => $"⛔ The totality law, plan U12: ($hit.name) is an expression-bodied @Test without an explicit `: Unit` — the inferred tail type can be nullable, and a not-void JUnit method is SILENTLY SKIPPED, measured in U8: a guard law that never ran. Declare `fun ($hit.name): Unit = runBlocking { ... }` and end the block with an explicit Unit statement, or pin the type with `($hit.kind)<Unit> { ... }`."
@@ -139,7 +175,7 @@ def main [--log: path = $DENIALS]: string -> nothing {
             'ce-laundering' => $"⛔ The CE law, plan U15: ($hit.name) over suspend code launders CancellationException into a value — the rescue leg then runs after the caller cancelled, and structured scopes hang or lose work. The ladder: the CancellationException arm rethrown FIRST, then the narrow arm, then the edge conversion, kap catching or settled. Pure parse conversions stay legal — runCatching over json.parse is honest. Companion: ~/Projects/fp-kb/notes/kotlin-error-taxonomy.md. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section errors-as-values-in-coroutines."
             _ => ''
         })
-        trace-event $sid 'kotlin-law' 'deny' $path --tool ($payload | get -o tool_name | default '') --failed --text $msg
+        trace-event $sid 'kotlin-law' 'deny' $path --tool ($raw | get -o tool_name | default '') --failed --text $msg
         print -e $msg
         exit 2
     }
