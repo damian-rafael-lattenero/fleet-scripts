@@ -13,11 +13,11 @@ or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 296 | 21,546 |
-| Canonical tests | 90 | 5,649 |
+| Canonical source | 296 | 21,880 |
+| Canonical tests | 90 | 5,678 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 212 |
-| **Canonical total** | **388** | **27,407** |
+| **Canonical total** | **388** | **27,770** |
 | Inventory-only | 409 | — |
 | Unclassified | 0 | — |
 
@@ -32,24 +32,23 @@ Canonical files by owner: `Scripts` 173 · `pg-base` 77 · `canonical-drills`
 
 ## Current findings
 
-**1,381 raw candidates across 243 canonical files.**
+**1,336 raw candidates across 240 canonical files.**
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `record-bare` | design review | 556 |
+| `record-bare` | design review | 543 |
 | `process-exit` | edge review | 143 |
 | `weak-any` | generic elimination | 133 |
-| `reassignment` | purity | 113 |
 | `ambient-effect` | effects | 111 |
-| `record-inline` | design review | 98 |
-| `for-loop` | purity | 86 |
+| `reassignment` | purity | 109 |
+| `for-loop` | purity | 83 |
+| `record-inline` | design review | 77 |
 | `error-throw` | edge review | 65 |
-| `mutation` | purity | 51 |
+| `mutation` | purity | 47 |
 | `polling` | reactive | 18 |
 | `sleep` | reactive | 3 |
-| `alias-nested` | design review | 2 |
-| `alias-list-record` | design review | 1 |
-| `alias-weak` | design review | 1 |
+| `alias-weak` | design review | 3 |
+| `alias-nested` | design review | 1 |
 
 Top files by raw count: `scripts/zcode-original.nu` 43,
 `.agents/.../healthcheck.nu` 41, `zcode-bot-kotlin/scripts/watchdog-check.nu`

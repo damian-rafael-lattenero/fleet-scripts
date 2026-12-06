@@ -148,7 +148,7 @@
     "repo": ".zcode",
     "kind": "installed",
     "tracked": "tree",
-    "lines": 701,
+    "lines": 706,
     "scope": "inventory"
   },
   {
@@ -5076,7 +5076,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 91,
+    "lines": 132,
     "scope": "canonical"
   },
   {
@@ -5124,7 +5124,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 167,
+    "lines": 213,
     "scope": "canonical"
   },
   {
@@ -5196,7 +5196,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 316,
+    "lines": 384,
     "scope": "canonical"
   },
   {
@@ -5236,7 +5236,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 165,
+    "lines": 225,
     "scope": "canonical"
   },
   {
@@ -5260,7 +5260,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 88,
+    "lines": 135,
     "scope": "canonical"
   },
   {
@@ -5276,7 +5276,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 41,
+    "lines": 68,
     "scope": "canonical"
   },
   {
@@ -5620,7 +5620,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 701,
+    "lines": 706,
     "scope": "canonical"
   },
   {
@@ -5772,7 +5772,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 123,
+    "lines": 130,
     "scope": "canonical"
   },
   {
@@ -5812,7 +5812,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 64,
+    "lines": 79,
     "scope": "canonical"
   },
   {
@@ -6092,7 +6092,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 89,
+    "lines": 90,
     "scope": "canonical"
   },
   {
@@ -6116,7 +6116,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 61,
+    "lines": 64,
     "scope": "canonical"
   },
   {
@@ -6276,7 +6276,7 @@
     "repo": "Scripts",
     "kind": "test",
     "tracked": "tracked",
-    "lines": 58,
+    "lines": 83,
     "scope": "canonical"
   },
   {
