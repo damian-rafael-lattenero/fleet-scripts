@@ -21,7 +21,7 @@ assert equal $now.exit_code 0 'today slice exits 0'
 let today: any = ($now.stdout | from json)
 # A day boundary may hold zero turns. The contract is the list shape and exit 0,
 # never a fabricated turn just to make this test pass.
-assert equal ($today.turns | describe | str starts-with "list") true 'today answers with a turns list'
+assert (($today.turns | describe | str contains "list") or ($today.turns | describe | str contains "table")) 'today answers with a turns list or table'
 assert (($today.turns | all {|t|
     ($t.files | describe | str contains "list") or ($t.files | describe | str contains "table")
 })) 'every row carries files[] (as nu list or table)'
