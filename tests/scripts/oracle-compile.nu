@@ -4,6 +4,8 @@
 # real compile is too slow for a suite; its pure laws live in the hook's own
 # selftest and its live receipt was U9's on-device run (ScratchOracle.kt).
 use std/assert
+# The hook fires for real below; keep its trace out of the owner's live log.
+$env.ZCODE_TRACE = '0'
 # run-capped is the deadline law itself (29/11), homed in nushell-fp's
 # async.nu — the unit pin imports it from there.
 use /Users/lattenero/Scripts/nushell-fp/mods/async.nu 'run-capped'

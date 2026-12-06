@@ -8,6 +8,9 @@
 use std/assert
 use /Users/lattenero/Scripts/scripts/hooks/kotlin-law.nu
 
+# The end-to-end leg fires the real hook; keep its trace out of the live log.
+$env.ZCODE_TRACE = '0'
+
 def main []: nothing -> nothing {
     # ── rung 1: the closed vocabulary ──
     let deny1: table = (kotlin-law findings-of 'private val CORRECTION_KINDS = setOf("steer", "stop", "cancel", "explicit")')

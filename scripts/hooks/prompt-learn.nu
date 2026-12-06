@@ -15,15 +15,22 @@ const BUS: string = '/Users/lattenero/.zcode/agent-brain/bus-events.jsonl'
 const LOG: string = '/Users/lattenero/.zcode/hooks/logs/prompt-learn.jsonl'
 const PROMPT_CAP: int = 4000
 
+# The trace boundary: prompt-learn records what it published to the brain bus,
+# so `fleet trace` shows the learning half beside the injections.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
+
 def learn [payload: record]: nothing -> nothing {
   let prompt: string = ($payload | get -o prompt | default '')
   let sid: string = ($payload | get -o session_id | default '')
   let ws: string = ($payload | get -o cwd | default '')
+  trace-start $sid $prompt | ignore
   let chars: int = ($prompt | str trim | str length)
   let now: int = (date now | into int) // 1_000_000 # epoch ms — into int is ns
   if $chars < 12 {
     (({at: $now, sid: $sid, chars: $chars, published: false, why: 'too short to teach'} | to json -r) + (char newline))
     | save --append $LOG
+    trace-event $sid 'prompt-learn' 'skip' 'bus' --chars $chars --text 'too short to teach'
     return
   }
   let evt: record = {

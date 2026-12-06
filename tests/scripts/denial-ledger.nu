@@ -9,6 +9,9 @@
 use std/assert
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
 
+# The hooks fire for real below; keep their trace out of the owner's live log.
+$env.ZCODE_TRACE = '0'
+
 const SELF: path = (path self)
 const SID: string = 'ses_ledger_test'
 const FILE: string = '/tmp/ledger-case/sample.nu'

@@ -5,6 +5,11 @@
 # are an unambiguous signal, plus a few univocal Spanish words in comment lines.
 # False positives only cost an advisory line; silence on English files is free.
 
+# The trace boundary: a Spanish-comment warning is a correction the model
+# rewrites; it lands in the prompt timeline with the offending lines.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
+
 def is-comment-line [l: string]: nothing -> bool {
   $l =~ '^\s*(//|#|--|/\*|\*|<!--|;;)'
 }
@@ -27,5 +32,6 @@ def main []: string -> nothing {
   let malas: list<string> = (spanish-comment-lines $body)
   if ($malas | is-empty) { exit 0 }
   let ctx: string = $"⚖️ English law on ($file | path basename) — these comment lines look Spanish: ($malas | str join ' ⏎ '). ALL work output is English by default — top-level maxim: code, names, comments, docs, commits. Rewrite them in English."
+  trace-event ($payload | get -o session_id | default '') 'english-law' 'warn' $file --tool ($payload | get -o tool_name | default '') --chars ($ctx | str length) --text $ctx
   { hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: $ctx } } | to json -r | print
 }

@@ -32,7 +32,8 @@ const SOURCE_EXT: list<string> = [".nu" ".kt" ".kts" ".ts" ".tsx" ".mjs" ".js" "
 
 # The shared query helper owns the HTTP deadline and the fail-silent boundary.
 const SELF: path = (path self)
-source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib/brain-query.nu')
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'brain-query.nu')
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
 const CANON_BUDGET: duration = 12sec
 const PROMPT_BUDGET: duration = 12sec
@@ -50,12 +51,12 @@ def canon-hits [stem: string]: nothing -> string {
 
 # At the design prompt itself, retrieve the laws that match the question.
 # The prompt is never logged; the audit target is the literal word "prompt".
-def design-laws [prompt: string]: nothing -> string {
+def design-laws [prompt: string]: nothing -> LawAnswer {
     let started: datetime = (date now)
     let hits: list<LawHit> = (law-hits $prompt 12 2 $PROMPT_BUDGET)
     let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)
     audit $LEDGER 'prompt' ($hits | length) $latencyMs (not ($hits | is-empty))
-    format-laws $hits
+    {text: (format-laws $hits), hits: ($hits | length), latencyMs: $latencyMs}
 }
 
 # THE design-intent classifier, PURE (testable without a prompt): the
@@ -92,9 +93,14 @@ def emit [event: string, body: string]: nothing -> nothing {
     { hookSpecificOutput: { hookEventName: $event, additionalContext: $body } } | to json -r | print
 }
 
-def serve [event: string, canon: string = '']: nothing -> nothing {
-    let body: string = (if ($canon | is-empty) { $LADDER } else { $LADDER + "\n\n" + $canon })
-    emit $event $body
+# The exact body a design moment receives: the Ladder for a design ask, the
+# retrieved laws alone for a work prompt, both when a design has hits.
+def body-of [design: bool, canon: string]: nothing -> string {
+    if ($canon | is-empty) {
+        if $design { $LADDER } else { '' }
+    } else {
+        if $design { $LADDER + "\n\n" + $canon } else { $canon }
+    }
 }
 
 def selftest []: nothing -> nothing {
@@ -121,19 +127,22 @@ def main []: string -> nothing {
     let payload: record = ($in | from json)
     if ($payload | get -o selftest | default false) { selftest; return }
     let event: string = ($payload | get -o hook_event_name | default '')
+    let sid: string = ($payload | get -o session_id | default '')
     if $event == 'UserPromptSubmit' {
         let prompt: string = ($payload | get -o prompt | default '')
+        trace-start $sid $prompt | ignore
         if (needs-prompt-rag? $prompt) {
-            let laws: string = (design-laws $prompt)
+            let answer: LawAnswer = (design-laws $prompt)
             let design: bool = (design-intent? $prompt)
-            if $design {
-                serve 'UserPromptSubmit' $laws
+            let body: string = (body-of $design $answer.text)
+            if not ($body | is-empty) {
+                emit 'UserPromptSubmit' $body
+                trace-event $sid 'design-guard' 'inject' 'prompt' --chars ($body | str length) --hits $answer.hits --latency $answer.latencyMs --text $body
+            } else {
+                trace-event $sid 'design-guard' 'silence' 'prompt' --hits 0 --latency $answer.latencyMs --text 'no law hit'
             }
-            if (not $design) and (not ($laws | is-empty)) {
-                # Work prompts get the laws alone; the Ladder is a design tool,
-                # not noise attached to every unrelated answer.
-                emit 'UserPromptSubmit' $laws
-            }
+        } else {
+            trace-event $sid 'design-guard' 'skip' 'prompt' --latency 0 --text 'shorter than 12 chars'
         }
         exit 0
     }
@@ -154,7 +163,9 @@ def main []: string -> nothing {
             let canon: string = (if ($path | str ends-with '.hs') {
                 canon-hits ($path | path parse | get stem)
             } else { '' })
-            serve 'PreToolUse' $canon
+            let body: string = (body-of true $canon)
+            emit 'PreToolUse' $body
+            trace-event $sid 'design-guard' 'inject' $path --tool 'Write' --chars ($body | str length) --hits 0 --text $body
         }
         exit 0
     }

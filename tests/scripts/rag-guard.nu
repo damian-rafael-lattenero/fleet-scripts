@@ -53,7 +53,8 @@ def main []: nothing -> nothing {
             content: "manual wait loop polling shared state"
         }
     }
-    with-env { RAG_BRAIN_URL: "http://127.0.0.1:1/rag/query" } {
+    let traceRoot: string = (mktemp -d)
+    with-env { RAG_BRAIN_URL: "http://127.0.0.1:1/rag/query", ZCODE_TRACE_ROOT: $traceRoot, ZCODE_TRACE: "1" } {
         let rag: Fired = (fire "/Users/lattenero/.zcode/hooks/rag-guard.nu" $payload)
         assert equal $rag.exit_code 0
         assert equal $rag.stdout ""
@@ -64,5 +65,13 @@ def main []: nothing -> nothing {
         assert equal $design.exit_code 0
         assert ($design.stdout | str contains "🪜 DENOTATIONAL LADDER")
     }
+    # The same two hooks leave a trace behind: the prompt anchor, the Ladder
+    # that was really served, and rag-guard's honest silence (brain down).
+    let events: list<string> = (glob ($traceRoot | path join 'sessions' '**' '*.json'))
+    let bodies: list<string> = ($events | each {|file| open --raw $file })
+    assert (($bodies | any {|b| $b | str contains '"kind":"prompt"'})) 'the prompt anchor is traced'
+    assert (($bodies | any {|b| ($b | str contains '"hook":"design-guard"') and ($b | str contains 'DENOTATIONAL LADDER')})) 'the Ladder injection is traced with its text'
+    assert (($bodies | any {|b| $b | str contains '"hook":"rag-guard"'})) 'rag-guard records silence or throttle'
+    rm -rf $traceRoot
     print "rag-guard transport laws: all passed"
 }

@@ -40,6 +40,11 @@
 
 const DENIALS: path = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
 
+# The trace boundary: every deny, warn and shell transform is a decision the
+# model sees; the prompt timeline records the exact text.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
+
 # The denial ledger: ONE tab-separated line per deny (ts, session, hook, rule,
 # language, target), written right before the deny. It never moves the
 # verdict: a failed write is dropped and the deny goes out unchanged.
@@ -240,6 +245,7 @@ def main [--log: path = $DENIALS]: string -> nothing {
   let cmd: string = ($payload | get -o tool_input.command | default '')
   if ($cmd | is-empty) { exit 0 }
   let sid: string = ($payload | get -o session_id | default '')
+  let tool: string = ($payload | get -o tool_name | default 'Bash')
 
   # The table decides: the FIRST matching row denies, its message teaches.
   let hits: list<DenyRule> = (deny-rules | where {|r| try { do $r.when $cmd } catch { false } })
@@ -252,6 +258,7 @@ def main [--log: path = $DENIALS]: string -> nothing {
       'blind-sleep' => $"⛔ Reactive law: blind sleep ($sl) is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises an error, wrap it in try/catch — or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."
       _ => $hit.says
     })
+    trace-event $sid 'nushell-law' 'deny' $cmd --tool $tool --failed --text $msg
     print -e $msg
     exit 2
   }
@@ -260,12 +267,15 @@ def main [--log: path = $DENIALS]: string -> nothing {
   # hit, so this is an allow that teaches.
   let warns: list<WarnRule> = (warn-rules | where {|r| try { do $r.when $cmd } catch { false } })
   if not ($warns | is-empty) {
-    print -e (($warns | first | get says))
+    let warning: string = ($warns | first | get says)
+    trace-event $sid 'nushell-law' 'warn' $cmd --tool $tool --chars ($warning | str length) --text $warning
+    print -e $warning
   }
 
   let t: record = (transform-inline $cmd)
   if $t.act {
     let updated: record = ($payload | get tool_input | update command $"nu ($t.script)")
+    trace-event $sid 'nushell-law' 'transform' $cmd --tool $tool --chars ($t.script | str length) --text $"double-quoted payload converted to a script without an extra shell layer: nu ($t.script)"
     print ({ hookSpecificOutput: {
       hookEventName: 'PreToolUse'
       permissionDecision: 'allow'

@@ -36,6 +36,16 @@ fleet list                # every verb and the script behind it
 No repo clones the hub. The only cross-repo lines are those absolute `use`s,
 and `tests/scripts/census` verifies they point inside the hub.
 
+## Debugging the hooks
+
+`fleet trace` reads the opt-in decision log the hooks write under
+`~/.zcode/hooks/trace`: the prompt anchor, every memory and RAG law block
+injected, every deny and warning, the compiler verdicts, the bus publishes
+and the latencies. `fleet trace on` / `off` flips the switch;
+`fleet trace show <id> --full` prints the untruncated text of one prompt;
+`fleet trace prune --keep N` deletes history. The boundary is
+`lib/hook-trace.nu`; the reader is `scripts/trace.nu`.
+
 ## Rules for a change
 
 1. Logic that can be answered from its arguments belongs in `lib/`.

@@ -21,6 +21,10 @@ const DB_PATH: string = '/Users/lattenero/.zcode/cli/db/db.sqlite'
 const SQLITE: string = '/usr/bin/sqlite3'
 const LOG_PATH: path = '/Users/lattenero/.zcode/hooks/state/write-guard.tsv'
 
+# The trace boundary: a write denial is a decision the model must obey, so it
+# lands in the prompt's timeline with the exact reason.
+use /Users/lattenero/Scripts/lib/hook-trace.nu trace-event
+
 # ---------------------------------------------------------------------------
 # Pure core
 # ---------------------------------------------------------------------------
@@ -148,5 +152,7 @@ def main []: string -> nothing {
     if $tag == 'allow' { exit 0 }
 
     log-deny $sid $tool $tag $path
-    emit-deny (message $tag $path $tool)
+    let reason: string = (message $tag $path $tool)
+    trace-event $sid 'write-guard' 'deny' $path --tool $tool --failed --text $reason
+    emit-deny $reason
 }

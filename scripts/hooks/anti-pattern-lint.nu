@@ -19,6 +19,11 @@
 # Deny = exit 2 + stderr citing the anti-patterns-law entry. Never silent.
 
 const DENIALS: path = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
+
+# The trace boundary: the lint's denies and warnings are decisions; the prompt
+# timeline carries the rule id and the exact teaching text.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 # the deadline law's one home (absolute: hooks live-link out of
 # ~/.zcode/hooks, a relative use resolves against the deployed path)
 use /Users/lattenero/Scripts/nushell-fp/mods/async.nu run-capped
@@ -131,7 +136,9 @@ def main [--log: path = $DENIALS]: string -> nothing {
         if not ($astChains | is-empty) {
             let lines: string = ($astChains | each {|c| $"  line ($c.line): ($c.text)" } | str join (char nl))
             log-denial $log $sid 'anti-pattern-lint' 'dispatch-chain' $lang $path
-            print -e $"⛔ anti-pattern dispatch-chain · AST · law entry 1 — the else-if chain is REAL SYNTAX, the chain must DIE not relocate. Classify once into a mode record + dispatch via a table of closures, the brain.nu pick-mode pattern:\n($lines)"
+            let text: string = $"⛔ anti-pattern dispatch-chain · AST · law entry 1 — the else-if chain is REAL SYNTAX, the chain must DIE not relocate. Classify once into a mode record + dispatch via a table of closures, the brain.nu pick-mode pattern:\n($lines)"
+            trace-event $sid 'anti-pattern-lint' 'deny' $path --tool $tool --failed --text $text
+            print -e $text
             exit 2
         }
     }
@@ -149,12 +156,18 @@ def main [--log: path = $DENIALS]: string -> nothing {
             let line: string = $"anti-pattern-lint · ($rule.id) · ($rule.severity) · ($count) hit\(s\) — ($rule.msg)"
             if $rule.severity == "HIGH" {
                 log-denial $log $sid 'anti-pattern-lint' $rule.id $lang $path
-                print -e $"⛔ ($line)"
+                let text: string = $"⛔ ($line)"
+                trace-event $sid 'anti-pattern-lint' 'deny' $path --tool $tool --failed --text $text
+                print -e $text
                 exit 2
             } else {
                 $warnings = ($warnings | append $line)
             }
         }
+    }
+    if not ($warnings | is-empty) {
+        let warningText: string = ($warnings | str join (char nl))
+        trace-event $sid 'anti-pattern-lint' 'warn' $path --tool $tool --chars ($warningText | str length) --text $warningText
     }
     for w in $warnings { print -e $"⚠️ ($w)" }
     exit 0

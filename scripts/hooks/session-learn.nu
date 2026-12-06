@@ -17,6 +17,10 @@ const BUS: string = '/Users/lattenero/.zcode/agent-brain/bus-events.jsonl'
 const LOG: string = '/Users/lattenero/.zcode/hooks/logs/session-learn.jsonl'
 const REPLY_CAP: int = 8000
 
+# The trace boundary: the Stop event closes the prompt it learned from.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
+
 def learn [payload: record]: nothing -> nothing {
   let reply: string = ($payload | get -o last_assistant_message | default '')
   let sid: string = ($payload | get -o session_id | default '')
@@ -26,8 +30,10 @@ def learn [payload: record]: nothing -> nothing {
   if $chars == 0 {
     (({at: $now, sid: $sid, chars: 0, published: false, why: 'empty reply'} | to json -r) + (char newline))
     | save --append $LOG
+    trace-stop $sid false 0 'empty reply — nothing published'
     return
   }
+  let started: datetime = (date now)
   let evt: record = {
     id: (random uuid | str replace -a '-' '')
     ts: (date now | date to-timezone UTC | format date '%Y-%m-%dT%H:%M:%S%.3fZ')
@@ -44,6 +50,8 @@ def learn [payload: record]: nothing -> nothing {
   (($evt | to json -r) + (char newline)) | save --append $BUS
   (({at: $now, sid: $sid, chars: $chars, published: true} | to json -r) + (char newline))
   | save --append $LOG
+  let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)
+  trace-stop $sid true $chars ($reply | str substring 0..$REPLY_CAP) --latency $latencyMs
 }
 
 def main []: string -> nothing {

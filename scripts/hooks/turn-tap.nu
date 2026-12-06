@@ -9,6 +9,11 @@
 const INBOX: string = '/Users/lattenero/.zcode/diff-ask/turn-events.jsonl'
 const CAP: int = 8000
 
+# The trace boundary: the tap is a transport, so it records only the size of
+# what crossed, never a second copy of the prompt.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
+
 def tap [payload: record]: nothing -> nothing {
   let prompt: string = ($payload | get -o prompt | default '')
   let reply: string = ($payload | get -o last_assistant_message | default '')
@@ -17,6 +22,7 @@ def tap [payload: record]: nothing -> nothing {
   let has_prompt: bool = ($prompt | str trim | str length) > 0
   let has_reply: bool = ($reply | str trim | str length) > 0
   if (not $has_prompt) and (not $has_reply) { return }
+  if $has_prompt { trace-start $sid $prompt | ignore }
   let evt: record = {
     type: (if $has_prompt { 'prompt' } else { 'stop' })
     sid: $sid
@@ -26,6 +32,8 @@ def tap [payload: record]: nothing -> nothing {
     at: (date now | date to-timezone UTC | format date '%Y-%m-%dT%H:%M:%S%.3fZ')
   }
   (($evt | to json -r) + (char newline)) | save --append $INBOX
+  let chars: int = (if $has_prompt { $prompt | str length } else { $reply | str length })
+  trace-event $sid 'turn-tap' 'tap' 'diff-ask' --chars $chars --text (if $has_prompt { 'prompt forwarded to the diff-ask turn index' } else { 'turn forwarded to the diff-ask turn index' })
 }
 
 def main []: string -> nothing {

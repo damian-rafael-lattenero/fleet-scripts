@@ -12,6 +12,10 @@
 
 const DENIALS: path = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
 
+# The trace boundary: each deny and warning is a decision the model acts on.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
+
 # The denial ledger: ONE tab-separated line per deny (ts, session, hook, rule,
 # language, target), written right before the deny. It never moves the
 # verdict: a failed write is dropped and the deny goes out unchanged.
@@ -115,8 +119,9 @@ def main [--log: path = $DENIALS]: string -> nothing {
   let payload: record = ($in | from json)
   let ti: record = ($payload | get -o tool_input | default {})
   let file: string = ($ti | get -o file_path | default '')
+  let tool: string = ($payload | get -o tool_name | default '')
   if not ($file =~ '\.nu$') { exit 0 }
-  let body: string = (if ($payload | get -o tool_name | default '') == 'Write' { $ti | get -o content } else { $ti | get -o new_string } | default '')
+  let body: string = (if $tool == 'Write' { $ti | get -o content } else { $ti | get -o new_string } | default '')
   if ($body | is-empty) { exit 0 }
   let sid: string = ($payload | get -o session_id | default '')
   let lang: string = ($file | path parse | get extension)
@@ -126,7 +131,9 @@ def main [--log: path = $DENIALS]: string -> nothing {
   let hyphenVars: list<string> = ($body | parse -r '(?m)^\s*(?:let|const|mut)\s+(?<n>[\w]+-[\w\-]*)\s*[=:]' | get -o n | default [])
   if not ($hyphenVars | is-empty) {
     log-denial $log $sid 'nushell-typing' 'hyphenated-variable' $lang $file
-    print -e $"⛔ Nushell law — hyphenated variables are INVALID: ($hyphenVars | str join ', '). Rename them camelCase: hyphens are for commands, not variables."
+    let text: string = $"⛔ Nushell law — hyphenated variables are INVALID: ($hyphenVars | str join ', '). Rename them camelCase: hyphens are for commands, not variables."
+    trace-event $sid 'nushell-typing' 'deny' $file --tool $tool --failed --text $text
+    print -e $text
     exit 2
   }
 
@@ -134,7 +141,9 @@ def main [--log: path = $DENIALS]: string -> nothing {
   let sl: string = (long-sleep $body)
   if not ($sl | is-empty) {
     log-denial $log $sid 'nushell-typing' 'blind-sleep' $lang $file
-    print -e $"⛔ Reactive law — blind sleep ($sl) FORBIDDEN: be event-driven with `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises and goes in try/catch — or `watch` as a stream. Recipe: KB notes/reactive-jobs.md. Sleeps <10s as measured retry-gaps are fine."
+    let text: string = $"⛔ Reactive law — blind sleep ($sl) FORBIDDEN: be event-driven with `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises and goes in try/catch — or `watch` as a stream. Recipe: KB notes/reactive-jobs.md. Sleeps <10s as measured retry-gaps are fine."
+    trace-event $sid 'nushell-typing' 'deny' $file --tool $tool --failed --text $text
+    print -e $text
     exit 2
   }
 
@@ -144,7 +153,9 @@ def main [--log: path = $DENIALS]: string -> nothing {
     let missingSig: list<string> = (defs-without-signature $body)
     if not ($missingSig | is-empty) {
       log-denial $log $sid 'nushell-typing' 'def-without-signature' $lang $file
-      print -e $"⛔ Typing law — defs WITHOUT an IO signature: ($missingSig | str join ', '). Add `]: type -> type`, e.g.: nothing -> nothing."
+      let text: string = $"⛔ Typing law — defs WITHOUT an IO signature: ($missingSig | str join ', '). Add `]: type -> type`, e.g.: nothing -> nothing."
+      trace-event $sid 'nushell-typing' 'deny' $file --tool $tool --failed --text $text
+      print -e $text
       exit 2
     }
     let badParams: list<string> = ($body
@@ -155,7 +166,9 @@ def main [--log: path = $DENIALS]: string -> nothing {
       | uniq)
     if not ($badParams | is-empty) {
       log-denial $log $sid 'nushell-typing' 'untyped-params' $lang $file
-      print -e $"⛔ Typing law — params WITHOUT a type: ($badParams | str join ', '). Annotate `name: type`; bare --flags are bool, ok."
+      let text: string = $"⛔ Typing law — params WITHOUT a type: ($badParams | str join ', '). Annotate `name: type`; bare --flags are bool, ok."
+      trace-event $sid 'nushell-typing' 'deny' $file --tool $tool --failed --text $text
+      print -e $text
       exit 2
     }
   }
@@ -170,6 +183,7 @@ def main [--log: path = $DENIALS]: string -> nothing {
     let part3: string = (if $inLoop { 'polling loop detected — sleep inside while/loop: replace with `job recv --timeout` or `watch` (reactive, zero busy-wait).' } else { '' })
     let part4: string = (if ($anonRecords | is-empty) { '' } else { $"deep anonymous record<...> in a signature — THE TYPE-ALIAS LAW, owner 22/11: name it with `type X = record<...>`. Evidence: ($anonRecords | first | str trim | str substring 0..80). " })
     let ctx: string = $"⚖️ Nushell law on ($file | path basename): ($part1)($part2)($part3)($part4)"
+    trace-event $sid 'nushell-typing' 'warn' $file --tool $tool --chars ($ctx | str length) --text $ctx
     { hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: $ctx } } | to json -r | print
   }
   exit 0

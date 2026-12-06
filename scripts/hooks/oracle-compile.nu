@@ -39,6 +39,11 @@ const GHC_CAP: duration = 20sec
 const COOLDOWN_SEC: int = 60
 const ERROR_LINES: int = 6
 
+# The trace boundary: the compiler's verdict changes what the model fixes
+# next, so the prompt timeline carries the exact diagnostic text.
+const SELF: path = (path self)
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
+
 # The extension → leg map (a record IS the table; '' means off duty).
 const EXTENSIONS: record = {kt: 'kt', hs: 'hs', nu: 'nu'}
 
@@ -167,12 +172,21 @@ def main []: string -> nothing {
     let file: string = ($input.tool_input?.file_path? | default '')
     let kind: string = (if ($file | is-empty) { '' } else { file-kind $file })
     if ($kind | is-empty) { exit 0 }
-    if ($COOLED | get $kind) and (not (cooled? $file)) { exit 0 }
+    let sid: string = ($input | get -o session_id | default '')
+    let tool: string = ($input | get -o tool_name | default '')
+    if ($COOLED | get $kind) and (not (cooled? $file)) {
+        trace-event $sid 'oracle-compile' 'skip' ($file | path basename) --tool $tool --latency 0 --text $"cooldown ($COOLDOWN_SEC)s: this file was judged recently"
+        exit 0
+    }
 
     let legs: record = {hs: {|f| hs-leg $f }, kt: {|f| kt-leg $f }, nu: {|f| nu-leg $f }}
+    let started: datetime = (date now)
     let verdict: record = (do ($legs | get $kind) $file)
+    let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)
     if ($COOLED | get $kind) { stamp $file }
     ledger-row $"oracle-($kind)" $file $verdict.status $verdict.detail
+    let detail: string = (if ($verdict.detail | is-empty) { 'no diagnostics' } else { $verdict.detail })
+    trace-event $sid 'oracle-compile' $verdict.status ($file | path basename) --tool $tool --chars ($detail | str length) --latency $latencyMs --failed=(not ($verdict.status == 'clean')) --text $detail
     if $verdict.status == 'spoke' {
         {
             hookSpecificOutput: {

@@ -15,6 +15,7 @@ const QUERY_BUDGET: duration = 12sec
 # The helper resolves from this script's real hub, including through a symlink.
 const SELF: path = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib/brain-query.nu')
+source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib/hook-trace.nu')
 
 def excluded [p: string]: nothing -> bool {
   [
@@ -30,14 +31,19 @@ def main []: string -> nothing {
   let payload: record = (if (($raw | describe) | str starts-with 'record') { $raw } else { {} })
   let ti: record = ($payload | get -o tool_input | default {})
   let file: string = ($ti | get -o file_path | default '')
-  let body: string = (if ($payload | get -o tool_name | default '') == 'Write' { $ti | get -o content } else { $ti | get -o new_string } | default '')
+  let tool: string = ($payload | get -o tool_name | default '')
+  let sid: string = ($payload | get -o session_id | default '')
+  let body: string = (if $tool == 'Write' { $ti | get -o content } else { $ti | get -o new_string } | default '')
   if ($file | is-empty) or ($body | is-empty) { exit 0 }
   if (excluded $file) { exit 0 }
 
   let now: int = (date now | format date '%s' | into int)
   let last: int = (try { open --raw $STATE | str trim | into int | default 0 } catch { 0 })
   # global anti-hammer floor (rapid edits); the big throttle is stamped ONLY when we speak
-  if (($now - $last) < $FLOOR_S) { exit 0 }
+  if (($now - $last) < $FLOOR_S) {
+    trace-event $sid 'rag-guard' 'throttle' ($file | path basename) --tool $tool --latency 0 --text $"global ($FLOOR_S)s floor: a law block was injected recently"
+    exit 0
+  }
 
   let sample: string = $"($file | path basename): ($body | str substring 0..600)"
   let started: datetime = (date now)
@@ -45,6 +51,7 @@ def main []: string -> nothing {
   let latencyMs: int = ((((date now) - $started) / 1ms) | math floor)
   if ($laws | is-empty) {
     audit $LEDGER ($file | path basename) 0 $latencyMs false
+    trace-event $sid 'rag-guard' 'silence' ($file | path basename) --tool $tool --hits 0 --latency $latencyMs --text 'no law hit'
     exit 0
   }
   # something worth saying: stamp the throttle (silences burn no context,
@@ -54,5 +61,6 @@ def main []: string -> nothing {
 
   let text: string = (format-laws $laws)
   let ctx: string = $"🧠 RAG guard — auto before editing ($file | path basename) — brain laws matching this pattern:\n($text)\nIf the design touches something non-trivial with no hit, run rag_query yourself BEFORE continuing."
+  trace-event $sid 'rag-guard' 'inject' ($file | path basename) --tool $tool --chars ($ctx | str length) --hits ($laws | length) --latency $latencyMs --text $ctx
   { hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: $ctx } } | to json -r | print
 }

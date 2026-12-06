@@ -8,6 +8,9 @@
 use std/assert
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
 
+# The hook fires for real below; keep its trace out of the owner's live log.
+$env.ZCODE_TRACE = '0'
+
 const SELF: path = (path self)
 
 # What a fired hook answers.
