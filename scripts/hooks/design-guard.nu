@@ -13,6 +13,9 @@
 #     line lands.
 #   · UserPromptSubmit carrying design intent (a new script/module/command
 #     asked, a refactor designed) — the Ladder joins the prompt's context.
+#     EVERY substantive prompt (>= 12 trimmed chars) also gets a bounded
+#     corpus-law attempt; a non-design work prompt receives law hits only,
+#     never the unrelated Ladder.
 #
 # The method is Conal Elliott's denotational design (LambdaJam 2015, "from
 # meanings to programs"): form first, choose the denotation, specify by
@@ -78,9 +81,20 @@ def design-intent? [prompt: string]: nothing -> bool {
     ($asks | any {|a| $p =~ $a })
 }
 
+# A prompt longer than 12 trimmed characters is a substantive retrieval
+# candidate. The gate is NOT a keyword list: an engineering prompt that never
+# says "design" still gets the same bounded corpus attempt.
+def needs-prompt-rag? [prompt: string]: nothing -> bool {
+    ($prompt | str trim | str length) >= 12
+}
+
+def emit [event: string, body: string]: nothing -> nothing {
+    { hookSpecificOutput: { hookEventName: $event, additionalContext: $body } } | to json -r | print
+}
+
 def serve [event: string, canon: string = '']: nothing -> nothing {
     let body: string = (if ($canon | is-empty) { $LADDER } else { $LADDER + "\n\n" + $canon })
-    { hookSpecificOutput: { hookEventName: $event, additionalContext: $body } } | to json -r | print
+    emit $event $body
 }
 
 def selftest []: nothing -> nothing {
@@ -93,6 +107,9 @@ def selftest []: nothing -> nothing {
         {name: "bugfix-NOT-design", got: (design-intent? "arreglá el bug del scroll"), want: false}
         {name: "status-NOT_design", got: (design-intent? "cómo va el deploy?"), want: false}
         {name: "chat-NOT_design", got: (design-intent? "me encanta como quedó"), want: false}
+        {name: "work-prompt-rag", got: (needs-prompt-rag? "improve retrieval rank 1 in the current code"), want: true}
+        {name: "short-prompt-no-rag", got: (needs-prompt-rag? "ok"), want: false}
+        {name: "short-thanks-no-rag", got: (needs-prompt-rag? "thanks"), want: false}
     ]
     let fails: list<record> = ($cases | where {|c| $c.got != $c.want })
     for f in $fails { print $"FAIL ($f.name)" }
@@ -106,7 +123,18 @@ def main []: string -> nothing {
     let event: string = ($payload | get -o hook_event_name | default '')
     if $event == 'UserPromptSubmit' {
         let prompt: string = ($payload | get -o prompt | default '')
-        if (design-intent? $prompt) { serve 'UserPromptSubmit' (design-laws $prompt) }
+        if (needs-prompt-rag? $prompt) {
+            let laws: string = (design-laws $prompt)
+            let design: bool = (design-intent? $prompt)
+            if $design {
+                serve 'UserPromptSubmit' $laws
+            }
+            if (not $design) and (not ($laws | is-empty)) {
+                # Work prompts get the laws alone; the Ladder is a design tool,
+                # not noise attached to every unrelated answer.
+                emit 'UserPromptSubmit' $laws
+            }
+        }
         exit 0
     }
     if $event == 'PreToolUse' {
