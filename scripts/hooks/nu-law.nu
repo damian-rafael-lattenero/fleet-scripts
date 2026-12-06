@@ -10,28 +10,27 @@
 # LAWS:
 #  · TYPING: hyphenated variables, blind sleeps >= 10s, defs without an IO
 #    signature, params without a type.
-#  · ALIAS: no annotation may spell `record` or `table` inline — declare
-#    `type ReturnValue = record<name: string, cantidad: int>` above and bind
-#    `let result: ReturnValue`. A file marked `# aliases: strict` must
-#    annotate EVERY binding and signature with a named alias: raw string,
-#    int, list<...> and compounds are denied there. Scalar aliases are
-#    always allowed, never required outside a strict file.
+#  · NO WEAK TYPES: `any` and a bare `list` are denied in every annotation.
+#    `record`/`table` may never appear inline or unshaped: declare
+#    `type FuncResult = record<value1: string, value2: int>` and bind
+#    `let result: FuncResult`. Alias definitions may not nest record types:
+#    name the inner shape, then refer to its alias.
+#  · BOUNDARY: untrusted runtime data enters through ONE alias preceded by
+#    `# boundary: <reason>` and is parsed into a typed record immediately.
+#    That is the only place `any` is allowed to exist.
+#  · STRICT: a file marked `# aliases: strict` must annotate EVERY binding
+#    and signature with a named alias, raw scalars included.
 #  · ANTI-PATTERN: no else-if chains and no if-inside-if (AST), plus the
 #    regex rules HIGH denies / MEDIUM-LOW advisories.
 #  · ENGLISH: Spanish-looking comments warn on every source extension.
-#  · deny = exit 2 + stderr (the model reads the reason); warn = ONE
-#    additionalContext JSON block carrying every advisory of this write.
-#  · every check is total: a fragment that cannot be judged passes to the
-#    next check, never a crash. The trace records hook=nu-law.
+#  · deny = exit 2 + stderr; warn = ONE additionalContext JSON block.
+#  · every check is total; the trace records hook=nu-law.
 
 # ── named types: every value's role is in its signature ───────────────────
 type SelfPath = path
 type LogPath = path
 type Budget = duration
-type Tick = datetime
 type Ratio = float
-type JsonValue = any
-type MaybeFinding = any
 type Flag = bool
 type Count = int
 type LineNumber = int
@@ -61,7 +60,6 @@ type ParamNames = list<ParamName>
 type Declarations = list<string>
 type Primitives = list<string>
 type Lines = list<SourceLine>
-type Parsed = table
 type AstKind = string
 type AstFinding = record<kind: AstKind, line: LineNumber, text: Text>
 type AstFindings = list<AstFinding>
@@ -76,6 +74,22 @@ type AliasFindings = list<AliasFinding>
 type ToolInput = record<file_path: FilePath, new_string: Body, content: Body>
 type HookPayload = record<tool_name: ToolName, session_id: Sid, tool_input: ToolInput>
 type NodePath = string
+# Typed parse rows: parse -r answers a table or an empty list, and a
+# list<record<...>> annotation accepts both (verified 0.117).
+type NameRow = record<n: string>
+type NameRows = list<NameRow>
+type DefHeader = record<n: string, p: string>
+type DefHeaders = list<DefHeader>
+type ParamRow = record<p: string>
+type ParamRows = list<ParamRow>
+type ReturnRow = record<r: string>
+type ReturnRows = list<ReturnRow>
+type BindingRow = record<n: string, t: string>
+type BindingRows = list<BindingRow>
+type SleepRow = record<n: string, u: string>
+type SleepRows = list<SleepRow>
+# boundary: stdin JSON and job recv are untyped; parsed into HookPayload and JobAnswer immediately.
+type JsonValue = any
 
 const DENIALS: LogPath = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
 
@@ -87,13 +101,10 @@ source ($SELF | path expand | path dirname | path dirname | path dirname | path 
 # <...>): reuse before inventing a parser.
 use /Users/lattenero/Scripts/lib/fleet.nu split-params
 
-# The AST leg's deadline (the event-bound law): a wedged node must never
-# block a write past this bound — the regex fallback covers the AST-down case.
+# The AST leg's deadline: a wedged node must never block a write past this
+# bound — the regex fallback covers the AST-down case.
 const AST_BUDGET: Budget = 5sec
 
-# The denial ledger: ONE tab-separated line per deny (ts, session, hook, rule,
-# language, target), written right before the deny. It never moves the
-# verdict: a failed write is dropped and the deny goes out unchanged.
 def log-denial [log: LogPath, sid: Sid, hook: HookName, rule: RuleId, language: Language, target: Target]: nothing -> nothing {
     try {
         mkdir ($log | path dirname)
@@ -106,6 +117,10 @@ def log-denial [log: LogPath, sid: Sid, hook: HookName, rule: RuleId, language: 
 
 def empty-verdict []: nothing -> GateVerdict {
     {deny: false, rule: '', message: '', warnings: []}
+}
+
+def no-finding []: nothing -> AliasFinding {
+    {line: 0, name: '', type: '', kind: ''}
 }
 
 def blank-finding []: nothing -> AstFinding {
@@ -126,7 +141,7 @@ def untyped-params [params: ParamText]: nothing -> ParamNames {
 }
 
 def defs-without-signature [src: SourceText]: nothing -> ParamNames {
-    let todos: Parsed = ($src | parse -r 'def\s+(?<n>[\w\-!]+)\s*\[(?<p>[^\]]*)\]' | uniq-by n)
+    let todos: DefHeaders = ($src | parse -r 'def\s+(?<n>[\w\-!]+)\s*\[(?<p>[^\]]*)\]' | uniq-by n)
     let withSig: ParamNames = ($src | parse -r 'def\s+(?<n>[\w\-!]+)\s*\[[^\]]*\]\s*:' | get -o n | default [])
     $todos | where {|d| not ($d.n in $withSig) } | get -o n | default []
 }
@@ -137,12 +152,7 @@ def untyped-bindings [src: SourceText]: nothing -> ParamNames {
     $all | where {|n| not ($n in $typed) } | uniq
 }
 
-# Agent micro-errors (6/11, x4 that day): PROSE in literal parens inside
-# $"..." — the parser reads it as a command call and it explodes at runtime.
-# 11/11 (fork.nu: prose parens ate a deploy announce): comma-less prose
-# counts too — 3+ consecutive lowercase words with no $, | or digits is not
-# a legal subexpression. Real ones: ($var), (cmd), (cmd | pipeline),
-# (ansi cyan) — none match.
+# Agent micro-errors: PROSE in literal parens inside $"..." is a command call.
 def prose-in-interpolation [src: SourceText]: nothing -> Lines {
     $src
     | lines
@@ -150,14 +160,15 @@ def prose-in-interpolation [src: SourceText]: nothing -> Lines {
     | each {|l| $l | str substring 0..120 }
 }
 
-# REACTIVE LAW: a blind sleep of 10s or more is forbidden (job spawn/send/recv
-# --timeout, or watch). Shorter sleeps stay legal as measured retry-gaps.
+# REACTIVE LAW: a blind sleep of 10s or more is forbidden.
 def long-sleep [src: SourceText]: nothing -> Message {
-    let matches: Parsed = ($src | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b')
+    let matches: SleepRows = ($src
+    | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b'
+    | each {|r| {n: ($r.n? | default '' | into string), u: ($r.u? | default '' | into string)} })
     let offender: Message = ($matches
     | where {|mm|
         let f: Ratio = (match $mm.u {
-            null => 1.0
+            '' => 1.0
             's' => 1.0
             'sec' => 1.0
             'secs' => 1.0
@@ -173,23 +184,21 @@ def long-sleep [src: SourceText]: nothing -> Message {
             'hrs' => 3600.0
             'hour' => 3600.0
             'hours' => 3600.0
+            _ => 1.0
         })
         (($mm.n | into float) * $f) >= 10.0
     }
-    | each {|mm| $"($mm.n)($mm.u | default '')" }
+    | each {|mm| $"($mm.n)($mm.u)" }
     | first
     | default '')
     $offender
 }
 
-# A repetition carrying a sleep is the busy-wait shape — warn even when the
-# sleep is short.
 def sleep-in-loop [src: SourceText]: nothing -> Flag {
     ($src =~ '(?i)(while|loop)[^\n]{0,80}\bsleep\b') or ($src =~ '(?i)^\s*(while|loop)\s*\{[^}]*\bsleep\b')
 }
 
-# The def-shape half of the typing law, extracted so the caller never nests
-# one if inside another (the owner's law).
+# The def-shape half of the typing law, extracted so no if nests in another.
 def shape-verdict [body: Body]: nothing -> GateVerdict {
     let openDef: Flag = ($body =~ 'def\s+[\w\-!]+\s*\[[^\]]*$')
     if $openDef { return (empty-verdict) }
@@ -212,15 +221,12 @@ def shape-verdict [body: Body]: nothing -> GateVerdict {
 }
 
 def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
-    # DENY always: hyphenated variable (invalid in nu — hyphens are for
-    # COMMANDS, not variables)
     let hyphenVars: ParamNames = ($body | parse -r '(?m)^\s*(?:let|const|mut)\s+(?<n>[\w]+-[\w\-]*)\s*[=:]' | get -o n | default [])
     if not ($hyphenVars | is-empty) {
         let text: Message = $"⛔ Nushell law — hyphenated variables are INVALID: ($hyphenVars | str join ', '). Rename them camelCase: hyphens are for commands, not variables."
         return {deny: true, rule: 'hyphenated-variable', message: $text, warnings: []}
     }
 
-    # DENY reactive: blind sleep >= 10s
     let sl: Message = (long-sleep $body)
     if not ($sl | is-empty) {
         let text: Message = $"⛔ Reactive law — blind sleep ($sl) FORBIDDEN: be event-driven with `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises and goes in try/catch — or `watch` as a stream. Recipe: KB notes/reactive-jobs.md. Sleeps <10s as measured retry-gaps are fine."
@@ -233,8 +239,8 @@ def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
     let looseBindings: ParamNames = (untyped-bindings $body)
     let proseLines: Lines = (prose-in-interpolation $body)
     let inLoop: Flag = (sleep-in-loop $body)
-    # The three parts are computed OUTSIDE the branch: an if-expression is
-    # legal at depth 0, and the owner's law forbids an if inside an if.
+    # The parts are computed OUTSIDE the branch: an if-expression is legal at
+    # depth 0, and the owner's law forbids an if inside an if.
     let part1: Message = (if ($looseBindings | is-empty) { '' } else { $"untyped bindings: ($looseBindings | first 4 | str join ', ') — annotate as `let n: int = ...` unless the type is evident on the line. " })
     let part2: Message = (if ($proseLines | is-empty) { '' } else { $"possible LITERAL PARENS in interpolation — they are command calls: ($proseLines | str join ' ⏎ ') — escape them or drop the prose parens. " })
     let part3: Message = (if $inLoop { 'polling shape detected — a repetition carrying a sleep: replace it with `job recv --timeout` or `watch` (reactive, zero busy-wait).' } else { '' })
@@ -245,23 +251,29 @@ def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
     empty-verdict
 }
 
-# ── the alias law ─────────────────────────────────────────────────────────
+# ── the alias law: no weak types, no inline shapes, no nesting ────────────
 
-# `record` or `table` anywhere in an annotation means the shape was spelled
-# inline. In a strict file every annotation must be a bare alias name.
-def annotation-finding [n: LineNumber, name: Name, ty: TypeText, strict: Flag]: nothing -> MaybeFinding {
+# Classify ONE annotation. The zero finding means clean; nothing here is null
+# or any, so the whole pipeline stays typed.
+def annotation-finding [n: LineNumber, name: Name, ty: TypeText, strict: Flag]: nothing -> AliasFinding {
     let t: TypeText = ($ty | str trim)
-    if ($t | is-empty) { return null }
+    if ($t | is-empty) { return (no-finding) }
+    if ($t =~ '\bany\b') {
+        return {line: $n, name: $name, type: $t, kind: 'weak'}
+    }
     if (($t =~ '\brecord\b') or ($t =~ '\btable\b')) {
         return {line: $n, name: $name, type: $t, kind: 'record'}
     }
-    if not $strict { return null }
-    if $t == 'nothing' { return null }
+    if ($t =~ '\blist\b(?!\s*<)') {
+        return {line: $n, name: $name, type: $t, kind: 'weak'}
+    }
+    if not $strict { return (no-finding) }
+    if $t == 'nothing' { return (no-finding) }
     let primitives: Primitives = ['string' 'int' 'float' 'bool' 'path' 'duration' 'datetime' 'any' 'closure' 'list' 'record' 'table']
     if ($t in $primitives) {
         return {line: $n, name: $name, type: $t, kind: 'scalar'}
     }
-    if ($t =~ '^[A-Za-z_][\w\-]*$') { return null }
+    if ($t =~ '^[A-Za-z_][\w\-]*$') { return (no-finding) }
     {line: $n, name: $name, type: $t, kind: 'scalar'}
 }
 
@@ -272,18 +284,18 @@ def binding-findings [body: Body, strict: Flag]: nothing -> AliasFindings {
     | each {|row|
         let line: SourceLine = $row.item
         let n: LineNumber = ($row.index + 1)
-        let m: Parsed = ($line | parse -r '^\s*(?:let|const|mut)\s+(?<n>[\w\-]+)\s*:\s*(?<t>[^=]+?)\s*=(?!=)')
-        if ($m | is-empty) { return null }
+        let m: BindingRows = ($line | parse -r '^\s*(?:let|const|mut)\s+(?<n>[\w\-]+)\s*:\s*(?<t>[^=]+?)\s*=(?!=)')
+        if ($m | is-empty) { return (no-finding) }
         annotation-finding $n ($m | get 0.n) ($m | get 0.t) $strict
     }
-    | where {|f| $f != null }
+    | where {|f| $f.line > 0 }
 }
 
-def param-finding [decl: ParamText, n: LineNumber, strict: Flag]: nothing -> MaybeFinding {
+def param-finding [decl: ParamText, n: LineNumber, strict: Flag]: nothing -> AliasFinding {
     let d: ParamText = ($decl | str replace --regex '\s+=.*$' '' | str trim)
-    if ($d | str starts-with '--') { return null }
-    if ($d | str starts-with '...') { return null }
-    if not ($d | str contains ':') { return null }
+    if ($d | str starts-with '--') { return (no-finding) }
+    if ($d | str starts-with '...') { return (no-finding) }
+    if not ($d | str contains ':') { return (no-finding) }
     let name: Name = ($d | str replace --regex ':.*$' '' | str trim)
     let ty: TypeText = ($d | str replace --regex '^[^:]*:\s*' '' | str trim)
     annotation-finding $n $name $ty $strict
@@ -297,7 +309,7 @@ def return-findings [sig: ParamText, n: LineNumber, strict: Flag]: nothing -> Al
         let label: Name = (if $row.index == 0 { 'input' } else { 'output' })
         annotation-finding $n $label $row.item $strict
     }
-    | where {|f| $f != null }
+    | where {|f| $f.line > 0 }
 }
 
 def def-findings [body: Body, strict: Flag]: nothing -> AliasFindings {
@@ -307,27 +319,64 @@ def def-findings [body: Body, strict: Flag]: nothing -> AliasFindings {
     | each {|row|
         let line: SourceLine = $row.item
         let n: LineNumber = ($row.index + 1)
-        if not ($line =~ '^\s*(?:export\s+)?def\s') { return null }
-        let head: Parsed = ($line | parse -r 'def\s+[\w\-!]+\s*\[(?<p>[^\]]*)\]')
+        if not ($line =~ '^\s*(?:export\s+)?def\s') { return [] }
+        let head: ParamRows = ($line | parse -r 'def\s+[\w\-!]+\s*\[(?<p>[^\]]*)\]')
         let params: ParamText = (if ($head | is-empty) { '' } else { $head | get 0.p })
         let declarations: Declarations = (split-params $params)
-        let fromParams: AliasFindings = ($declarations | each {|p| param-finding $p $n $strict } | where {|f| $f != null })
-        let ret: Parsed = ($line | parse -r '\]\s*:\s*(?<r>[^{]+?)\s*\{')
+        let fromParams: AliasFindings = ($declarations | each {|p| param-finding $p $n $strict } | where {|f| $f.line > 0 })
+        let ret: ReturnRows = ($line | parse -r '\]\s*:\s*(?<r>[^{]+?)\s*\{')
         let fromReturn: AliasFindings = (if ($ret | is-empty) { [] } else { return-findings ($ret | get 0.r) $n $strict })
         ($fromParams ++ $fromReturn)
     }
-    | where {|f| $f != null }
+    | flatten
+}
+
+# Alias DEFINITIONS are code too: no `any` without a # boundary: reason on
+# the line above, no unshaped record/table/list, no nested record types.
+def alias-def-findings [body: Body]: nothing -> AliasFindings {
+    let lines: Lines = ($body | lines)
+    $lines
+    | enumerate
+    | each {|row|
+        let line: SourceLine = ($row.item | str trim)
+        let n: LineNumber = ($row.index + 1)
+        if not (($line | str starts-with 'type ') or ($line | str starts-with 'export type ')) { return [] }
+        let head: NameRows = ($line | parse -r '^(?:export\s+)?type\s+(?<n>[A-Za-z_][\w\-]*)')
+        let name: Name = (if ($head | is-empty) { 'alias' } else { $head | get 0.n })
+        let rhs: TypeText = ($line | str replace --regex '^(?:export\s+)?type\s+[A-Za-z_][\w\-]*\s*=\s*' '' | str trim)
+        let priorIndex: LineNumber = ($row.index - 1)
+        let prior: SourceLine = (if $priorIndex >= 0 { ($lines | get $priorIndex | str trim) } else { '' })
+        let isBoundary: Flag = ($prior | str starts-with '# boundary:')
+        let weak: AliasFindings = (if (($rhs =~ '\bany\b') and (not $isBoundary)) { [{line: $n, name: $name, type: $rhs, kind: 'weak'}] } else { [] })
+        let unshaped: AliasFindings = (if ($rhs in ['record' 'table' 'list']) { [{line: $n, name: $name, type: $rhs, kind: 'record'}] } else { [] })
+        let nesting: Count = ($rhs | parse -r 'record<' | length)
+        let nested: AliasFindings = (if $nesting > 1 { [{line: $n, name: $name, type: $rhs, kind: 'nested'}] } else { [] })
+        ($weak ++ $unshaped ++ $nested)
+    }
     | flatten
 }
 
 def alias-verdict [body: Body]: nothing -> GateVerdict {
     let strict: Flag = ($body | str contains '# aliases: strict')
-    let findings: AliasFindings = ((binding-findings $body $strict) ++ (def-findings $body $strict))
+    let annotations: AliasFindings = ((binding-findings $body $strict) ++ (def-findings $body $strict))
+    let findings: AliasFindings = ($annotations ++ (alias-def-findings $body))
+    let weak: AliasFindings = ($findings | where {|f| $f.kind == 'weak' })
+    if not ($weak | is-empty) {
+        let detail: Message = ($weak | first 3 | each {|f| $"line ($f.line) ($f.name): ($f.type)" } | str join ' · ')
+        let text: Message = $"⛔ No weak types — ($detail). We own this code end to end: every value has a named shape and an intent. `any` and unbounded list are denied. Untrusted data enters through ONE alias preceded by `# boundary: reason` and is parsed into a typed record immediately."
+        return {deny: true, rule: 'weak-type', message: $text, warnings: []}
+    }
     let records: AliasFindings = ($findings | where {|f| $f.kind == 'record' })
     if not ($records | is-empty) {
         let detail: Message = ($records | first 3 | each {|f| $"line ($f.line) ($f.name): ($f.type)" } | str join ' · ')
-        let text: Message = $"⛔ Alias law — an annotation spells a record or table inline: ($detail). Declare the shape once above — type ReturnValue = record<name: string, cantidad: int> — then bind let result: ReturnValue. No anonymous record or table in any binding, parameter or return."
+        let text: Message = $"⛔ Alias law — a record or table is spelled inline or unshaped: ($detail). Declare the shape once above — type FuncResult = record<value1: string, value2: int> — then bind let result: FuncResult. No anonymous or unshaped record/table in a binding, parameter, return or alias definition."
         return {deny: true, rule: 'record-without-alias', message: $text, warnings: []}
+    }
+    let nested: AliasFindings = ($findings | where {|f| $f.kind == 'nested' })
+    if not ($nested | is-empty) {
+        let detail: Message = ($nested | first 2 | each {|f| $"line ($f.line) ($f.name): ($f.type)" } | str join ' · ')
+        let text: Message = $"⛔ Nested record type — ($detail). Name the inner shape first, then refer to its alias: type Data = record<...>, type Event = record<data: Data>. Signatures stay one level deep."
+        return {deny: true, rule: 'nested-record', message: $text, warnings: []}
     }
     let scalars: AliasFindings = ($findings | where {|f| $f.kind == 'scalar' })
     if not ($scalars | is-empty) {
@@ -340,8 +389,6 @@ def alias-verdict [body: Body]: nothing -> GateVerdict {
 
 # ── the anti-pattern lint ─────────────────────────────────────────────────
 
-# Only these rules run; each carries its law citation + the Semgrep-style
-# severity (HIGH denies the write, MEDIUM/LOW warn and let it through).
 const RULES: RuleList = [
     {
         id: "orphaned-branch"
@@ -355,7 +402,7 @@ const RULES: RuleList = [
         severity: "HIGH"
         pattern: '\}\s*else if\b'
         minHits: 2
-        msg: "anti-pattern dispatch-chain (law entry 1): 3+ arms is a dispatch chain — the chain must DIE, not relocate. Classify the flags once into a mode record (the priority-ordered predicate table picks the winner) and dispatch via a table of closures. Reference: ~/Scripts/brain.nu pick-mode + dispatch-table."
+        msg: "anti-pattern dispatch-chain (law entry 1): 3+ arms is a dispatch chain — the chain must DIE, not relocate. Classify the flags once into a mode record (the priority-ordered predicate table picks the winner) and dispatch via a table of closures."
     }
     {
         id: "paren-let"
@@ -380,9 +427,6 @@ const RULES: RuleList = [
     }
 ]
 
-# THE AST LAYER (tree-sitter-nu via web-tree-sitter, zero native deps):
-# finds else-if chains and if-inside-if at SYNTAX level. Fragment-safe: only
-# a real structure produces the node shape; a partial Edit payload does not.
 def node-bin []: nothing -> NodePath {
     let mise: NodePath = '/Users/lattenero/.local/share/mise/shims/node'
     let candidates: Declarations = [$mise 'node']
@@ -393,8 +437,6 @@ def node-bin []: nothing -> NodePath {
 }
 
 def ast-findings [text: Body]: nothing -> AstFindings {
-    # node rides the MISE SHIM at an ABSOLUTE path: the hook's env is the
-    # app's, whose PATH may not carry the shims.
     let nodeBin: NodePath = (node-bin)
     if ($nodeBin | is-empty) { return [] }
     let astFile: FilePath = ($"/tmp/nu-ast-($nu.pid).nu")
@@ -418,8 +460,10 @@ def ast-findings [text: Body]: nothing -> AstFindings {
     }
     if $answer.exit_code != 0 { return [] }
     let parsed: JsonValue = (try { $answer.stdout | from json } catch { {} })
-    let items: JsonValue = ($parsed | get -o findings | default [])
-    $items | each {|f| {
+    $parsed
+    | get -o findings
+    | default []
+    | each {|f| {
         kind: ($f | get -o kind | default '' | into string)
         line: ($f | get -o line | default 0 | into int)
         text: ($f | get -o text | default '' | into string)
@@ -430,7 +474,7 @@ def chain-verdict [findings: AstFindings]: nothing -> GateVerdict {
     let chains: AstFindings = ($findings | where {|f| $f.kind == 'chain' })
     if ($chains | is-empty) { return (empty-verdict) }
     let detail: Message = ($chains | each {|f| $"  line ($f.line): ($f.text)" } | str join (char nl))
-    let text: Message = $"⛔ anti-pattern dispatch-chain · AST — the else-if chain is REAL SYNTAX, the chain must DIE not relocate. Classify once into a mode record + dispatch via a table of closures, the brain.nu pick-mode pattern:\n($detail)"
+    let text: Message = $"⛔ anti-pattern dispatch-chain · AST — the else-if chain is REAL SYNTAX, the chain must DIE not relocate. Classify once into a mode record + dispatch via a table of closures:\n($detail)"
     {deny: true, rule: 'dispatch-chain', message: $text, warnings: []}
 }
 
@@ -520,7 +564,6 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
     if not ($tool in ["Edit" "Write"]) { exit 0 }
     let file: FilePath = $payload.tool_input.file_path
     if ($file | is-empty) { exit 0 }
-    # Edit judges the INCOMING text (new_string); Write judges the content.
     let body: Body = (if $tool == "Edit" { $payload.tool_input.new_string } else { $payload.tool_input.content })
     if ($body | is-empty) { exit 0 }
     let sid: Sid = $payload.session_id

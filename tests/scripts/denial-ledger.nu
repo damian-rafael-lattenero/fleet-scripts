@@ -243,6 +243,36 @@ let cases: list<Case> = [
         rule: 'nested-if', language: 'nu', target: $FILE
         says: 'nested-if'
     }
+    {
+        name: 'weak: an any annotation', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'let result: any = callFun()')
+        rule: 'weak-type', language: 'nu', target: $FILE
+        says: 'No weak types'
+    }
+    {
+        name: 'weak: an unbounded alias', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'type X = any')
+        rule: 'weak-type', language: 'nu', target: $FILE
+        says: 'No weak types'
+    }
+    {
+        name: 'weak: a bare list', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'let xs: list = []')
+        rule: 'weak-type', language: 'nu', target: $FILE
+        says: 'No weak types'
+    }
+    {
+        name: 'alias: an unshaped alias', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'type X = record')
+        rule: 'record-without-alias', language: 'nu', target: $FILE
+        says: 'Alias law'
+    }
+    {
+        name: 'alias: a nested record type', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'type Event = record<data: record<a: int>>')
+        rule: 'nested-record', language: 'nu', target: $FILE
+        says: 'Nested record type'
+    }
 ]
 
 let clean: list<Clean> = [
@@ -260,6 +290,8 @@ let clean: list<Clean> = [
     {name: 'law: the tab launch is the escape', hook: 'nushell-law.nu', payload: (bash-payload 'fleet tab deploy "fleet deploy-all"')}
     {name: 'law: a dry-run stays in-session', hook: 'nushell-law.nu', payload: (bash-payload 'fleet deploy-all --dry-run')}
     {name: 'law: naming a long script is not running it', hook: 'nushell-law.nu', payload: (bash-payload 'rg deploy-all.nu')}
+    {name: 'alias: a composed record is legal', hook: 'nu-law.nu', payload: (write-payload 'Write' ('type Data = record<a: int>' + (char nl) + 'type Event = record<data: Data>' + (char nl) + 'let e: Event = {data: {a: 1}}'))}
+    {name: 'alias: a documented boundary is legal', hook: 'nu-law.nu', payload: (write-payload 'Write' ('# boundary: stdin JSON' + (char nl) + 'type JsonValue = any' + (char nl) + 'let raw: JsonValue = {a: 1}'))}
 ]
 
 let tmp: path = ($"($env.TMPDIR? | default /tmp)/denial-ledger-(random uuid)")
