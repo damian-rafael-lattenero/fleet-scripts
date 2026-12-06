@@ -31,15 +31,16 @@ assert equal ($p.started | path basename) 'run.started'
 assert equal ($p.env | path basename) 'run.env'
 
 # ── env-record: strings only, session bookkeeping dropped ────────────────
-let mapped: record = (env-record {PATH: '/bin', PWD: '/tmp', SHLVL: '2', NESTED: {a: 1}, KEY: 'secret'})
-assert equal $mapped.PATH '/bin'
-assert equal $mapped.KEY 'secret'
-assert (not ('PWD' in ($mapped | columns))) 'PWD must be dropped: the tab owns it'
-assert (not ('SHLVL' in ($mapped | columns))) 'SHLVL must be dropped'
-assert (not ('NESTED' in ($mapped | columns))) 'non-string values must be dropped'
-let listed: record = (env-record {PATH: ['/a' '/b'], KEY: 'k'})
-assert equal $listed.PATH '/a:/b' 'a list PATH must be joined for the file'
-assert equal $listed.KEY 'k'
+let mapped: EnvPairs = (env-record {PATH: '/bin', PWD: '/tmp', SHLVL: '2', NESTED: {a: 1}, KEY: 'secret'})
+assert equal (($mapped | where key == 'PATH' | get 0.value)) '/bin'
+assert equal (($mapped | where key == 'KEY' | get 0.value)) 'secret'
+let mappedKeys: list<string> = ($mapped | get key)
+assert (not ('PWD' in $mappedKeys)) 'PWD must be dropped: the tab owns it'
+assert (not ('SHLVL' in $mappedKeys)) 'SHLVL must be dropped'
+assert (not ('NESTED' in $mappedKeys)) 'non-string values must be dropped'
+let listed: EnvPairs = (env-record {PATH: ['/a' '/b'], KEY: 'k'})
+assert equal (($listed | where key == 'PATH' | get 0.value)) '/a:/b' 'a list PATH must be joined for the file'
+assert equal (($listed | where key == 'KEY' | get 0.value)) 'k'
 
 # ── apple-quote: the backslash first, then the quote ─────────────────────
 assert equal (apple-quote 'a"b\c') 'a\"b\\c'

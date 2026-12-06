@@ -21,6 +21,9 @@
 use ../lib/tab.nu *
 use ../nushell-fp/mods/wait.nu wait-until
 
+# complete's answer: stdout, stderr and the exit code as one concrete row.
+type OsascriptRun = record<exit_code: int, stdout: string, stderr: string>
+
 # Runs older than this leave the way they came: a sweep on every launch.
 const RETENTION: duration = 7day
 
@@ -29,6 +32,12 @@ def usage []: nothing -> nothing {
     print 'fleet tab read <label> [--tail N] [--raw]'
     print 'fleet tab status <label> [--json]'
     print 'fleet tab close <label>'
+}
+
+# The run directories past retention, or none when the store does not exist.
+def stale-runs []: nothing -> list<path> {
+    if not ($BASE | path exists) { return [] }
+    ls $BASE | where {|d| ((date now) - $d.modified) > $RETENTION } | get name
 }
 
 # The run edge: validate, never overwrite a live run, record the command, open
@@ -43,17 +52,15 @@ def run-in-tab [label: string, command: string, cwd: string]: nothing -> nothing
         print -e $"⛔ ($label) is still running, pid ($oldpid) — `fleet tab status ($label)`, or close it first"
         exit 1
     }
-    if ($BASE | path exists) {
-        let stale: list<path> = (ls $BASE | where {|d| ((date now) - $d.modified) > $RETENTION } | get name)
-        if not ($stale | is-empty) { rm --recursive --force ...$stale }
-    }
+    let stale: list<path> = (stale-runs)
+    if not ($stale | is-empty) { rm --recursive --force ...$stale }
     rm --force $p.status $p.pid $p.started $p.log $p.env
     $command | save --force $p.cmd
-    env-record $env | to json | save --force $p.env
+    (env-record $env | reduce --fold {} {|pair, acc| $acc | upsert $pair.key $pair.value}) | to json | save --force $p.env
     ^chmod 600 $p.cmd $p.env
     let where: string = (if ($cwd | is-empty) { $env.PWD | into string } else { $cwd | path expand | into string })
     let script: string = (apple-script $parsed.value $where (input-line $parsed.value))
-    let osa: record = (^/usr/bin/osascript -e $script | complete)
+    let osa: OsascriptRun = (^/usr/bin/osascript -e $script | complete)
     if $osa.exit_code != 0 {
         print -e $"⛔ osascript failed: ($osa.stderr | str trim)"
         exit 1
@@ -92,7 +99,7 @@ def show-status [label: string, json: bool]: nothing -> nothing {
 def close-tab [label: string]: nothing -> nothing {
     let parsed: LabelVerdict = (parse-label $label)
     if not $parsed.ok { print -e $"⛔ ($parsed.error)"; exit 1 }
-    let r: record = (^/usr/bin/osascript -e (close-script $parsed.value) | complete)
+    let r: OsascriptRun = (^/usr/bin/osascript -e (close-script $parsed.value) | complete)
     if $r.exit_code != 0 {
         print -e $"⛔ osascript failed: ($r.stderr | str trim)"
         exit 1
