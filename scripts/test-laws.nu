@@ -1,33 +1,41 @@
-#!/opt/homebrew/bin/nu
-# test-laws.nu — the mandatory unit + e2e test law, report first.
+#!/usr/local/bin/nu
+# test-laws.nu — the mandatory unit + e2e test law.
 #
 # A production .nu file must be claimed by tests that declare their kind:
 # `# kind: unit` and/or `# kind: e2e`. A file with `def main` needs BOTH; a pure
 # module needs unit. A test can never claim itself. Coverage comes from
 # `# covers:` globs or the same-root same-basename convention.
 #
-# This is a report/check command, not yet part of the hub battery: the corpus
-# has to be migrated first. `--check` exits 1 when any gap remains.
+# The full battery runs this with a RATCHET: `--ratchet N` exits 1 when the
+# gap count exceeds N, so a new production file cannot land without tests.
+# Each migration lowers the ceiling; `--check` (zero gaps) flips when it
+# reaches zero.
 #
-#   fleet test-laws            # summary + first gaps
-#   fleet test-laws --json     # every gap
-#   fleet test-laws --check    # gate mode
-#   fleet test-laws <root>...  # fixture roots instead of the census roots
+#   fleet test-laws                    # summary + first gaps
+#   fleet test-laws --json             # every gap
+#   fleet test-laws --ratchet 214      # gate: fail only above the ceiling
+#   fleet test-laws --check            # gate: fail on any gap
+#   fleet test-laws <root>...          # fixture roots instead of the census roots
+#
+# aliases: strict
 
 use ../lib/census.nu *
 use ../lib/test-laws.nu *
 
-type Decls = list<TestDecl>
-type Paths = list<string>
-type CoverRow = record<test: string, script: string>
-type CoverRows = list<CoverRow>
-type CheckRows = list<CoverageCheck>
-type GapRows = list<CoverageGap>
-type Flags = record<json: bool, check: bool>
+export type Text = string
+export type Count = int
+export type ScriptName = string
+export type Decls = list<TestDecl>
+export type Paths = list<string>
+export type CoverRow = record<test: string, script: string>
+export type CoverRows = list<CoverRow>
+export type CheckRows = list<CoverageCheck>
+export type GapRows = list<CoverageGap>
+export type Flags = record<json: bool, check: bool, ratchet: Count>
 
 def test-decls [tests: Paths]: nothing -> Decls {
     $tests | each {|path|
-        let source: string = (try { open --raw $path } catch { '' })
+        let source: Text = (try { open --raw $path } catch { '' })
         let flags: KindFlags = (kind-flags $source)
         {path: $path, unit: $flags.unit, e2e: $flags.e2e}
     }
@@ -39,8 +47,8 @@ def cover-rows [decls: Decls]: nothing -> CoverRows {
     } | flatten
 }
 
-def name-claims [script: string, decls: Decls, roots: Paths]: nothing -> Paths {
-    let root: string = (root-of $script $roots)
+def name-claims [script: ScriptName, decls: Decls, roots: Paths]: nothing -> Paths {
+    let root: Text = (root-of $script $roots)
     $decls
     | where {|decl|
         (($decl.path | path basename) == ($script | path basename)) and ($decl.path | str starts-with $root)
@@ -48,7 +56,7 @@ def name-claims [script: string, decls: Decls, roots: Paths]: nothing -> Paths {
     | get path
 }
 
-def claimed [script: string, decls: Decls, covers: CoverRows, roots: Paths]: nothing -> Decls {
+def claimed [script: ScriptName, decls: Decls, covers: CoverRows, roots: Paths]: nothing -> Decls {
     let byCovers: Paths = ($covers | where {|row| $row.script == $script} | get test)
     let byName: Paths = (name-claims $script $decls $roots)
     let paths: Paths = (($byCovers ++ $byName) | uniq | where {|p| $p != $script})
@@ -67,15 +75,15 @@ def check-all [roots: Paths]: nothing -> CheckRows {
     let covers: CoverRows = (cover-rows $decls)
     let scripts: Paths = (production-scripts $roots)
     $scripts | each {|script|
-        let source: string = (try { open --raw $script } catch { '' })
+        let source: Text = (try { open --raw $script } catch { '' })
         let testsFor: Decls = (claimed $script $decls $covers $roots)
         check-row $script (need-e2e $source) $testsFor
     }
 }
 
 def summary [rows: CheckRows, gaps: GapRows]: nothing -> nothing {
-    let unit: int = ($gaps | where {|g| $g.missing | str contains 'unit'} | length)
-    let e2e: int = ($gaps | where {|g| $g.missing | str contains 'e2e'} | length)
+    let unit: Count = ($gaps | where {|g| $g.missing | str contains 'unit'} | length)
+    let e2e: Count = ($gaps | where {|g| $g.missing | str contains 'e2e'} | length)
     print 'Test coverage law — report only'
     print ''
     print $"production files: ($rows | length) · clean: ($rows | where clean | length) · gaps: ($gaps | length)"
@@ -87,16 +95,20 @@ def summary [rows: CheckRows, gaps: GapRows]: nothing -> nothing {
     if ($gaps | length) > 40 { print $"... and (($gaps | length) - 40) more" }
 }
 
-def main [--json, --check, ...roots: string]: nothing -> nothing {
+def main [--json, --check, --ratchet: Count = 0, ...roots: string]: nothing -> nothing {
     let chosen: Paths = (if ($roots | is-empty) { $ROOTS } else { $roots | each {|r| $r | path expand} })
     let rows: CheckRows = (check-all $chosen)
     let gaps: GapRows = (gaps $rows)
-    let flags: Flags = {json: $json, check: $check}
+    let flags: Flags = {json: $json, check: $check, ratchet: $ratchet}
 
     if $flags.json {
         print ($gaps | to json)
     } else {
         summary $rows $gaps
+    }
+    if $flags.ratchet > 0 and (($gaps | length) > $flags.ratchet) {
+        print -e $"test coverage law: ($gaps | length) gaps exceed the ratchet ($flags.ratchet) — a production file landed without tests"
+        exit 1
     }
     if $flags.check and (not ($gaps | is-empty)) { exit 1 }
 }
