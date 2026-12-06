@@ -53,6 +53,31 @@ def main []: nothing -> nothing {
     assert equal $multiline.exit_code 2 'a multiline return type is checked as one signature'
     assert ($multiline.stderr | str contains 'No weak types') 'the multiline weak return is named'
 
-    rm -rf $strict $clean $multi
+    # A multiline signature separates its parameters by newline: each one is
+    # still one annotation (measured 6/12 — the header flattening collapsed
+    # them into a single raw type and denied a clean strict file).
+    let queued: string = '/tmp/nu-law-strict-multiline-clean.nu'
+    ([
+        (strict-header)
+        'type Name = string'
+        'type Count = int'
+        'def pair ['
+        '  a: Name'
+        '  b: Count'
+        ']: nothing -> Count {'
+        '  $b'
+        '}'
+        'print 1'
+    ] | str join (char nl)) | save -f $queued
+    let cleanMulti: Fired = (fire-edit $queued 'print 1' 'print 2')
+    assert equal $cleanMulti.exit_code 0 'aliased params on separate lines pass'
+
+    let rawMulti: string = '/tmp/nu-law-strict-multiline-raw.nu'
+    ([(strict-header) 'def bad [' '  x: string' ']: nothing -> nothing {' '  $x' '}' 'print 1'] | str join (char nl)) | save -f $rawMulti
+    let rawParam: Fired = (fire-edit $rawMulti 'print 1' 'print 2')
+    assert equal $rawParam.exit_code 2 'a raw scalar on its own line is still denied'
+    assert ($rawParam.stderr | str contains 'raw type annotations') 'the deny names the raw annotation'
+
+    rm -rf $strict $clean $multi $queued $rawMulti
     print 'nu-law strict source ok — whole-file debt, marker removal, multiline and clean edits hold'
 }

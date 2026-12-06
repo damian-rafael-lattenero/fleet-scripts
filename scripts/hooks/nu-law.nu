@@ -360,7 +360,12 @@ def def-findings [body: Body, strict: Flag]: nothing -> AliasFindings {
     let blocks: DefBlocks = (def-blocks $body)
     $blocks
     | each {|block|
-        let flat: Body = ($block.header | str replace -a "\n" " ")
+        # A multiline signature separates its parameters by NEWLINE, not by
+        # commas: flatten with a top-level comma so split-params keeps every
+        # parameter distinct (measured 6/12 — a strict def with one param per
+        # line was read as one raw type). Signature comments are stripped
+        # first: their prose would otherwise become part of a type.
+        let flat: Body = ($block.header | lines | each {|l| $l | str replace --regex '\s+#.*$' ''} | str join ',')
         let head: HeaderRows = ($flat | parse -r '\[(?<p>[^\]]*)\]\s*:\s*(?<r>[^{]+)')
         let params: ParamText = (if ($head | is-empty) { '' } else { $head | get 0.p })
         let sig: ParamText = (if ($head | is-empty) { '' } else { $head | get 0.r })
