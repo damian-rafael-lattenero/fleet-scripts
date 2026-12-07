@@ -9,42 +9,52 @@
 # code, and a mixed line the rule misreads that the translator declares.
 # Nothing touches a real KB.
 # covers: /Users/lattenero/Scripts/scripts/translation-check.nu
+# kind: e2e
 use std/assert
 
-const SELF: path = (path self)
+type SelfPath = path
+type ScriptPath = path
+type Text = string
+type FilePath = path
+type DeclaredPath = path
+type DirPath = path
+type Args = list<string>
+type RootPath = path
+
+const SELF: SelfPath = (path self)
 # The hub splits scripts and tests: tests/scripts/<name>.nu pairs
 # scripts/<name>.nu three levels up ($SELF's dirname is tests/scripts).
-const SCRIPT: path = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'translation-check.nu')
+const SCRIPT: ScriptPath = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'translation-check.nu')
 
 # What a run answers.
 type Run = record<exit_code: int, stdout: string, stderr: string>
 
-def put [path: path, text: string]: nothing -> nothing {
+def put [path: FilePath, text: Text]: nothing -> nothing {
     $text | save --force $path
 }
 
 # Fire the receipt over one note.
-def fire [file: path]: nothing -> Run {
+def fire [file: FilePath]: nothing -> Run {
     do { ^$nu.current-exe $SCRIPT $file } | complete
 }
 
 # Fire the receipt with the lines the translator declares as Spanish.
-def fire-declared [file: path, declared: path]: nothing -> Run {
+def fire-declared [file: FilePath, declared: DeclaredPath]: nothing -> Run {
     do { ^$nu.current-exe $SCRIPT $file --declared $declared } | complete
 }
 
 # One git command in the fixture repository; the arguments ride as a list,
 # because a custom command would read git's flags as its own.
-def git-in [dir: path, args: list<string>]: nothing -> string {
+def git-in [dir: DirPath, args: Args]: nothing -> Text {
     ^git -C $dir ...$args
 }
 
 # The bodies of the fixture's code, spelled in pieces so that the typing law
 # hook never reads the fixture as a definition of this file.
-let one: string = 'de' + 'f f [] { 1 }'
-let two: string = 'de' + 'f f [] { 2 }'
+let one: Text = 'de' + 'f f [] { 1 }'
+let two: Text = 'de' + 'f f [] { 2 }'
 
-let aBefore: string = [
+let aBefore: Text = [
     '# Título uno'
     ''
     'Texto en español que habla de la versión 0.117.0 y del comando `nu -c`, para que el owner pueda correrlo como se debe y sin errores, desde la terminal hasta el final.'
@@ -57,7 +67,7 @@ let aBefore: string = [
     ''
     'Más texto para el owner. Ver [enlace](b.md) y [dos](#sección-dos).'
 ] | str join "\n"
-let bBefore: string = [
+let bBefore: Text = [
     '# Note B'
     ''
     'English text here for the owner and the links, kept byte for byte.'
@@ -68,7 +78,7 @@ let bBefore: string = [
     ''
     'See [a](a.md#sección-dos).'
 ] | str join "\n"
-let cPlain: string = [
+let cPlain: Text = [
     '# Note C'
     ''
     'English from the start, with the number 42 and the command `nu -c`.'
@@ -77,7 +87,7 @@ let cPlain: string = [
 ] | str join "\n"
 # A Spanish line and an English one inside one block: the Spanish goes, the
 # English line stays — the rule reads lines, never blocks.
-let dBefore: string = [
+let dBefore: Text = [
     '# Nota D'
     ''
     'Fuente canónica: `path/to/file.md`'
@@ -85,7 +95,7 @@ let dBefore: string = [
     ''
     'English stays as is for the owner.'
 ] | str join "\n"
-let dFaulty: string = [
+let dFaulty: Text = [
     '# Note D'
     ''
     'Canonical source: `path/to/file.md`'
@@ -93,7 +103,7 @@ let dFaulty: string = [
     ''
     'English stays as is for the owner.'
 ] | str join "\n"
-let dGood: string = [
+let dGood: Text = [
     '# Note D'
     ''
     'Canonical source: `path/to/file.md`'
@@ -103,7 +113,7 @@ let dGood: string = [
 ] | str join "\n"
 # Comments are prose wherever code keeps them: inline, on their own line inside
 # a fence, and trailing code inside a fence.
-let eBefore: string = [
+let eBefore: Text = [
     '# Nota E'
     ''
     'Mal: `// esto es para que no explote si viene vacío`'
@@ -116,7 +126,7 @@ let eBefore: string = [
     ''
     'Texto final para el owner.'
 ] | str join "\n"
-let eFaulty: string = [
+let eFaulty: Text = [
     '# Note E'
     ''
     'Wrong: `// this is here so that it does not break when it comes empty`'
@@ -129,7 +139,7 @@ let eFaulty: string = [
     ''
     'Final text for the owner.'
 ] | str join "\n"
-let eGood: string = [
+let eGood: Text = [
     '# Note E'
     ''
     'Wrong: `// this is here so that it does not break when it comes empty`'
@@ -142,7 +152,7 @@ let eGood: string = [
     ''
     'Final text for the owner.'
 ] | str join "\n"
-let eLeft: string = [
+let eLeft: Text = [
     '# Note E'
     ''
     'Wrong: `// this is here so that it does not break when it comes empty`'
@@ -157,14 +167,14 @@ let eLeft: string = [
 ] | str join "\n"
 # The same, on an indented line: the cut is the comment's own position, so the
 # code before it never rides along into the comment.
-let iBefore: string = [
+let iBefore: Text = [
     '# Nota I'
     ''
     '```kotlin'
     '    val z = 3  // otro comentario para el owner'
     '```'
 ] | str join "\n"
-let iGood: string = [
+let iGood: Text = [
     '# Note I'
     ''
     '```kotlin'
@@ -173,14 +183,14 @@ let iGood: string = [
 ] | str join "\n"
 # A literal backtick written between double runs: reading it as one span of a
 # single backtick would flip the parity of every line after it.
-let gBefore: string = [
+let gBefore: Text = [
     '# Nota G'
     ''
     '- Backtick `` ` ``: strings con espacios como término de comando.'
     ''
     'Texto en español para el owner, `nu -c` como comando.'
 ] | str join "\n"
-let gGood: string = [
+let gGood: Text = [
     '# Note G'
     ''
     '- Backtick `` ` ``: strings with spaces as a command term.'
@@ -188,19 +198,19 @@ let gGood: string = [
     'Text in English for the owner, `nu -c` as a command.'
 ] | str join "\n"
 # A Spanish comment left inside an inline span is still Spanish left behind.
-let hBefore: string = [
+let hBefore: Text = [
     '# Nota H'
     ''
     'Un ejemplo `// esto es para el owner` y nada más.'
 ] | str join "\n"
-let hLeft: string = [
+let hLeft: Text = [
     '# Note H'
     ''
     'One example `// esto es para el owner` and nothing else.'
 ] | str join "\n"
 # A mixed line the English rule misreads — English words around a Spanish one —
 # is declared by its number, never left untranslated to appease the rule.
-let fBefore: string = [
+let fBefore: Text = [
     '# Nota F'
     ''
     '- **Haskell Programming from First Principles** (Allen & Moronuki) — fundamentos'
@@ -208,7 +218,7 @@ let fBefore: string = [
     ''
     'Más texto para el owner y para su sistema.'
 ] | str join "\n"
-let fGood: string = [
+let fGood: Text = [
     '# Note F'
     ''
     '- **Haskell Programming from First Principles** (Allen & Moronuki) — the fundamentals'
@@ -216,7 +226,7 @@ let fGood: string = [
     ''
     'More text for the owner and for the owner system.'
 ] | str join "\n"
-let bFaulty: string = [
+let bFaulty: Text = [
     '# Note B'
     ''
     'English text changed here for the owner and the links, kept byte for byte.'
@@ -227,7 +237,7 @@ let bFaulty: string = [
     ''
     'See [a](a.md#sección-dos).'
 ] | str join "\n"
-let aFaulty: string = [
+let aFaulty: Text = [
     '# Title one'
     ''
     'Text in English that speaks of version 0.118.0 and the command `nu -c x`, so that the owner can run it the right way, from the terminal to the end.'
@@ -240,7 +250,7 @@ let aFaulty: string = [
     ''
     'More text for the owner. See [link](b.md) and [two](#section-two).'
 ] | str join "\n"
-let aGood: string = [
+let aGood: Text = [
     '# Title one'
     ''
     'Text in English that speaks of version 0.117.0 and the command `nu -c`, so that the owner can run it the right way, from the terminal to the end.'
@@ -253,7 +263,7 @@ let aGood: string = [
     ''
     'More text for the owner. See [link](b.md) and [two](#section-two).'
 ] | str join "\n"
-let bGood: string = [
+let bGood: Text = [
     '# Note B'
     ''
     'English text here for the owner and the links, kept byte for byte.'
@@ -265,7 +275,7 @@ let bGood: string = [
     'See [a](a.md#section-two).'
 ] | str join "\n"
 
-let root: path = (mktemp -d -t 'translation-check.XXXXXX')
+let root: RootPath = (mktemp -d -t 'translation-check.XXXXXX')
 put ($root | path join 'a.md') $aBefore
 put ($root | path join 'b.md') $bBefore
 put ($root | path join 'c.md') $cPlain

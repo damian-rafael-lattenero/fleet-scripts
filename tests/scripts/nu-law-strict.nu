@@ -8,12 +8,13 @@ use std/assert
 
 type FixturePath = string
 type BodyText = string
+type LogPath = string
 type EditInput = record<file_path: string, old_string: string, new_string: string, replace_all: bool>
 type Payload = record<tool_name: string, session_id: string, tool_input: EditInput>
 type Fired = record<exit_code: int, stdout: string, stderr: string>
 
-const HOOK: string = '/Users/lattenero/.zcode/hooks/nu-law.nu'
-const LOG: string = '/tmp/nu-law-strict-test.tsv'
+const HOOK: FixturePath = '/Users/lattenero/.zcode/hooks/nu-law.nu'
+const LOG: LogPath = '/tmp/nu-law-strict-test.tsv'
 
 def strict-header []: nothing -> BodyText {
     '# aliases: ' + 'strict'
