@@ -2,29 +2,32 @@
 # explicit alias row (healthcheck, which lives outside the hub), the union
 # table and the TOTAL resolver. No filesystem here: the caller hands the file
 # list in, so every case is a literal fixture.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/fleet.nu *
 
 # 1. verbs: one row per file, verb = stem, and the door itself is not a verb.
-let files: list<string> = [
+let files: ScriptPaths = [
     "/hub/scripts/brain.nu"
     "/hub/scripts/deploy-bot.nu"
     "/hub/scripts/fleet.nu"
     "/hub/scripts/wt-done.nu"
 ]
-let rows: list<Command> = (verbs $files)
+let rows: Commands = (verbs $files)
 assert equal ($rows | length) 3 "fleet.nu must not appear as a verb"
 assert equal ($rows | get verb | sort) [brain deploy-bot wt-done]
 assert equal ($rows | where {|r| $r.verb == 'brain'} | get 0.script) "/hub/scripts/brain.nu"
 
 # 2. aliases: ONLY healthcheck (27/11: the deploy wrappers carry their verb
 #    in the file name — one name per command, the alias twins are dead).
-let a: list<Command> = (aliases "/skills/healthcheck.nu")
+let a: Commands = (aliases "/skills/healthcheck.nu")
 assert equal ($a | length) 1
 assert equal ($a | where {|r| $r.verb == 'healthcheck'} | get 0.script) "/skills/healthcheck.nu"
 
 # 3. verb-table: the union of both sources, sorted by verb (the listing order).
-let t: list<Command> = (verb-table $a $rows)
+let t: Commands = (verb-table $a $rows)
 assert equal ($t | length) 4
 assert equal ($t | get verb) ($t | get verb | sort)
 assert equal ($t | where {|r| $r.verb == 'brain'} | length) 1 "no verb may appear twice"
@@ -41,7 +44,7 @@ assert equal (resolve "nope" $t) []
 #    rendered compactly; the inline comments inside it never leak. The params
 #    are newline-separated on purpose — the house style, and what the real
 #    scripts (brain.nu, ram-clean.nu) do.
-let src: string = ([
+let src: SourceText = ([
     '#!/usr/bin/env nu'
     '# thing.nu — a thing that does the thing with the stuff and more words here'
     '# and the paragraph continues on this line.'
