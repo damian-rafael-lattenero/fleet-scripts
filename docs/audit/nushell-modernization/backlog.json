@@ -1835,77 +1835,56 @@
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 225,
+    "line": 230,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 432,
+    "line": 437,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 433,
+    "line": 438,
     "rule": "polling",
     "severity": "medium",
     "disposition": "reactive"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 435,
+    "line": 440,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 563,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
+    "line": 568,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 564,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
+    "line": 570,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 565,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 567,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 571,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 719,
+    "line": 721,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 723,
+    "line": 725,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"

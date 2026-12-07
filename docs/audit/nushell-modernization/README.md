@@ -14,11 +14,11 @@ so no secret or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 299 | 26,556 |
+| Canonical source | 299 | 26,558 |
 | Canonical tests | 188 | 11,650 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 224 |
-| **Canonical total** | **489** | **38,430** |
+| **Canonical total** | **489** | **38,432** |
 | Inventory-only | 1,525 | — |
 | Unclassified | 0 | — |
 
@@ -33,7 +33,7 @@ Canonical files by owner: `Scripts` 217 · `pg-base` 78 · `agent-brain` 51 ·
 
 ## Current findings
 
-**562 raw candidates across 194 canonical files** (source 478 · test 76 ·
+**559 raw candidates across 194 canonical files** (source 475 · test 76 ·
 config 8). No canonical file carries a gate-blocking row (weak `any`, bare or
 inline record, list-of-record); the remainder is effect and purity review,
 where a `print` or an `exit` at an edge is usually the intended shape.
@@ -41,20 +41,19 @@ where a `print` or an `exit` at an edge is usually the intended shape.
 | Rule | Disposition | Count |
 |---|---|---:|
 | `process-exit` | edge review | 164 |
-| `ambient-effect` | effects | 118 |
-| `reassignment` | purity | 86 |
+| `ambient-effect` | effects | 120 |
+| `reassignment` | purity | 84 |
 | `for-loop` | purity | 80 |
 | `error-throw` | edge review | 66 |
-| `mutation` | purity | 31 |
-| `polling` | reactive | 12 |
+| `mutation` | purity | 29 |
+| `polling` | reactive | 11 |
 | `sleep` | reactive | 3 |
 | `purity-unclassified` | purity | 2 |
 
 Top files by raw count: `zcode-bot-kotlin/scripts/watchdog-check.nu` 18,
 `zcode-bot-kotlin/scripts/security-drill.nu` 15, `scripts/zcode-original.nu`
-13, `zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu` 11,
-`scripts/secret-scan.nu` 10, `kap/scripts/bump-consumers-on-release.nu` 10,
-`ZCode/scripts/lib/fork-ops.nu` 10.
+13, `scripts/secret-scan.nu` 10, `kap/scripts/bump-consumers-on-release.nu`
+10, `ZCode/scripts/lib/fork-ops.nu` 10, `scripts/tab.nu` 9.
 
 The complete per-file/per-line list is `backlog.json`; `inventory.json` holds
 the coverage universe. Do not trust a line after an edit: regenerate first.
