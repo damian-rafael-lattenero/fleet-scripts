@@ -3,8 +3,15 @@
 # the merged-list marker strip. It also covers the two thin CLIs over it.
 # covers: /Users/lattenero/Scripts/scripts/wt.nu
 # covers: /Users/lattenero/Scripts/scripts/wt-done.nu
+#
+# aliases: strict
+# kind: unit
+# kind: e2e
 use std/assert
 use ../../lib/worktree.nu *
+
+export type TempDir = path
+export type PorcelainText = string
 
 # 1. the main-line pick: master wins, then main, else "".
 assert equal (pick-branch true true) "master"
@@ -21,7 +28,7 @@ assert equal (add-args "/wt" "agent/x" "master" false) ["worktree" "add" "-b" "a
 
 # 4. the porcelain parse: the main checkout is skipped, the linked block
 #    answers path+branch, a detached HEAD block answers branch "".
-let porcelain: string = "worktree /Users/x/main
+let porcelain: PorcelainText = "worktree /Users/x/main
 HEAD abc123
 branch refs/heads/master
 
@@ -33,13 +40,13 @@ worktree /Users/x/detached
 HEAD 999aaa
 detached
 "
-let all: list<PorcelainBlock> = (porcelain-blocks $porcelain)
+let all: PorcelainBlocks = (porcelain-blocks $porcelain)
 assert equal ($all | length) 3
 assert equal $all.0.path "/Users/x/main"
 assert equal $all.0.branch "master"
 assert equal $all.1.branch "agent/foo"
 assert equal $all.2.branch ""
-let linked: list<PorcelainBlock> = (linked-blocks $porcelain)
+let linked: PorcelainBlocks = (linked-blocks $porcelain)
 assert equal ($linked | length) 2
 assert equal ($linked | first | get branch) "agent/foo"
 
@@ -56,12 +63,12 @@ assert equal (strip-branch-markers "agent/plain") "agent/plain"
 
 # 7. the live-git proof: a real `worktree list --porcelain` from a temp repo
 #    parses to the same shape (the fixture cannot drift from git's format).
-let tmp: path = ($"($env.TMPDIR? | default /tmp)/wt-(random uuid)")
+let tmp: TempDir = ($"($env.TMPDIR? | default /tmp)/wt-(random uuid)")
 mkdir $tmp
 ^git -C $tmp init -q -b master
 ^git -C $tmp -c user.email=t@t -c user.name=T commit --allow-empty -qm init
 ^git -C $tmp worktree add -q -b agent/drill $"($tmp)-drill"
-let live: list<PorcelainBlock> = (linked-blocks ((do { ^git -C $tmp worktree list --porcelain } | complete).stdout))
+let live: PorcelainBlocks = (linked-blocks ((do { ^git -C $tmp worktree list --porcelain } | complete).stdout))
 assert equal ($live | length) 1
 assert equal ($live | first | get branch) "agent/drill"
 assert equal (($live | first | get path) | path basename) ($"($tmp)-drill" | path basename)   # /private symlink on macOS
@@ -71,7 +78,7 @@ assert equal (($live | first | get path) | path basename) ($"($tmp)-drill" | pat
 #    `branch --merged` marks it `+`. The shared strip answers the bare name
 #    and no marker survives — the sweep's old `*`-only strip turned it into
 #    the phantom `+ agent/drill` (measured 29/11).
-let merged: list<string> = (((do { ^git -C $tmp branch --merged master } | complete).stdout | ansi strip | lines
+let merged: BranchNames = (((do { ^git -C $tmp branch --merged master } | complete).stdout | ansi strip | lines
     | each {|l| strip-branch-markers $l }
     | where {|l| $l | is-not-empty }))
 assert ($merged | any {|b| $b == 'agent/drill' }) "the worktree-checked-out merged branch, bare"

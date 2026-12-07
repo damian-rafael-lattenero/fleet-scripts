@@ -1,11 +1,14 @@
 # test_deploy_status.nu — the pure-core proofs for lib/deploy-status.nu: the
 # three predicate tables (state, cpu verdict, end marker), the pid parse and
 # the last-line projection.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/deploy-status.nu *
 
-# The fold's input, named once (the type-alias law).
-type PsRow = record<pid: int, ppid: int, cpu: float>
+export type TokenText = string
+export type WrappedLine = string
 
 # 1. the state table: not loaded wins, then RUNNING, then idle.
 assert equal (state-of false false) "not loaded"
@@ -14,7 +17,7 @@ assert equal (state-of true true) "RUNNING"
 assert equal (state-of true false) "idle"
 
 # 2. the pid parse: launchd's `pid = N` line, 0 when absent.
-let probe: string = "gui/501/com.zcode.brain-deploy = {
+let probe: StdoutText = "gui/501/com.zcode.brain-deploy = {
 	active count = 0
 	state = running
 	pid = 4242
@@ -38,11 +41,11 @@ assert equal (marker-of []) "running or unknown end"
 # 5. the last-line projection: "no log" when empty; a stack-trace token is
 #    hard-wrapped so no space-separated piece exceeds 35 chars.
 assert equal (last-line []) "no log"
-let token: string = "com.zhipin.dashi.very.long.class.NameThatKeepsGoingAndGoing"
+let token: TokenText = "com.zhipin.dashi.very.long.class.NameThatKeepsGoingAndGoing"
 assert greater ($token | str length) 35
-let wrapped: string = (last-line [$"Exception in ($token)"])
+let wrapped: WrappedLine = (last-line [$"Exception in ($token)"])
 assert str contains $wrapped "Exception in"
-let pieces: list<string> = ($wrapped | split row " ")
+let pieces: Lines = ($wrapped | split row " ")
 assert equal ($pieces | all {|p| ($p | str length) <= 35 }) true
 assert equal ($wrapped | str replace -a " " "") ("Exceptionin" + $token)
 
@@ -58,11 +61,11 @@ assert equal ($JOBS | where job == "fork" | get 0.log) "/Users/lattenero/.zcode/
 
 # 7. THE TREE FOLD: the job's children count (nu waits on pnpm/tsc while the
 #    build runs), and an unrelated process never does.
-let fixture: string = "  100     1   0.5
+let fixture: StdoutText = "  100     1   0.5
   200   100  12.5
   300   200  87.5
   400     1  50.0"
-let rows: list<PsRow> = (ps-rows $fixture)
+let rows: PsRows = (ps-rows $fixture)
 assert equal ($rows | length) 4
 assert equal (cpu-of-tree $rows 100) 100.5
 assert equal (cpu-of-tree $rows 400) 50.0

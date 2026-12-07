@@ -1,6 +1,9 @@
 # test_deploy_stop.nu — the pure-core proofs for lib/deploy-stop.nu: the
 # bootout verdict table, the per-label mode table, the plan/summary words and
 # the fork's swap warning.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/deploy-stop.nu *
 
