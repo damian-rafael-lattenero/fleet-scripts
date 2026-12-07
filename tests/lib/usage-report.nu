@@ -1,6 +1,9 @@
 # usage-report.nu — the report's pure half: the SQL it builds (executions, not
 # mentions), the three count sources (agent / terminal / phone), the scheduled
 # flag and the ranking. Fixtures are literal; no database, no files.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/usage-report.nu *
 
@@ -9,7 +12,7 @@ type Ledger = record<counts: LedgerCounts>
 
 # 1. count-query: one column per name, both spellings, and ONLY Bash calls —
 #    a Write part carries the script's source and would count an edit as a run.
-let q: string = (count-query ['ram-clean' 'brain'] 1000)
+let q: SqlText = (count-query ['ram-clean' 'brain'] 1000)
 assert ($q | str contains "json_extract(data,'$.state.input.command')") "the command field is the evidence"
 assert ($q | str contains "json_extract(data, '$.tool') = 'Bash'") "only Bash calls count"
 assert ($q | str contains 'as "ram-clean"') "one column per name"
@@ -25,7 +28,7 @@ assert equal ($agent | where name == brain | get 0.count) 0
 
 # 3. text-counts: a history line counts once, both spellings, and a near name
 #    never steals another's count (brain vs brain-eval).
-let history: string = ([
+let history: HistoryText = ([
     'fleet brain "what is kap"'
     'fleet brain-eval'
     'nu /Users/lattenero/Scripts/scripts/brain.nu --recent'
@@ -50,7 +53,7 @@ assert equal (scheduled? '<string>/usr/bin/true</string>' 'brain') false
 
 # 6. join-uses: the owner's own use outweighs agent volume (a terminal line
 #    counts 10x, a phone command 20x) and the flag is the scheduled list.
-let rows: list<Use> = (join-uses
+let rows: Uses = (join-uses
     ['a' 'b' 'c']
     [{name: a, count: 1} {name: b, count: 0} {name: c, count: 0}]
     [{name: a, count: 0} {name: b, count: 0} {name: c, count: 1}]

@@ -1,6 +1,9 @@
 # versions.nu — the laws the version core must hold: a release name yields its
 # numbers, a DATE yields none, and the numeric key orders releases the way a
 # human reads them (the exact case plain sort gets wrong).
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/versions.nu *
 
@@ -35,7 +38,7 @@ assert equal (version-words []) "unknown"
 
 # ---- the release feed (the parsed GitHub body) ----------------------------
 
-let release: record = {
+let release: ReleaseJson = {
     tag_name: "v4.0.0"
     assets: [
         {name: "SHA256SUMS", browser_download_url: "https://h/SHA256SUMS", size: 546}
@@ -44,7 +47,7 @@ let release: record = {
         {name: "ZCode-4.0.0-win-x64.exe", browser_download_url: "https://h/win.exe", size: 203234992}
     ]
 }
-let arm: any = (release-of $release "arm64")
+let arm: MaybeRelease = (release-of $release "arm64")
 assert equal $arm.version "4.0.0"
 assert equal $arm.key (version-key [4 0 0])
 assert equal $arm.dmg_url "https://h/ZCode-4.0.0-mac-arm64.dmg"
@@ -58,7 +61,7 @@ assert ((release-of {tag_name: "nightly", assets: []} "arm64") == null) "a non-v
 
 # ---- the checksum file ----------------------------------------------------
 
-let sums: string = ([
+let sums: SumsText = ([
     "c4ffabb328cca088ea504baaaa7d7ad51a92eed51c8a92a8428ab77d04b956a1  ZCode-4.0.0-mac-arm64.dmg"
     "64fbb25bd002d2329ddd542b40b532c8f730d5490a45e9e698d1e007649164da  ZCode-4.0.0-mac-arm64.zip"
 ] | str join (char nl))
