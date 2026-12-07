@@ -2,25 +2,43 @@
 # the alive clause, the SQL assembly and the render projection. The script
 # keeps the effects (the sqlite read, the printing); everything here answers
 # from its arguments alone.
-export type MatchRow = record<sid: string, title: string, ws: string, status: string, updated: string>
+#
+# aliases: strict
+
+export type QueryText = string
+export type EscapedText = string
+export type ClauseText = string
+export type SqlText = string
+export type LimitCount = int
+export type AllFlag = bool
+export type SessionId = string
+export type TitleText = string
+export type WorkspacePath = string
+export type StatusText = string
+export type UpdatedText = string
+export type MatchRow = record<sid: SessionId, title: TitleText, ws: WorkspacePath, status: StatusText, updated: UpdatedText>
+export type MatchRows = list<MatchRow>
+
+# boundary: the sqlite rows arrive as untrusted JSON; each field is projected once here.
+export type TaskRows = list<any>
 
 # The user's text rides into a LIKE clause: '' is the SQL escape (the query is
 # a local read-only one, but the boundary still escapes).
-export def sql-escape [text: string]: nothing -> string {
+export def sql-escape [text: QueryText]: nothing -> EscapedText {
     $text | str replace -a "'" "''"
 }
 
 # Default hides deleted/archived rows; --all widens to everything.
-export def alive-clause [all: bool]: nothing -> string {
+export def alive-clause [all: AllFlag]: nothing -> ClauseText {
     if $all { "1=1" } else { "deleted = 0 AND archived = 0" }
 }
 
 # CONCATENATION, not interpolation: the SQL's literal parens — datetime(...),
 # the LIKE groups — would parse as command calls inside $"..." (the
 # psql-count law, re-measured on the first live run).
-export def find-sql [text: string, limit: int, all: bool]: nothing -> string {
-    let safe: string = (sql-escape $text)
-    let alive: string = (alive-clause $all)
+export def find-sql [text: QueryText, limit: LimitCount, all: AllFlag]: nothing -> SqlText {
+    let safe: EscapedText = (sql-escape $text)
+    let alive: ClauseText = (alive-clause $all)
     (
         "SELECT task_id, title, workspace_path, task_status, datetime(updated_at / 1000, 'unixepoch', 'localtime') AS updated "
         + "FROM tasks WHERE " + $alive
@@ -31,7 +49,7 @@ export def find-sql [text: string, limit: int, all: bool]: nothing -> string {
 
 # The thin render projection: empty title -> "", long titles cut at 45 chars,
 # workspace path reduced to its basename (the sid tail stays the handle).
-export def match-rows [rows: list<any>]: nothing -> list<MatchRow> {
+export def match-rows [rows: TaskRows]: nothing -> MatchRows {
     $rows | each {|r|
         {
             sid: $r.task_id
