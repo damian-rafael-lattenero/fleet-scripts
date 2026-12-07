@@ -29,12 +29,29 @@
 #     packageManager field in packages/desktop/package.json, damian cde054a8.)
 
 # long: ~2 min --fast, ~6-20 min full — the 2-minute law
-const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
-const FORK_SCRIPT: string = "/Users/lattenero/Projects/ZCode/scripts/build-install.nu"
+export type NuBin = string
+export type ForkScript = string
+export type FastFlag = bool
+export type BuildFlags = list<string>
+export type ModeText = string
+
+const NU: NuBin = "/Users/lattenero/.local/bin/nu-nightly"
+const FORK_SCRIPT: ForkScript = "/Users/lattenero/Projects/ZCode/scripts/build-install.nu"
+
+# The child's arguments: the spread of a VARIABLE list is the one form that
+# reaches build-install as separate args (see the note in main).
+export def flags-of [fast: FastFlag]: nothing -> BuildFlags {
+    if $fast { ["--quit" "--fast"] } else { ["--quit"] }
+}
+
+# The banner suffix, so the print names the same mode the flags select.
+export def mode-of [fast: FastFlag]: nothing -> ModeText {
+    if $fast { " --fast" } else { "" }
+}
 
 def main [--fast]: nothing -> nothing {
-    let flags: list<string> = (if $fast { ["--quit" "--fast"] } else { ["--quit"] })
-    let mode: string = (if $fast { " --fast" } else { "" })
+    let flags: BuildFlags = (flags-of $fast)
+    let mode: ModeText = (mode-of $fast)
     print $"🚀 (ansi cyan)fork: build-install --quit($mode)(ansi reset) \(build → closes ZCode → swap → reopens\)"
     try {
         # The flags must ride as their OWN arguments. 0.116.2-nightly does NOT

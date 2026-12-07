@@ -20,11 +20,11 @@ const SELF: SelfPath = (path self)
 let ROOT: RootPath = ($SELF | path expand | path dirname | path dirname | path dirname)
 
 def script-refs [src: SourceText]: nothing -> ScriptPaths {
-    $src | parse -r 'const \w+_SCRIPT: string = "(?<p>[^"]+)"' | get p
+    $src | parse -r 'const \w+_SCRIPT: [\w<>]+ = "(?<p>[^"]+)"' | get p
 }
 
 def nu-refs [src: SourceText]: nothing -> ScriptPaths {
-    $src | parse -r 'const NU: string = "(?<p>[^"]+)"' | get p
+    $src | parse -r 'const NU: [\w<>]+ = "(?<p>[^"]+)"' | get p
 }
 
 # The explicit four (an orchestrator like deploy-all.nu shares the deploy-
