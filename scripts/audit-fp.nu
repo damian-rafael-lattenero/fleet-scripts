@@ -13,20 +13,32 @@
 #
 # Default scope: modules/*/src/main/** (the house Kotlin layout). Exit is 0
 # even with hits — this is an inventory, not a gate.
+#
+# aliases: strict
 use ../lib/audit-fp.nu *
 
-def scan [repo: path, label: string, pattern: string, scopes: list<string>]: nothing -> list<Hit> {
-    let args: list<string> = ($scopes | each {|s| ['-g' (rg-glob $s)]} | flatten)
-    let res: record<exit_code: int, stdout: string> = (do { ^rg -n --no-heading -e $pattern ($repo | into string) ...$args } | complete)
+export type RepoDir = path
+export type LabelText = string
+export type PatternText = string
+export type ScopeGlob = string
+export type ScopeGlobs = list<ScopeGlob>
+export type GlobArgs = list<string>
+export type RgRun = record<exit_code: int, stdout: string>
+export type Hits = list<Hit>
+export type BannerText = string
+
+def scan [repo: RepoDir, label: LabelText, pattern: PatternText, scopes: ScopeGlobs]: nothing -> Hits {
+    let args: GlobArgs = ($scopes | each {|s| ['-g' (rg-glob $s)]} | flatten)
+    let res: RgRun = (do { ^rg -n --no-heading -e $pattern ($repo | into string) ...$args } | complete)
     if $res.exit_code != 0 { return [] }
     parse-hits $res.stdout $label ($repo | into string)
 }
 
-def main [repo?: path, ...scopes: string]: nothing -> nothing {
-    let root: path = ($repo | default '.' | path expand)
-    let globs: list<string> = (if ($scopes | is-empty) { ['modules/*/src/main/**'] } else { $scopes })
-    let all: list<Hit> = ($CATEGORIES | each {|c| scan $root $c.name $c.pattern $globs } | flatten)
-    let banner: string = ($root | path basename)
+def main [repo?: RepoDir, ...scopes: string]: nothing -> nothing {
+    let root: RepoDir = ($repo | default '.' | path expand)
+    let globs: ScopeGlobs = (if ($scopes | is-empty) { ['modules/*/src/main/**'] } else { $scopes })
+    let all: Hits = ($CATEGORIES | each {|c| scan $root $c.name $c.pattern $globs } | flatten)
+    let banner: BannerText = ($root | path basename)
 
     print $"# Concurrency/FP audit — U0 mechanical inventory for ($banner)"
     print ''
