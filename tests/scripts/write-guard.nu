@@ -4,8 +4,19 @@
 # (measured 6/12 — the strict migration said $.status, the store says
 # $.state.status, and the live guard blocked its own repair).
 # kind: unit
+# kind: e2e
 use std/assert
 use /Users/lattenero/Scripts/scripts/hooks/write-guard.nu [latest-state, decide, message, resolve-path, StateRecord]
+
+type Text = string
+type TmpDir = path
+type DbPath = path
+type SidText = string
+type FilePathText = string
+type EpochMs = int
+type PartialInt = int
+type StatusText = string
+type JsonText = string
 
 # ── the verdict table: allow, not-read, partial, stale ───────────────────
 assert equal (decide false false false 0 0) 'allow' 'a new file is always allowed'
@@ -16,7 +27,7 @@ assert equal (decide true true false 6_000_000 5_000) 'allow'
 assert equal (decide true true false 0 5_000) 'allow' 'unknown completion never invents staleness'
 
 # ── the message: one next action, the path and tool named ────────────────
-let said: string = (message 'deny_not_read' '/tmp/x.nu' 'Edit')
+let said: Text = (message 'deny_not_read' '/tmp/x.nu' 'Edit')
 assert ($said | str contains 'Read /tmp/x.nu') 'the message names the exact fix'
 assert ($said | str contains 'resend this same call') 'no recomposition'
 assert equal (message 'allow' '/tmp/x.nu' 'Edit') ''
@@ -27,12 +38,12 @@ assert equal (resolve-path 'b.nu' '/cwd') '/cwd/b.nu'
 assert equal (resolve-path 'b.nu' '') 'b.nu'
 
 # ── the state query against a fixture store (the real SQL, a temp DB) ────
-let tmp: path = (mktemp -d)
-let db: path = ($tmp | path join 'store.sqlite')
+let tmp: TmpDir = (mktemp -d)
+let db: DbPath = ($tmp | path join 'store.sqlite')
 ^sqlite3 $db 'create table part (session_id text, time_created int, data text);'
 
-def insert-part [db: path, sid: string, path: string, ended: int, partial: int, status: string]: nothing -> nothing {
-    let data: string = ({
+def insert-part [db: DbPath, sid: SidText, path: FilePathText, ended: EpochMs, partial: PartialInt, status: StatusText]: nothing -> nothing {
+    let data: JsonText = ({
         tool: 'Read'
         state: {status: $status, time: {end: $ended}, input: {file_path: $path}}
         metadata: {readFileState: {isPartialView: ($partial == 1)}}

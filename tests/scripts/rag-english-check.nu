@@ -5,20 +5,32 @@
 # on a code file's stray Spanish comment. The child runs under `complete` so
 # its exit code and output are values, never inherited streams.
 # covers: /Users/lattenero/Scripts/scripts/rag-english-check.nu
+# kind: e2e
 
-const SCRIPT: string = '/Users/lattenero/Scripts/scripts/rag-english-check.nu'
-const FIXTURE: string = '/tmp/rag-english-check-fixture.jsonl'
+type ScriptPath = string
+type FixturePath = string
+type RowText = string
+type Rows = list<RowText>
+type UriText = string
+type SampleText = string
+type Text = string
+type Cond = bool
+type Message = string
+type ShellRun = record<exit_code: int, stdout: string, stderr: string>
+
+const SCRIPT: ScriptPath = '/Users/lattenero/Scripts/scripts/rag-english-check.nu'
+const FIXTURE: FixturePath = '/tmp/rag-english-check-fixture.jsonl'
 
 # One row of the fixture, as the export line the script reads.
-def row [uri: string, sample: string]: nothing -> string {
+def row [uri: UriText, sample: SampleText]: nothing -> RowText {
   {id: 1, source: 'fixture', uri: $uri, bytes: ($sample | str length), sample: $sample} | to json -r
 }
 
-const ES_TEXT: string = 'qué es este documento y por qué las cosas que tiene no están aquí del resto para con una como más pero muy sin sobre también hasta todos'
-const EN_TEXT: string = 'the quick brown agent writes documents about types and functions because that is what this store keeps under its source trees for every row'
-const MIXED_TEXT: string = 'este documento mezcla los dos idiomas del store que con una como más pero muy sin sobre también the and for with that this from are not you have has was were will which their would'
+const ES_TEXT: SampleText = 'qué es este documento y por qué las cosas que tiene no están aquí del resto para con una como más pero muy sin sobre también hasta todos'
+const EN_TEXT: SampleText = 'the quick brown agent writes documents about types and functions because that is what this store keeps under its source trees for every row'
+const MIXED_TEXT: SampleText = 'este documento mezcla los dos idiomas del store que con una como más pero muy sin sobre también the and for with that this from are not you have has was were will which their would'
 
-def write-fixture [rows: list<string>]: nothing -> nothing {
+def write-fixture [rows: Rows]: nothing -> nothing {
   $rows | str join "\n" | save --force $FIXTURE
 }
 
@@ -33,15 +45,15 @@ def main []: nothing -> nothing {
   ]
 
   # Report mode: the summary line names all the verdicts.
-  let report: string = (nu $SCRIPT $FIXTURE --out /tmp/rag-english-check-out.tsv | complete | get stdout)
-  let summary: string = ($report | lines | where {|l| $l =~ 'documents: spanish' } | first)
+  let report: Text = (nu $SCRIPT $FIXTURE --out /tmp/rag-english-check-out.tsv | complete | get stdout)
+  let summary: Text = ($report | lines | where {|l| $l =~ 'documents: spanish' } | first)
   assert ($summary =~ 'spanish 1') 'exactly one spanish document'
   assert ($summary =~ 'mixed 2') 'two mixed documents (the md and the kt)'
   assert ($summary =~ 'english 1') 'one english document'
   assert ($summary =~ 'noprose 1') 'one noprose document'
 
   # Check mode: the spanish md fails the gate.
-  let red: any = (nu $SCRIPT $FIXTURE --check --out /tmp/rag-english-check-out.tsv | complete)
+  let red: ShellRun = (nu $SCRIPT $FIXTURE --check --out /tmp/rag-english-check-out.tsv | complete)
   assert ($red.exit_code == 1) 'check exits 1 on a spanish document'
   assert ($red.stdout =~ 'ENGLISH CHECK: FAIL') 'the failure names the law'
 
@@ -51,7 +63,7 @@ def main []: nothing -> nothing {
     (row '/x/kb/src/Mixed.kt' $MIXED_TEXT)
     (row '/x/kb/config.json' '{"a": 1}')
   ]
-  let green: any = (nu $SCRIPT $FIXTURE --check --out /tmp/rag-english-check-out.tsv | complete)
+  let green: ShellRun = (nu $SCRIPT $FIXTURE --check --out /tmp/rag-english-check-out.tsv | complete)
   assert ($green.exit_code == 0) 'check exits 0 when only a code file carries Spanish'
   assert ($green.stdout =~ 'ENGLISH CHECK: PASS') 'the pass says the store reads English'
 
@@ -61,16 +73,16 @@ def main []: nothing -> nothing {
     (row 'mem/1' 'The user asks for the events button and its label reads eventos-del-ano in the product; the row itself is English prose.')
     (row 'mem/2' 'qué es este registro del store que tiene las palabras muy comunes que del las los para con una como más pero muy sin sobre también')
   ]
-  let memRed: any = (nu $SCRIPT $FIXTURE --memories --check --out /tmp/rag-english-check-out.tsv | complete)
+  let memRed: ShellRun = (nu $SCRIPT $FIXTURE --memories --check --out /tmp/rag-english-check-out.tsv | complete)
   assert ($memRed.exit_code == 1) 'memories mode fails a Spanish prose memory'
   write-fixture [(row 'mem/1' 'The user asks for the events button and its label reads eventos-del-ano in the product; the row itself is English prose.')]
-  let memGreen: any = (nu $SCRIPT $FIXTURE --memories --check --out /tmp/rag-english-check-out.tsv | complete)
+  let memGreen: ShellRun = (nu $SCRIPT $FIXTURE --memories --check --out /tmp/rag-english-check-out.tsv | complete)
   assert ($memGreen.exit_code == 0) 'memories mode passes an English row quoting a Spanish label'
 
   print 'rag-english-check: all verdicts and both gate outcomes verified.'
 }
 
 # The tiny assertion the scripts tests share.
-def assert [cond: bool, msg: string]: nothing -> nothing {
+def assert [cond: Cond, msg: Message]: nothing -> nothing {
   if not $cond { print $"FAIL: ($msg)"; exit 1 }
 }
