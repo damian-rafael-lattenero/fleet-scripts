@@ -1,61 +1,60 @@
 # Nushell modernization — inventory and backlog
 
-Generated: 2026-12-06 (read-only snapshot)
+Generated: 2026-12-06 (post-migration snapshot)
 Auditor: `scripts/nu-audit.nu` · rules: `lib/nu-code-laws.nu`
 Inventory core: `lib/nu-audit.nu`
 
-This directory is the audit's evidence, not a plan to apply blindly. Every
-row is a **candidate** for the per-file migration loop; the source line is the
-pointer, and `backlog.json` deliberately stores no source text, so no secret
-or command payload is copied into the repository.
+This directory is the audit's evidence, not a plan to apply blindly. The
+strict-law migration is closed (zero gate-blocking rows, zero coverage gaps);
+every remaining row is a **candidate** for semantic review at an edge, and the
+source line is the pointer. `backlog.json` deliberately stores no source text,
+so no secret or command payload is copied into the repository.
 
 ## Coverage
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 299 | 25,473 |
-| Canonical tests | 95 | 5,897 |
+| Canonical source | 299 | 26,329 |
+| Canonical tests | 183 | 11,418 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 224 |
-| **Canonical total** | **396** | **31,594** |
-| Inventory-only | 409 | — |
+| **Canonical total** | **484** | **37,971** |
+| Inventory-only | 1,738 | — |
 | Unclassified | 0 | — |
 
-Inventory-only: 277 worktree copies, 102 ephemeral `.zcode/workspace|tmp`
+Inventory-only: 1,606 worktree copies, 102 ephemeral `.zcode/workspace|tmp`
 scripts, 12 installed hook symlinks, 15 vendored copies, 3 archives. They are
 discovered and counted, never edit targets.
 
-Canonical files by owner: `Scripts` 180 · `pg-base` 77 · `canonical-drills`
-50 · `agent-brain` 29 · `zcode-bot-kotlin` 16 · `ZCode` 10 · `.zcode` 8 ·
-`.agents` 7 · `bot` 4 · `whatsdigest-kt` 3 · `nushell-kb/notes` 3 · `kap` 3 ·
-`cv` 2 · Nushell config 2 · `zcode-diff-ask` 1.
+Canonical files by owner: `Scripts` 217 · `pg-base` 78 · `agent-brain` 51 ·
+`canonical-drills` 50 · `zcode-bot-kotlin` 24 · `ZCode` 15 · `.agents` 12 ·
+`.zcode` 8 · `bot` 7 · `kap` 6 · `whatsdigest-kt` 5 · `nushell-kb/notes` 5 ·
+`cv` 3 · Nushell config 2 · `zcode-diff-ask` 1.
 
 ## Current findings
 
-**661 raw candidates across 184 canonical files.** No canonical source file carries
-a gate-blocking row (weak `any`, bare/inline record); the remainder is effect and
-purity review plus test-file typing.
+**561 raw candidates across 194 canonical files** (source 477 · test 76 ·
+config 8). No canonical file carries a gate-blocking row (weak `any`, bare or
+inline record, list-of-record); the remainder is effect and purity review,
+where a `print` or an `exit` at an edge is usually the intended shape.
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `process-exit` | edge review | 143 |
-| `ambient-effect` | effects | 114 |
-| `record-bare` | design review | 95 |
-| `reassignment` | purity | 85 |
-| `for-loop` | purity | 75 |
+| `process-exit` | edge review | 164 |
+| `ambient-effect` | effects | 118 |
+| `reassignment` | purity | 86 |
+| `for-loop` | purity | 80 |
 | `error-throw` | edge review | 65 |
 | `mutation` | purity | 31 |
-| `weak-any` | generic elimination | 27 |
 | `polling` | reactive | 12 |
-| `record-inline` | design review | 11 |
 | `sleep` | reactive | 3 |
+| `purity-unclassified` | purity | 2 |
 
-Top files by raw count: `tests/scripts/kotlin-law.nu` 35,
-`zcode-bot-kotlin/scripts/watchdog-check.nu` 18,
-`tests/lib/brain-baseline.nu` 17, `zcode-bot-kotlin/scripts/security-drill.nu`
-15, `scripts/zcode-original.nu` 13,
-`zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu` 11,
-`scripts/secret-scan.nu` 10.
+Top files by raw count: `zcode-bot-kotlin/scripts/watchdog-check.nu` 18,
+`zcode-bot-kotlin/scripts/security-drill.nu` 15, `scripts/zcode-original.nu`
+13, `zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu` 11,
+`scripts/secret-scan.nu` 10, `kap/scripts/bump-consumers-on-release.nu` 10,
+`ZCode/scripts/lib/fork-ops.nu` 10.
 
 The complete per-file/per-line list is `backlog.json`; `inventory.json` holds
 the coverage universe. Do not trust a line after an edit: regenerate first.
@@ -83,12 +82,13 @@ nu ~/Scripts/scripts/nu-audit.nu --findings --json | from json
 
 - The line lexer masks comments, ordinary quoted strings and single-line raw
   strings. Multi-line raw strings and code inside `$"..."` interpolation are
-  not yet parsed; Phase 1 closes those gaps before the auditor becomes a gate.
-- A line candidate is not a semantic verdict: `print` in a test can be an
-  intended edge, and an `any` in a generic function is still a candidate for
-  removal under the owner's decision to eliminate every `any`.
+  not parsed; this audit is an inventory, never the write gate. The gates are
+  the hooks (typing, alias law, AST anti-patterns) plus `test-laws --check`.
+- A line candidate is not a semantic verdict: `print` at a CLI edge or `exit`
+  in a test harness is the intended shape; an `any` survives only as a
+  `# boundary:`-justified alias at an external-data edge.
 - Discovery covers the approved owner roots, not protected macOS Library
   internals, Trash or downloaded data. Partial discovery is reported by the
   auditor, never silently treated as zero.
-- `wait-until` and readiness polling are scheduled for erasure in Phase 5;
-  this snapshot only locates them.
+- `wait-until` is erased; the three `sleep` rows remain suspects for the
+  semantic review (the law allows only a ≤ 2 s mechanical race gap).
