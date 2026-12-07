@@ -1,381 +1,115 @@
 [
   {
     "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 66,
+    "line": 22,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 80,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 84,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 91,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 92,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 104,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 105,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 122,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 124,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 140,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 141,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 152,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 153,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 169,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 170,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 191,
+    "line": 300,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 200,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 210,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 226,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 227,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 250,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 255,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 257,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 268,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 273,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 304,
+    "line": 427,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 305,
+    "line": 428,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 306,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 308,
+    "line": 431,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 314,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 327,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 328,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 359,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 363,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 370,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 386,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 395,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 406,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 410,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 420,
+    "line": 543,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/.agents/skills/fleet-healthcheck/scripts/healthcheck.nu",
-    "line": 431,
+    "line": 553,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 9,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 10,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 11,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 12,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 13,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 14,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 18,
-    "rule": "alias-nested",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 32,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
     "line": 42,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 59,
+    "line": 43,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
+    "line": 44,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
+    "line": 45,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
+    "line": 46,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
+    "line": 47,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
+    "line": 86,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 117,
+    "line": 144,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 128,
+    "line": 155,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/inventory.nu",
-    "line": 130,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/ledger.nu",
@@ -420,50 +154,22 @@
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/lib/ci-repair.nu",
-    "line": 103,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
-    "line": 8,
+    "line": 21,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
-    "line": 9,
+    "line": 22,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
-    "line": 10,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
-    "line": 11,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
-    "line": 12,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
-    "line": 13,
+    "line": 23,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
@@ -471,16 +177,23 @@
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
     "line": 24,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
-    "line": 44,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
+    "line": 25,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/.agents/skills/github-ci-repair/scripts/verify.nu",
+    "line": 26,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/.zcode/bot-kotlin/clear-fire-outbox.nu",
@@ -610,98 +323,56 @@
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 35,
+    "line": 48,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 78,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 80,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 81,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 84,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 86,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 95,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 174,
+    "line": 186,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 177,
+    "line": 189,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 181,
+    "line": 193,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 184,
+    "line": 196,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 188,
+    "line": 200,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 191,
+    "line": 203,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Library/Application Support/nushell/config.nu",
-    "line": 194,
+    "line": 206,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
@@ -714,106 +385,15 @@
     "disposition": "reactive"
   },
   {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 96,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 112,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 130,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 150,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 158,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 187,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 277,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 310,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 351,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/build-install.nu",
-    "line": 401,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 23,
+    "line": 43,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 37,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 84,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 97,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 98,
+    "line": 117,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
@@ -821,163 +401,100 @@
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
     "line": 118,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
+    "line": 138,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 119,
+    "line": 139,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 122,
+    "line": 142,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 124,
+    "line": 144,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 127,
+    "line": 147,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 130,
+    "line": 150,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/lib/fork-ops.nu",
-    "line": 132,
+    "line": 152,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/make-signing-identity.nu",
-    "line": 21,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/make-signing-identity.nu",
-    "line": 26,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/make-signing-identity.nu",
-    "line": 29,
+    "line": 43,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/make-signing-identity.nu",
-    "line": 81,
+    "line": 95,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/sync-upstream.nu",
-    "line": 19,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
-    "line": 38,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
-    "line": 41,
+    "line": 53,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
-    "line": 52,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
-    "line": 55,
+    "line": 67,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
-    "line": 57,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
-    "line": 60,
+    "line": 72,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/upstream-sync-watch.nu",
-    "line": 66,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/verify-deploy.nu",
-    "line": 52,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/verify-deploy.nu",
-    "line": 78,
+    "line": 94,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/verify-deploy.nu",
-    "line": 79,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/ZCode/scripts/verify-deploy.nu",
-    "line": 107,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/agent-brain/bootstrap.nu",
@@ -1505,449 +1022,71 @@
     "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-01-taxonomy/drill.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-01-taxonomy/drill.nu",
-    "line": 18,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-03-immutability/drill.nu",
-    "line": 8,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-03-immutability/drill.nu",
-    "line": 14,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-03-immutability/test.nu",
-    "line": 10,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-03-immutability/test.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-04-absence/drill.nu",
-    "line": 9,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-04-absence/drill.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-04-absence/drill.nu",
-    "line": 15,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-04-absence/test.nu",
-    "line": 9,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-05-errors/drill.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-09-composition/drill.nu",
-    "line": 6,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-10-pattern-matching/drill.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-11-folds/drill.nu",
-    "line": 11,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-12-type-classes/drill.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-12-type-classes/drill.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-12-type-classes/test.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-13-functor/drill.nu",
-    "line": 6,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-13-functor/test.nu",
-    "line": 7,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-14-applicative/drill.nu",
-    "line": 8,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-14-applicative/drill.nu",
-    "line": 8,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-14-applicative/test.nu",
-    "line": 7,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-14-applicative/test.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-15-monad/drill.nu",
-    "line": 7,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-15-monad/test.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-15-monad/test.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-16-traversable/drill.nu",
-    "line": 7,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-16-traversable/test.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-16-traversable/test.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-17-laziness/drill.nu",
-    "line": 6,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-18-newtype/drill.nu",
-    "line": 7,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-18-newtype/drill.nu",
-    "line": 11,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-18-newtype/drill.nu",
-    "line": 11,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-18-newtype/test.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-19-hkt/drill.nu",
-    "line": 7,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-19-hkt/drill.nu",
-    "line": 13,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-19-hkt/test.nu",
-    "line": 6,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-19-hkt/test.nu",
-    "line": 7,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-19-hkt/test.nu",
-    "line": 8,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-20-parametricity/drill.nu",
-    "line": 6,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
     "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/drill.nu",
-    "line": 8,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/drill.nu",
-    "line": 8,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/drill.nu",
-    "line": 9,
+    "line": 21,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/drill.nu",
-    "line": 14,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/drill.nu",
-    "line": 14,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/drill.nu",
-    "line": 15,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/test.nu",
-    "line": 6,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-21-semigroup-monoid/test.nu",
-    "line": 6,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-22-laws-as-properties/drill.nu",
-    "line": 26,
+    "line": 27,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-22-laws-as-properties/drill.nu",
-    "line": 32,
+    "line": 36,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-22-laws-as-properties/drill.nu",
+    "line": 42,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/drill.nu",
-    "line": 9,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/drill.nu",
-    "line": 14,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/drill.nu",
-    "line": 15,
+    "line": 28,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/drill.nu",
+    "line": 34,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
+    "line": 19,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
+    "line": 25,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
+    "line": 31,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-25-denotational-design/drill.nu",
     "line": 20,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/drill.nu",
-    "line": 21,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-23-free-monad-tagless-final/test.nu",
-    "line": 6,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
-    "line": 9,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
-    "line": 10,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
-    "line": 15,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
-    "line": 16,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
-    "line": 21,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-24-streaming-backpressure/drill.nu",
-    "line": 22,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-25-denotational-design/drill.nu",
-    "line": 14,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/canonical-drills/nushell/rung-25-denotational-design/drill.nu",
-    "line": 15,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -1975,140 +1114,70 @@
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 42,
+    "line": 99,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 44,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 45,
+    "line": 101,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 47,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
+    "line": 104,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 49,
+    "line": 108,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 52,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 61,
+    "line": 120,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 66,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 72,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 83,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 87,
+    "line": 157,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 103,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 247,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 136,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 156,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 160,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 174,
+    "line": 258,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 185,
+    "line": 279,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 202,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 213,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/kap/scripts/bump-consumers-on-release.nu",
-    "line": 223,
+    "line": 289,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -2213,49 +1282,14 @@
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/clean-orphans.nu",
-    "line": 8,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/clean-orphans.nu",
-    "line": 14,
+    "line": 30,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 12,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 14,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 17,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 20,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 24,
+    "line": 27,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -2263,30 +1297,30 @@
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
     "line": 29,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 34,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 37,
+    "line": 35,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
-    "line": 41,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 39,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/pg-base/scripts/flip-chrome.nu",
+    "line": 52,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/narek-jid.nu",
@@ -2297,112 +1331,49 @@
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/probe-dom.nu",
-    "line": 14,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-dom.nu",
-    "line": 21,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-dom.nu",
-    "line": 24,
+    "line": 35,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/probe-dom.nu",
-    "line": 27,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-dom.nu",
-    "line": 30,
+    "line": 41,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/probe-xlsx.nu",
-    "line": 16,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-xlsx.nu",
-    "line": 24,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-xlsx.nu",
-    "line": 27,
+    "line": 38,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/probe-xlsx.nu",
-    "line": 30,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/probe-xlsx.nu",
-    "line": 33,
+    "line": 44,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/relink-chrome.nu",
-    "line": 5,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/relink-chrome.nu",
-    "line": 14,
+    "line": 22,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-fresh.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-fresh.nu",
-    "line": 18,
+    "line": 27,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-ghostty.nu",
-    "line": 8,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/sidecar-ghostty.nu",
-    "line": 17,
+    "line": 26,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -2472,56 +1443,35 @@
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 11,
+    "line": 29,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 14,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 17,
+    "line": 35,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 19,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 22,
+    "line": 40,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 28,
+    "line": 46,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 31,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/pg-base/scripts/wipe-messages.nu",
-    "line": 34,
+    "line": 52,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -2605,514 +1555,199 @@
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 41,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 57,
+    "line": 97,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 65,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 67,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 78,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 95,
+    "line": 151,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 124,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 128,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 129,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 132,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 139,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 149,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 153,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 162,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 164,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 166,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 167,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 174,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 182,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 183,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 184,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 202,
+    "line": 297,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 219,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 220,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 234,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 240,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 251,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/auth-sentinel.nu",
-    "line": 275,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/beacon.nu",
-    "line": 68,
+    "line": 82,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/beacon.nu",
-    "line": 96,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/beacon.nu",
-    "line": 116,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/beacon.nu",
-    "line": 121,
+    "line": 137,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/beacon.nu",
-    "line": 134,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/beacon.nu",
-    "line": 140,
+    "line": 156,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/blackbox-e2e.nu",
-    "line": 39,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/blackbox-e2e.nu",
-    "line": 48,
+    "line": 96,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/blackbox-e2e.nu",
-    "line": 84,
+    "line": 132,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/blackbox-e2e.nu",
-    "line": 124,
+    "line": 154,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/bot-healer.nu",
-    "line": 59,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/bot-healer.nu",
-    "line": 69,
+    "line": 96,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/bot-healer.nu",
-    "line": 102,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
+    "line": 47,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/bot-healer.nu",
-    "line": 104,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
+    "line": 92,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/bot-healer.nu",
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
+    "line": 105,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
     "line": 109,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/bot-healer.nu",
-    "line": 149,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
-    "line": 28,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
-    "line": 36,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
-    "line": 58,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
-    "line": 73,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
-    "line": 86,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu",
-    "line": 90,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 165,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 192,
+    "line": 220,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 377,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 383,
+    "line": 427,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 384,
+    "line": 428,
     "rule": "polling",
     "severity": "medium",
     "disposition": "reactive"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 390,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 396,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 407,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 414,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 489,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 490,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 491,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 493,
+    "line": 430,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 590,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 558,
+    "rule": "mutation",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 643,
+    "line": 559,
+    "rule": "mutation",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
+    "line": 560,
+    "rule": "polling",
+    "severity": "medium",
+    "disposition": "reactive"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
+    "line": 562,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
+    "line": 566,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
+    "line": 714,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu",
-    "line": 647,
+    "line": 718,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-recorder.nu",
-    "line": 39,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/install-carbon.nu",
-    "line": 23,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/install-carbon.nu",
-    "line": 26,
+    "line": 30,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/install-carbon.nu",
-    "line": 30,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/install-carbon.nu",
-    "line": 36,
+    "line": 53,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/install-carbon.nu",
-    "line": 38,
+    "line": 55,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/lib/beacon-decision.nu",
-    "line": 44,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
@@ -3270,21 +1905,14 @@
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/test.nu",
-    "line": 17,
+    "line": 29,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/test.nu",
-    "line": 21,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/test.nu",
-    "line": 34,
+    "line": 46,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -3326,104 +1954,6 @@
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 41,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 58,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 59,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 60,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 62,
-    "rule": "polling",
-    "severity": "medium",
-    "disposition": "reactive"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 63,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 66,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 73,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 74,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 77,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 80,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 88,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 109,
-    "rule": "error-throw",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 113,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
     "line": 114,
     "rule": "mutation",
     "severity": "medium",
@@ -3445,13 +1975,6 @@
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 117,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
     "line": 118,
     "rule": "polling",
     "severity": "medium",
@@ -3459,423 +1982,115 @@
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 125,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 119,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 125,
+    "line": 135,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 138,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 183,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 133,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 134,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 136,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 139,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 145,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 146,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 148,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 154,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 155,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 157,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 160,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 163,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 166,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 168,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 172,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 173,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
-    "line": 180,
+    "line": 198,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/agents-check.nu",
-    "line": 103,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 209,
+    "rule": "mutation",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 136,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 210,
+    "rule": "mutation",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 248,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 211,
+    "rule": "mutation",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 256,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 212,
+    "rule": "polling",
+    "severity": "medium",
+    "disposition": "reactive"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 263,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 219,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 328,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 226,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 340,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 227,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 389,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 228,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 426,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 444,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 450,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 451,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 452,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 453,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 454,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 477,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 479,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 498,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 509,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 510,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 515,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 532,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 541,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 552,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 557,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 558,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 581,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-baseline.nu",
-    "line": 597,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-eval.nu",
-    "line": 10,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-eval.nu",
-    "line": 20,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-eval.nu",
-    "line": 22,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-gaps.nu",
-    "line": 9,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-gaps.nu",
-    "line": 14,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/watchdog-check.nu",
+    "line": 235,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/brain-query.nu",
-    "line": 19,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain-query.nu",
-    "line": 19,
+    "line": 43,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/brain-query.nu",
-    "line": 90,
+    "line": 114,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain.nu",
-    "line": 40,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/brain.nu",
-    "line": 51,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/census.nu",
-    "line": 86,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/day.nu",
-    "line": 17,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/day.nu",
-    "line": 24,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/deploy-all.nu",
@@ -3885,92 +2100,15 @@
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/deploy-status.nu",
-    "line": 9,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy-status.nu",
-    "line": 35,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy-status.nu",
-    "line": 107,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy-stop.nu",
-    "line": 11,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy-stop.nu",
-    "line": 34,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 44,
+    "line": 78,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 52,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 58,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 70,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 91,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 94,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 116,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 120,
+    "line": 159,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
@@ -3984,21 +2122,28 @@
   },
   {
     "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 167,
+    "line": 202,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 191,
+    "line": 206,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/deploy.nu",
-    "line": 196,
+    "line": 237,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/lib/deploy.nu",
+    "line": 241,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
@@ -4018,27 +2163,6 @@
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/eval-numbers.nu",
-    "line": 22,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/eval-numbers.nu",
-    "line": 57,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/eval-numbers.nu",
-    "line": 59,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Scripts/lib/file-event.nu",
     "line": 21,
     "rule": "ambient-effect",
@@ -4047,63 +2171,28 @@
   },
   {
     "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 65,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 69,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 81,
+    "line": 121,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 82,
+    "line": 128,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 95,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 99,
+    "line": 129,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 104,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 110,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 117,
+    "line": 145,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
@@ -4111,65 +2200,23 @@
   {
     "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
     "line": 151,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
-    "line": 154,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
-    "line": 22,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
+    "line": 158,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
-    "line": 31,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
-    "line": 32,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
-    "line": 34,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/index-brain.nu",
-    "line": 58,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/kb-check.nu",
-    "line": 37,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/kb-check.nu",
-    "line": 38,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/lib/hook-trace.nu",
+    "line": 195,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/ram-clean.nu",
@@ -4177,62 +2224,6 @@
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/run-nu.nu",
-    "line": 146,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/run-nu.nu",
-    "line": 160,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/run-nu.nu",
-    "line": 164,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/secret-scan.nu",
-    "line": 35,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/secret-scan.nu",
-    "line": 41,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/secret-scan.nu",
-    "line": 46,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/secret-scan.nu",
-    "line": 55,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/session-find.nu",
-    "line": 34,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/lib/table-style.nu",
@@ -4263,55 +2254,6 @@
     "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/lib/versions.nu",
-    "line": 37,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/versions.nu",
-    "line": 37,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/versions.nu",
-    "line": 44,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/versions.nu",
-    "line": 46,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/worktree.nu",
-    "line": 14,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/zcode-update.nu",
-    "line": 26,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/lib/zcode-update.nu",
-    "line": 26,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Scripts/nushell-fp/mods/async.nu",
     "line": 20,
     "rule": "ambient-effect",
@@ -4334,21 +2276,14 @@
   },
   {
     "path": "/Users/lattenero/Scripts/nushell-fp/test.nu",
-    "line": 14,
+    "line": 23,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/nushell-fp/test.nu",
-    "line": 18,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/nushell-fp/test.nu",
-    "line": 31,
+    "line": 40,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -4383,385 +2318,126 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
-    "line": 20,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
-    "line": 36,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
-    "line": 40,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
-    "line": 41,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/book-check.nu",
-    "line": 125,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/book-check.nu",
-    "line": 164,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/book-check.nu",
-    "line": 165,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/book-check.nu",
-    "line": 171,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 20,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 33,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 34,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 37,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 39,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 47,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 81,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 91,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 93,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 94,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
-    "line": 97,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-eval.nu",
-    "line": 43,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-eval.nu",
-    "line": 49,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-eval.nu",
-    "line": 57,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-eval.nu",
-    "line": 67,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-gaps.nu",
-    "line": 22,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain-gaps.nu",
-    "line": 24,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
-    "line": 29,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
-    "line": 47,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
-    "line": 52,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
-    "line": 75,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
-    "line": 90,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
-    "line": 104,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
-    "line": 26,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
-    "line": 27,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
-    "line": 55,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
-    "line": 57,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
-    "line": 60,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
-    "line": 16,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
-    "line": 17,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
-    "line": 34,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
-    "line": 45,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
-    "line": 47,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
     "line": 48,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/canon-survey.nu",
-    "line": 67,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
+    "line": 52,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/audit-fp.nu",
+    "line": 53,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/book-check.nu",
+    "line": 219,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/book-check.nu",
+    "line": 220,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
+    "line": 57,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-baseline.nu",
+    "line": 74,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-eval.nu",
+    "line": 74,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-eval.nu",
+    "line": 84,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain-gaps.nu",
+    "line": 31,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/brain.nu",
+    "line": 51,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
+    "line": 68,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/canon-eval.nu",
+    "line": 73,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/day.nu",
-    "line": 15,
+    "line": 36,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/day.nu",
-    "line": 40,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/day.nu",
-    "line": 59,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/day.nu",
-    "line": 64,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/day.nu",
-    "line": 78,
+    "line": 95,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/day.nu",
-    "line": 85,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/day.nu",
-    "line": 90,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Scripts/scripts/deploy-all.nu",
-    "line": 81,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-all.nu",
-    "line": 101,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-all.nu",
-    "line": 113,
+    "line": 127,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/deploy-all.nu",
-    "line": 129,
+    "line": 143,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/deploy-all.nu",
-    "line": 134,
+    "line": 148,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -4789,115 +2465,31 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 21,
+    "line": 50,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 37,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 51,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 65,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 70,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 75,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 76,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 78,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 83,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 102,
+    "line": 127,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/deploy-status.nu",
-    "line": 106,
+    "line": 131,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/deploy-stop.nu",
-    "line": 31,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-stop.nu",
-    "line": 37,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-stop.nu",
-    "line": 44,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-stop.nu",
-    "line": 66,
+    "line": 84,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/deploy-stop.nu",
-    "line": 83,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/deploy-whatsapp.nu",
@@ -4908,105 +2500,35 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 21,
+    "line": 62,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 29,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 30,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 33,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 54,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 59,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 61,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 62,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
-    "line": 63,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/eval-numbers.nu",
     "line": 74,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/fleet-errors.nu",
-    "line": 35,
+    "line": 53,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/fleet-errors.nu",
-    "line": 49,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/fleet-errors.nu",
-    "line": 78,
+    "line": 91,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/fleet.nu",
-    "line": 46,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/fleet.nu",
-    "line": 87,
+    "line": 106,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -5300,14 +2822,7 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/langcheck.nu",
-    "line": 85,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/langcheck.nu",
-    "line": 97,
+    "line": 132,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
@@ -5335,35 +2850,14 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/rag-english-check.nu",
-    "line": 81,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/rag-english-check.nu",
-    "line": 163,
+    "line": 170,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 87,
-    "rule": "ambient-effect",
-    "severity": "low",
-    "disposition": "effects"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 169,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 189,
+    "line": 99,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
@@ -5377,315 +2871,196 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 240,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 245,
+    "line": 237,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 246,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 266,
+    "rule": "ambient-effect",
+    "severity": "low",
+    "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 282,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 303,
+    "line": 301,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 306,
+    "line": 312,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/ram-clean.nu",
-    "line": 314,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
     "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
-    "line": 55,
+    "line": 75,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
-    "line": 56,
+    "line": 76,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
-    "line": 57,
+    "line": 77,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
-    "line": 64,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
-    "line": 80,
+    "line": 97,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
-    "line": 85,
+    "line": 166,
     "rule": "error-throw",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/run-nu.nu",
-    "line": 139,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 34,
+    "line": 48,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 43,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 53,
+    "line": 67,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 68,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 73,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 75,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 105,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 117,
+    "rule": "mutation",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 118,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 128,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "line": 159,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/session-find.nu",
+    "line": 32,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/session-find.nu",
+    "line": 45,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
+    "line": 29,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
+    "line": 34,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
+    "line": 46,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
+    "line": 47,
+    "rule": "reassignment",
+    "severity": "medium",
+    "disposition": "purity"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
     "line": 54,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 57,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
+    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
     "line": 59,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 60,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 61,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 78,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 85,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 86,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 91,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 103,
-    "rule": "mutation",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 104,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 109,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 113,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 114,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 139,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 144,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/secret-scan.nu",
-    "line": 145,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/session-find.nu",
-    "line": 21,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/session-find.nu",
-    "line": 31,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/session-find.nu",
-    "line": 34,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/session-find.nu",
-    "line": 36,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
-    "line": 15,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
-    "line": 20,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
-    "line": 26,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
-    "line": 31,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
-    "line": 34,
-    "rule": "reassignment",
-    "severity": "medium",
-    "disposition": "purity"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
-    "line": 41,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/tab-run.nu",
-    "line": 47,
+    "line": 65,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
@@ -5832,154 +3207,56 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 28,
+    "line": 53,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 67,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 80,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 88,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 98,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 123,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 132,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 136,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 137,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 139,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 142,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 146,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 154,
+    "line": 176,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 165,
+    "line": 187,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 169,
+    "line": 191,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 171,
+    "line": 193,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 29,
+    "line": 43,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 34,
+    "line": 48,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 37,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 38,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 53,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 64,
+    "line": 52,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -5987,44 +3264,30 @@
   {
     "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
     "line": 67,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 70,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 72,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 75,
+    "line": 78,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 36,
-    "rule": "for-loop",
-    "severity": "medium",
-    "disposition": "purity"
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "line": 84,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 37,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "line": 89,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
@@ -6035,301 +3298,63 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 60,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 63,
+    "line": 65,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 77,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "line": 70,
+    "rule": "for-loop",
+    "severity": "medium",
+    "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 80,
+    "line": 90,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 87,
+    "line": 97,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 82,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 89,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 95,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 100,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 107,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 108,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 110,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 119,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 120,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 122,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
     "line": 136,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 138,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 145,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 145,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 147,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 152,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 163,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 171,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 175,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 177,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 181,
+    "line": 211,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 190,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 191,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 205,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 206,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
     "line": 217,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 229,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 232,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 239,
+    "line": 280,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 247,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 251,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 254,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 261,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 268,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 276,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 284,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 285,
-    "rule": "weak-any",
-    "severity": "high",
-    "disposition": "generic-elimination"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 295,
+    "line": 287,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -6343,73 +3368,52 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 307,
+    "line": 311,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 313,
+    "line": 329,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 316,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
-    "line": 319,
+    "line": 338,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-update.nu",
-    "line": 38,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
+    "line": 341,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-update.nu",
-    "line": 44,
-    "rule": "record-inline",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
+    "line": 372,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-update.nu",
-    "line": 45,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
+    "line": 378,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-update.nu",
-    "line": 46,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-update.nu",
-    "line": 75,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/zcode-update.nu",
-    "line": 80,
-    "rule": "record-bare",
-    "severity": "high",
-    "disposition": "design-review"
+    "path": "/Users/lattenero/Scripts/scripts/zcode-original.nu",
+    "line": 384,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/test.nu",

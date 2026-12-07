@@ -4,7 +4,7 @@
     "repo": ".agents",
     "kind": "source",
     "tracked": "tree",
-    "lines": 448,
+    "lines": 570,
     "scope": "canonical"
   },
   {
@@ -12,7 +12,7 @@
     "repo": ".agents",
     "kind": "source",
     "tracked": "tree",
-    "lines": 187,
+    "lines": 214,
     "scope": "canonical"
   },
   {
@@ -28,7 +28,7 @@
     "repo": ".agents",
     "kind": "source",
     "tracked": "tree",
-    "lines": 148,
+    "lines": 194,
     "scope": "canonical"
   },
   {
@@ -52,7 +52,7 @@
     "repo": ".agents",
     "kind": "source",
     "tracked": "tree",
-    "lines": 49,
+    "lines": 64,
     "scope": "canonical"
   },
   {
@@ -1060,7 +1060,7 @@
     "repo": "Library/Application Support/nushell",
     "kind": "config",
     "tracked": "tree",
-    "lines": 194,
+    "lines": 206,
     "scope": "canonical"
   },
   {
@@ -3308,7 +3308,7 @@
     "repo": "Projects/ZCode",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 464,
+    "lines": 526,
     "scope": "canonical"
   },
   {
@@ -3316,7 +3316,7 @@
     "repo": "Projects/ZCode",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 154,
+    "lines": 174,
     "scope": "canonical"
   },
   {
@@ -3324,7 +3324,7 @@
     "repo": "Projects/ZCode",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 86,
+    "lines": 100,
     "scope": "canonical"
   },
   {
@@ -3332,7 +3332,7 @@
     "repo": "Projects/ZCode",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 68,
+    "lines": 88,
     "scope": "canonical"
   },
   {
@@ -3356,7 +3356,7 @@
     "repo": "Projects/ZCode",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 88,
+    "lines": 100,
     "scope": "canonical"
   },
   {
@@ -3364,7 +3364,7 @@
     "repo": "Projects/ZCode",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 114,
+    "lines": 130,
     "scope": "canonical"
   },
   {
@@ -3652,7 +3652,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 20,
+    "lines": 33,
     "scope": "canonical"
   },
   {
@@ -3660,7 +3660,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 25,
+    "lines": 28,
     "scope": "canonical"
   },
   {
@@ -3684,7 +3684,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 16,
+    "lines": 29,
     "scope": "canonical"
   },
   {
@@ -3692,7 +3692,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 15,
+    "lines": 18,
     "scope": "canonical"
   },
   {
@@ -3700,7 +3700,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 17,
+    "lines": 26,
     "scope": "canonical"
   },
   {
@@ -3708,7 +3708,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 15,
+    "lines": 18,
     "scope": "canonical"
   },
   {
@@ -3716,7 +3716,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 11,
+    "lines": 22,
     "scope": "canonical"
   },
   {
@@ -3780,7 +3780,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 8,
+    "lines": 19,
     "scope": "canonical"
   },
   {
@@ -3796,7 +3796,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 8,
+    "lines": 18,
     "scope": "canonical"
   },
   {
@@ -3812,7 +3812,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 13,
+    "lines": 23,
     "scope": "canonical"
   },
   {
@@ -3828,7 +3828,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 13,
+    "lines": 24,
     "scope": "canonical"
   },
   {
@@ -3836,7 +3836,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 13,
+    "lines": 16,
     "scope": "canonical"
   },
   {
@@ -3844,7 +3844,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 8,
+    "lines": 15,
     "scope": "canonical"
   },
   {
@@ -3852,7 +3852,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 12,
+    "lines": 15,
     "scope": "canonical"
   },
   {
@@ -3860,7 +3860,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 10,
+    "lines": 22,
     "scope": "canonical"
   },
   {
@@ -3868,7 +3868,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 13,
+    "lines": 16,
     "scope": "canonical"
   },
   {
@@ -3876,7 +3876,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 9,
+    "lines": 21,
     "scope": "canonical"
   },
   {
@@ -3884,7 +3884,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 12,
+    "lines": 15,
     "scope": "canonical"
   },
   {
@@ -3892,7 +3892,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 9,
+    "lines": 20,
     "scope": "canonical"
   },
   {
@@ -3900,7 +3900,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 13,
+    "lines": 16,
     "scope": "canonical"
   },
   {
@@ -3908,7 +3908,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 8,
+    "lines": 16,
     "scope": "canonical"
   },
   {
@@ -3924,7 +3924,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 13,
+    "lines": 23,
     "scope": "canonical"
   },
   {
@@ -3932,7 +3932,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 12,
+    "lines": 15,
     "scope": "canonical"
   },
   {
@@ -3940,7 +3940,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 15,
+    "lines": 28,
     "scope": "canonical"
   },
   {
@@ -3948,7 +3948,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 11,
+    "lines": 14,
     "scope": "canonical"
   },
   {
@@ -3956,7 +3956,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 8,
+    "lines": 18,
     "scope": "canonical"
   },
   {
@@ -3972,7 +3972,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 16,
+    "lines": 28,
     "scope": "canonical"
   },
   {
@@ -3980,7 +3980,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 12,
+    "lines": 15,
     "scope": "canonical"
   },
   {
@@ -3988,7 +3988,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 33,
+    "lines": 43,
     "scope": "canonical"
   },
   {
@@ -4004,7 +4004,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 22,
+    "lines": 35,
     "scope": "canonical"
   },
   {
@@ -4012,7 +4012,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 14,
+    "lines": 17,
     "scope": "canonical"
   },
   {
@@ -4020,7 +4020,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 23,
+    "lines": 32,
     "scope": "canonical"
   },
   {
@@ -4036,7 +4036,7 @@
     "repo": "Projects/canonical-drills",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 16,
+    "lines": 21,
     "scope": "canonical"
   },
   {
@@ -4068,7 +4068,7 @@
     "repo": "Projects/kap",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 226,
+    "lines": 292,
     "scope": "canonical"
   },
   {
@@ -4372,7 +4372,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 21,
+    "lines": 36,
     "scope": "canonical"
   },
   {
@@ -4452,7 +4452,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 43,
+    "lines": 58,
     "scope": "canonical"
   },
   {
@@ -4548,7 +4548,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 33,
+    "lines": 44,
     "scope": "canonical"
   },
   {
@@ -4564,7 +4564,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 36,
+    "lines": 47,
     "scope": "canonical"
   },
   {
@@ -4572,7 +4572,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 17,
+    "lines": 25,
     "scope": "canonical"
   },
   {
@@ -4612,7 +4612,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 21,
+    "lines": 30,
     "scope": "canonical"
   },
   {
@@ -4620,7 +4620,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 20,
+    "lines": 29,
     "scope": "canonical"
   },
   {
@@ -4820,7 +4820,7 @@
     "repo": "Projects/pg-base",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 40,
+    "lines": 57,
     "scope": "canonical"
   },
   {
@@ -4868,7 +4868,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 280,
+    "lines": 359,
     "scope": "canonical"
   },
   {
@@ -4876,7 +4876,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 142,
+    "lines": 158,
     "scope": "canonical"
   },
   {
@@ -4884,7 +4884,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 126,
+    "lines": 156,
     "scope": "canonical"
   },
   {
@@ -4892,7 +4892,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 167,
+    "lines": 199,
     "scope": "canonical"
   },
   {
@@ -4908,7 +4908,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 104,
+    "lines": 123,
     "scope": "canonical"
   },
   {
@@ -4916,7 +4916,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 694,
+    "lines": 764,
     "scope": "canonical"
   },
   {
@@ -4924,7 +4924,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 45,
+    "lines": 58,
     "scope": "canonical"
   },
   {
@@ -4932,7 +4932,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 42,
+    "lines": 59,
     "scope": "canonical"
   },
   {
@@ -4940,7 +4940,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 52,
+    "lines": 59,
     "scope": "canonical"
   },
   {
@@ -4964,7 +4964,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 36,
+    "lines": 48,
     "scope": "canonical"
   },
   {
@@ -4988,7 +4988,7 @@
     "repo": "Projects/zcode-bot-kotlin",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 182,
+    "lines": 237,
     "scope": "canonical"
   },
   {
@@ -5004,7 +5004,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 164,
+    "lines": 203,
     "scope": "canonical"
   },
   {
@@ -5028,7 +5028,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 603,
+    "lines": 712,
     "scope": "canonical"
   },
   {
@@ -5036,7 +5036,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 42,
+    "lines": 61,
     "scope": "canonical"
   },
   {
@@ -5044,7 +5044,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 32,
+    "lines": 48,
     "scope": "canonical"
   },
   {
@@ -5052,7 +5052,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 100,
+    "lines": 124,
     "scope": "canonical"
   },
   {
@@ -5060,7 +5060,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 53,
+    "lines": 74,
     "scope": "canonical"
   },
   {
@@ -5068,7 +5068,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 110,
+    "lines": 124,
     "scope": "canonical"
   },
   {
@@ -5076,7 +5076,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 26,
+    "lines": 47,
     "scope": "canonical"
   },
   {
@@ -5092,7 +5092,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 110,
+    "lines": 139,
     "scope": "canonical"
   },
   {
@@ -5100,7 +5100,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 58,
+    "lines": 78,
     "scope": "canonical"
   },
   {
@@ -5108,7 +5108,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 210,
+    "lines": 254,
     "scope": "canonical"
   },
   {
@@ -5124,7 +5124,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 92,
+    "lines": 126,
     "scope": "canonical"
   },
   {
@@ -5156,7 +5156,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 175,
+    "lines": 216,
     "scope": "canonical"
   },
   {
@@ -5164,7 +5164,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 100,
+    "lines": 134,
     "scope": "canonical"
   },
   {
@@ -5180,7 +5180,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 149,
+    "lines": 187,
     "scope": "canonical"
   },
   {
@@ -5236,7 +5236,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 168,
+    "lines": 202,
     "scope": "canonical"
   },
   {
@@ -5244,7 +5244,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 57,
+    "lines": 71,
     "scope": "canonical"
   },
   {
@@ -5252,7 +5252,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 44,
+    "lines": 62,
     "scope": "canonical"
   },
   {
@@ -5308,7 +5308,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 67,
+    "lines": 95,
     "scope": "canonical"
   },
   {
@@ -5324,7 +5324,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 59,
+    "lines": 77,
     "scope": "canonical"
   },
   {
@@ -5332,7 +5332,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 32,
+    "lines": 49,
     "scope": "canonical"
   },
   {
@@ -5396,7 +5396,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 33,
+    "lines": 42,
     "scope": "canonical"
   },
   {
@@ -5460,7 +5460,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 46,
+    "lines": 58,
     "scope": "canonical"
   },
   {
@@ -5468,7 +5468,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 202,
+    "lines": 253,
     "scope": "canonical"
   },
   {
@@ -5476,7 +5476,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 125,
+    "lines": 162,
     "scope": "canonical"
   },
   {
@@ -5484,7 +5484,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 69,
+    "lines": 86,
     "scope": "canonical"
   },
   {
@@ -5492,7 +5492,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 40,
+    "lines": 49,
     "scope": "canonical"
   },
   {
@@ -5500,7 +5500,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 138,
+    "lines": 155,
     "scope": "canonical"
   },
   {
@@ -5508,7 +5508,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 69,
+    "lines": 82,
     "scope": "canonical"
   },
   {
@@ -5516,7 +5516,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 74,
+    "lines": 91,
     "scope": "canonical"
   },
   {
@@ -5524,7 +5524,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 93,
+    "lines": 110,
     "scope": "canonical"
   },
   {
@@ -5532,7 +5532,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 137,
+    "lines": 151,
     "scope": "canonical"
   },
   {
@@ -5564,7 +5564,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 112,
+    "lines": 137,
     "scope": "canonical"
   },
   {
@@ -5572,7 +5572,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 88,
+    "lines": 109,
     "scope": "canonical"
   },
   {
@@ -5588,7 +5588,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 87,
+    "lines": 128,
     "scope": "canonical"
   },
   {
@@ -5596,7 +5596,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 84,
+    "lines": 97,
     "scope": "canonical"
   },
   {
@@ -5604,7 +5604,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 108,
+    "lines": 123,
     "scope": "canonical"
   },
   {
@@ -5724,7 +5724,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 129,
+    "lines": 161,
     "scope": "canonical"
   },
   {
@@ -5748,7 +5748,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 167,
+    "lines": 207,
     "scope": "canonical"
   },
   {
@@ -5756,7 +5756,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 338,
+    "lines": 368,
     "scope": "canonical"
   },
   {
@@ -5764,7 +5764,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 196,
+    "lines": 241,
     "scope": "canonical"
   },
   {
@@ -5772,7 +5772,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 147,
+    "lines": 161,
     "scope": "canonical"
   },
   {
@@ -5780,7 +5780,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 43,
+    "lines": 55,
     "scope": "canonical"
   },
   {
@@ -5788,7 +5788,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 55,
+    "lines": 73,
     "scope": "canonical"
   },
   {
@@ -5844,7 +5844,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 175,
+    "lines": 197,
     "scope": "canonical"
   },
   {
@@ -5852,7 +5852,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 78,
+    "lines": 92,
     "scope": "canonical"
   },
   {
@@ -5860,7 +5860,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 91,
+    "lines": 117,
     "scope": "canonical"
   },
   {
@@ -5868,7 +5868,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 328,
+    "lines": 393,
     "scope": "canonical"
   },
   {
@@ -5876,7 +5876,7 @@
     "repo": "Scripts",
     "kind": "source",
     "tracked": "tracked",
-    "lines": 87,
+    "lines": 114,
     "scope": "canonical"
   },
   {

@@ -13,11 +13,11 @@ or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 299 | 23,047 |
+| Canonical source | 299 | 25,473 |
 | Canonical tests | 95 | 5,897 |
 | Canonical examples | 0 | 0 |
-| Canonical config (`config.nu`, `env.nu`) | 2 | 212 |
-| **Canonical total** | **396** | **29,156** |
+| Canonical config (`config.nu`, `env.nu`) | 2 | 224 |
+| **Canonical total** | **396** | **31,594** |
 | Inventory-only | 409 | — |
 | Unclassified | 0 | — |
 
@@ -32,28 +32,30 @@ Canonical files by owner: `Scripts` 180 · `pg-base` 77 · `canonical-drills`
 
 ## Current findings
 
-**1,089 raw candidates across 236 canonical files.**
+**661 raw candidates across 184 canonical files.** No canonical source file carries
+a gate-blocking row (weak `any`, bare/inline record); the remainder is effect and
+purity review plus test-file typing.
 
 | Rule | Disposition | Count |
 |---|---|---:|
-| `record-bare` | design review | 365 |
-| `process-exit` | edge review | 145 |
-| `weak-any` | generic elimination | 114 |
-| `ambient-effect` | effects | 113 |
-| `reassignment` | purity | 98 |
-| `for-loop` | purity | 74 |
-| `error-throw` | edge review | 66 |
-| `record-inline` | design review | 59 |
-| `mutation` | purity | 35 |
-| `polling` | reactive | 16 |
+| `process-exit` | edge review | 143 |
+| `ambient-effect` | effects | 114 |
+| `record-bare` | design review | 95 |
+| `reassignment` | purity | 85 |
+| `for-loop` | purity | 75 |
+| `error-throw` | edge review | 65 |
+| `mutation` | purity | 31 |
+| `weak-any` | generic elimination | 27 |
+| `polling` | reactive | 12 |
+| `record-inline` | design review | 11 |
 | `sleep` | reactive | 3 |
-| `alias-nested` | design review | 1 |
 
-Top files by raw count: `scripts/zcode-original.nu` 43,
-`.agents/.../healthcheck.nu` 41, `zcode-bot-kotlin/scripts/watchdog-check.nu`
-38, `tests/scripts/kotlin-law.nu` 35,
-`zcode-bot-kotlin/scripts/auth-sentinel.nu` 28, `lib/brain-baseline.nu` 27,
-`scripts/secret-scan.nu` 20.
+Top files by raw count: `tests/scripts/kotlin-law.nu` 35,
+`zcode-bot-kotlin/scripts/watchdog-check.nu` 18,
+`tests/lib/brain-baseline.nu` 17, `zcode-bot-kotlin/scripts/security-drill.nu`
+15, `scripts/zcode-original.nu` 13,
+`zcode-bot-kotlin/scripts/deploy-fork-and-retire.nu` 11,
+`scripts/secret-scan.nu` 10.
 
 The complete per-file/per-line list is `backlog.json`; `inventory.json` holds
 the coverage universe. Do not trust a line after an edit: regenerate first.
