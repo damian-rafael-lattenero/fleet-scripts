@@ -379,7 +379,7 @@
   },
   {
     "path": "/Users/lattenero/Projects/ZCode/scripts/build-install-waiter.nu",
-    "line": 26,
+    "line": 55,
     "rule": "polling",
     "severity": "medium",
     "disposition": "reactive"
@@ -1933,154 +1933,161 @@
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
-    "line": 57,
+    "line": 73,
+    "rule": "error-throw",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
+    "line": 104,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
-    "line": 76,
+    "line": 123,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
-    "line": 77,
+    "line": 124,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
-    "line": 78,
+    "line": 125,
     "rule": "polling",
     "severity": "medium",
     "disposition": "reactive"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
-    "line": 81,
+    "line": 128,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
-    "line": 98,
+    "line": 145,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/retire-python.nu",
-    "line": 103,
+    "line": 150,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 385,
+    "line": 487,
     "rule": "mutation",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 393,
+    "line": 495,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 396,
+    "line": 498,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 400,
+    "line": 502,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 404,
+    "line": 506,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 410,
+    "line": 512,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 411,
+    "line": 513,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 412,
+    "line": 514,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 414,
+    "line": 516,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 415,
+    "line": 517,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 416,
+    "line": 518,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 419,
+    "line": 521,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 420,
+    "line": 522,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 421,
+    "line": 524,
     "rule": "reassignment",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/security-drill.nu",
-    "line": 423,
+    "line": 526,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
@@ -3396,14 +3403,21 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 176,
+    "line": 174,
     "rule": "ambient-effect",
     "severity": "low",
     "disposition": "effects"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 187,
+    "line": 185,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
+    "line": 189,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -3411,27 +3425,13 @@
   {
     "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
     "line": 191,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/worktree-sweep.nu",
-    "line": 193,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 43,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 48,
+    "line": 47,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
@@ -3445,70 +3445,77 @@
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 57,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 72,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 83,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 89,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
-    "line": 94,
-    "rule": "process-exit",
-    "severity": "low",
-    "disposition": "edge-review"
-  },
-  {
-    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
     "line": 56,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
-    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 65,
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "line": 61,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "line": 76,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "line": 87,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "line": 93,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt-done.nu",
+    "line": 98,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 70,
+    "line": 59,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
+    "line": 68,
+    "rule": "process-exit",
+    "severity": "low",
+    "disposition": "edge-review"
+  },
+  {
+    "path": "/Users/lattenero/Scripts/scripts/wt.nu",
+    "line": 73,
     "rule": "for-loop",
     "severity": "medium",
     "disposition": "purity"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 90,
+    "line": 93,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"
   },
   {
     "path": "/Users/lattenero/Scripts/scripts/wt.nu",
-    "line": 97,
+    "line": 100,
     "rule": "process-exit",
     "severity": "low",
     "disposition": "edge-review"

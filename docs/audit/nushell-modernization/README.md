@@ -14,26 +14,26 @@ so no secret or command payload is copied into the repository.
 
 | Universe | Files | Lines |
 |---|---:|---:|
-| Canonical source | 299 | 26,329 |
-| Canonical tests | 183 | 11,418 |
+| Canonical source | 299 | 26,556 |
+| Canonical tests | 188 | 11,650 |
 | Canonical examples | 0 | 0 |
 | Canonical config (`config.nu`, `env.nu`) | 2 | 224 |
-| **Canonical total** | **484** | **37,971** |
-| Inventory-only | 1,738 | — |
+| **Canonical total** | **489** | **38,430** |
+| Inventory-only | 1,525 | — |
 | Unclassified | 0 | — |
 
-Inventory-only: 1,606 worktree copies, 102 ephemeral `.zcode/workspace|tmp`
+Inventory-only: 1,393 worktree copies, 102 ephemeral `.zcode/workspace|tmp`
 scripts, 12 installed hook symlinks, 15 vendored copies, 3 archives. They are
 discovered and counted, never edit targets.
 
 Canonical files by owner: `Scripts` 217 · `pg-base` 78 · `agent-brain` 51 ·
-`canonical-drills` 50 · `zcode-bot-kotlin` 24 · `ZCode` 15 · `.agents` 12 ·
+`canonical-drills` 50 · `zcode-bot-kotlin` 27 · `ZCode` 17 · `.agents` 12 ·
 `.zcode` 8 · `bot` 7 · `kap` 6 · `whatsdigest-kt` 5 · `nushell-kb/notes` 5 ·
 `cv` 3 · Nushell config 2 · `zcode-diff-ask` 1.
 
 ## Current findings
 
-**561 raw candidates across 194 canonical files** (source 477 · test 76 ·
+**562 raw candidates across 194 canonical files** (source 478 · test 76 ·
 config 8). No canonical file carries a gate-blocking row (weak `any`, bare or
 inline record, list-of-record); the remainder is effect and purity review,
 where a `print` or an `exit` at an edge is usually the intended shape.
@@ -44,7 +44,7 @@ where a `print` or an `exit` at an edge is usually the intended shape.
 | `ambient-effect` | effects | 118 |
 | `reassignment` | purity | 86 |
 | `for-loop` | purity | 80 |
-| `error-throw` | edge review | 65 |
+| `error-throw` | edge review | 66 |
 | `mutation` | purity | 31 |
 | `polling` | reactive | 12 |
 | `sleep` | reactive | 3 |
