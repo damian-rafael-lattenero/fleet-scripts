@@ -50,7 +50,12 @@ def main [
     let path: TargetPath = ($candidates | first)
     let wtOut: ShellRun = (do { ^git -C $path worktree list --porcelain } | complete)
     if $wtOut.exit_code != 0 { print -e $"✗ not a git worktree: ($path)"; exit 1 }
-    let branch: BranchName = (linked-blocks $wtOut.stdout | get -o 0 | default {branch: ""} | get branch)
+    # More than one linked worktree may exist (parallel sessions): take the
+    # block whose path is OUR target, never the first one in git's order.
+    let blocks: PorcelainBlocks = (linked-blocks $wtOut.stdout)
+    let mine: PorcelainBlocks = ($blocks | where {|b| ($b.path | path expand) == ($path | path expand)})
+    if ($mine | is-empty) { print -e $"✗ ($path) is not in its own worktree list"; exit 1 }
+    let branch: BranchName = ($mine | first | get branch)
     # the MAIN repo, not the worktree: show-toplevel from inside a worktree
     # answers the worktree itself — the common dir's parent is the real one
     let common: TargetPath = (do { ^git -C $path rev-parse --git-common-dir } | complete | get stdout | str trim)
