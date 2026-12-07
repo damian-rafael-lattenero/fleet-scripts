@@ -42,7 +42,7 @@ export type TargetPaths = list<TargetPath>
 export type OnDiskThunk = closure
 export type ServedThunk = closure
 
-# A citation: the family it was read as, and what it names.
+# One citation: the family it was read as, and what it names.
 export type Cite = record<kind: KindName, ref: RefText>
 export type Cites = list<Cite>
 export type MaybeCite = oneof<Cite, nothing>
