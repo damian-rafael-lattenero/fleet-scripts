@@ -155,7 +155,7 @@ def term-used? [text: TextArg, term: TermText, exempt: Words]: nothing -> Flag {
     )
     let checked: Words = (if ($term | str lowercase) in $exempt { [$term] } else { $forms })
     $checked | any {|form|
-        let pattern: PatternText = ('(?i)(?<![A-Za-z0-9_-])' + ($form | str replace -a ' ' '\\s+') + '(?![A-Za-z0-9_-])')
+        let pattern: PatternText = ('(?i)(?<![A-Za-z0-9_-])' + ($form | str replace -a ' ' '\s+') + '(?![A-Za-z0-9_-])')
         ($plain =~ $pattern)
     }
 }

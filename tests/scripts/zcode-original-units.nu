@@ -38,19 +38,18 @@ do {
     assert equal $dated.key 0 'a date is not a version: key 0 never wins'
     assert equal $dated.words 'unknown'
 
-    # 2. the pinned pick: exactly that version and no upgrade. (The rank tie
-    # between two sources of the SAME version is reported, not asserted here:
-    # pick-pinned sorts rank ascending while newest takes the highest — see
-    # the unit report.)
+    # 2. the pinned pick: exactly that version and no upgrade. A mounted
+    # volume (rank 3) outranks a DMG (rank 1) at the SAME version.
     let candidates: Candidates = [
         (candidate '/Downloads/ZCode-3.19.0-mac-arm64.dmg' 'dmg' 1 'ZCode-3.19.0-mac-arm64.dmg')
+        (candidate '/Volumes/ZCode 3.19.0/ZCode.app' 'volume' 3 'ZCode 3.19.0')
         (candidate '/Users/u/zcode-official-backup/ZCode 3.18.2.app' 'app' 2 'ZCode 3.18.2.app')
     ]
     let best: MaybePick = (pick-pinned $candidates null '3.19.0')
     assert ($best != null) 'the pinned version exists locally'
-    assert equal ($best | get kind) 'dmg' 'the only local candidate of that version is the pick'
+    assert equal ($best | get kind) 'volume' 'the highest rank at that version is the pick'
     let short: MaybePick = (pick-pinned $candidates null '3.19')
-    assert equal ($short | get kind) 'dmg' '3.19 and 3.19.0 name the same release'
+    assert equal ($short | get kind) 'volume' '3.19 and 3.19.0 name the same release'
     let tagged: MaybePick = (pick-pinned $candidates null 'v3.18.2')
     assert equal ($tagged | get kind) 'app' 'a tag prefix is irrelevant'
     assert equal (pick-pinned $candidates null '4.0.0') null 'an absent version with no feed answers null, never a newer local'

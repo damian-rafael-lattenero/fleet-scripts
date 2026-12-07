@@ -76,6 +76,10 @@ export type MaybeCandidate = oneof<Candidate, nothing>
 export type Release = record<version: string, key: int, dmg_url: string, sums_url: string, size: int>
 export type MaybeRelease = oneof<Release, nothing>
 
+# The pinned selector's answer before the download: a local candidate, the
+# feed's release (the caller downloads it), or nothing.
+export type MaybePick = oneof<Candidate, Release, nothing>
+
 export type MaybeBundle = oneof<string, nothing>
 
 const DOWNLOADS: DirPath = "/Users/lattenero/Downloads"
@@ -169,9 +173,19 @@ def remote-release-by-version [arch: ArchText, version: VersionText]: nothing ->
 # The pinned pick: the local candidate whose version equals the request (the
 # best rank wins), else the feed's release for it, else null. A pinned run
 # never upgrades — newer local or remote builds are ignored on purpose.
-def pick-pinned [candidates: Candidates, remote: MaybeRelease, version: VersionText]: nothing -> MaybeCandidate {
+# The local half of the pinned pick: the highest-ranked candidate at exactly
+# that version, or null. Pure.
+def pick-pinned-local [candidates: Candidates, version: VersionText]: nothing -> MaybeCandidate {
     let want: VersionKey = (version-key (version-of $"zcode-($version)"))
-    let local: MaybeCandidate = ($candidates | where {|c| $c.key == $want } | sort-by rank | get --optional 0 | default null)
+    let local: Candidates = ($candidates | where {|c| $c.key == $want } | sort-by rank)
+    if ($local | is-empty) { return null }
+    ($local | last)
+}
+
+# The pinned selector's answer before the download: a local candidate or the
+# feed's release (the edge turns it into a candidate), else null.
+def pick-pinned [candidates: Candidates, remote: MaybeRelease, version: VersionText]: nothing -> MaybePick {
+    let local: MaybeCandidate = (pick-pinned-local $candidates $version)
     if $local != null { return $local }
     $remote
 }
@@ -235,11 +249,20 @@ def updated-pick [pick: MaybeCandidate, arch: ArchText]: nothing -> MaybeCandida
 
 # The one pick the launch path carries: pinned first, then --no-update, then
 # the feed's freshest — guard returns, never an else-if chain.
+# The pinned run's one pick: the local winner when it exists, else the feed's
+# release downloaded at this edge. Guard returns keep the branch flat.
+def resolve-pinned [arch: ArchText, pinned: VersionText]: nothing -> MaybeCandidate {
+    let local: MaybeCandidate = (pick-pinned-local (local-candidates) $pinned)
+    if $local != null { return $local }
+    let remote: MaybeRelease = (remote-release-by-version $arch $pinned)
+    if $remote == null { return null }
+    let rel: Release = $remote
+    let dmg: FilePath = (download-asset $rel)
+    {words: $rel.version, key: $rel.key, path: $dmg, kind: "dmg", rank: 4}
+}
+
 def freshest-pick [arch: ArchText, pick: MaybeCandidate, pinned: VersionText, noUpdate: NoUpdateFlag]: nothing -> MaybeCandidate {
-    if not ($pinned | is-empty) {
-        let remote: MaybeRelease = (remote-release-by-version $arch $pinned)
-        return (pick-pinned (local-candidates) $remote $pinned)
-    }
+    if not ($pinned | is-empty) { return (resolve-pinned $arch $pinned) }
     if $noUpdate { return $pick }
     updated-pick $pick $arch
 }
