@@ -8,14 +8,68 @@
 #   RUMBO     the replay of the owner's cancelled turns (tables A-E)
 #
 # Everything here answers from its arguments alone.
+#
+# aliases: strict
 
 # ── shared ──────────────────────────────────────────────────────────────────
 
+export type LangName = string
+export type LangNames = list<LangName>
+export type LangExt = string
+export type LangExts = list<LangExt>
+export type OraclePattern = string
+export type PatternText = string
+export type SidText = string
+export type SidTexts = list<SidText>
+export type EpochMs = int
+export type EpochMsList = list<EpochMs>
+export type ToolName = string
+export type ToolNames = list<ToolName>
+export type StatusName = string
+export type CommandText = string
+export type PathText = string
+export type ErrorText = string
+export type FlagInt = int
+export type TimeStamp = string
+export type HookName = string
+export type RuleName = string
+export type LanguageName = string
+export type TargetText = string
+export type MarkerKind = string
+export type MarkerText = string
+export type WeekLabel = string
+export type DayText = string
+export type Count = int
+export type Counts = list<Count>
+export type Indices = list<Count>
+export type Ratio = float
+export type Threshold = float
+export type MaybeRatio = oneof<float, nothing>
+export type MaybeRatios = list<MaybeRatio>
+export type MaybeText = oneof<string, nothing>
+export type OkFlag = bool
+export type SignalName = string
+export type SignalNames = list<SignalName>
+export type HorizonName = string
+export type HorizonNames = list<HorizonName>
+export type ReasonName = string
+export type RequestText = string
+export type ZoneText = string
+export type LedgerText = string
+export type LogText = string
+export type SqlText = string
+export type TextBlock = string
+export type BucketName = string
+export type CauseName = string
+export type IndexNo = int
+export type ColText = string
+export type CausePredicate = closure
+
 # The edit-shaped tools (a write to a file).
-export const EDIT_TOOLS: list<string> = [Edit Write MultiEdit]
+export const EDIT_TOOLS: ToolNames = [Edit Write MultiEdit]
 
 # An epoch-ms instant from an ISO timestamp.
-export def epoch-ms [ts: string]: nothing -> int {
+export def epoch-ms [ts: TimeStamp]: nothing -> EpochMs {
     $ts | into datetime | format date '%s%3f' | into int
 }
 
@@ -24,40 +78,51 @@ export def epoch-ms [ts: string]: nothing -> int {
 # A tracked language: the file extensions that make a write its own, and the
 # oracle command that verifies it (a regex on a Bash command; one step may run
 # several languages' oracles).
-export type Lang = record<lang: string, exts: list<string>, oracle: string>
+export type Lang = record<lang: LangName, exts: LangExts, oracle: OraclePattern>
+export type Langs = list<Lang>
 
 # One tool part as the core sees it: the slim columns the one scan hands over.
-export type Part = record<sid: string, t: int, tool: string, status: string, cmd: string, path: string, err: string, sub: int, fail_kt: int, fail_ts: int, fail_hs: int, fail_nu: int>
+export type Part = record<sid: SidText, t: EpochMs, tool: ToolName, status: StatusName, cmd: CommandText, path: PathText, err: ErrorText, sub: FlagInt, fail_kt: FlagInt, fail_ts: FlagInt, fail_hs: FlagInt, fail_nu: FlagInt>
+export type Parts = list<Part>
 
 # One line of the hooks' denial ledger (denials.tsv).
-export type Ledger = record<ts: string, sid: string, hook: string, rule: string, language: string, target: string>
+export type Ledger = record<ts: TimeStamp, sid: SidText, hook: HookName, rule: RuleName, language: LanguageName, target: TargetText>
+export type Ledgers = list<Ledger>
 
 # A failure marker in an oracle's output. `has` = anywhere in the output,
 # `bol` / `eol` = at the start / end of a line, `digit` = right after a digit,
 # `glob` = the text is the whole SQLite GLOB pattern.
-export type Marker = record<lang: string, kind: string, text: string>
+export type Marker = record<lang: LangName, kind: MarkerKind, text: MarkerText>
+export type Markers = list<Marker>
 
 # What one part, or one ledger line, adds to one (language, week) cell.
-export type Tally = record<lang: string, week: string, writes: int, oracle_runs: int, oracle_fails: int, law_denials: int>
+export type Tally = record<lang: LangName, week: WeekLabel, writes: Count, oracle_runs: Count, oracle_fails: Count, law_denials: Count>
+export type Tallies = list<Tally>
 
 # One ISO week of the grid: its label and its Monday.
-export type Week = record<week: string, monday: string>
+export type Week = record<week: WeekLabel, monday: DayText>
+export type Weeks = list<Week>
 
 # One cell of the language leg (the ratio is null where no writes divide it).
-export type Cell = record<week: string, monday: string, lang: string, writes: int, oracle_runs: int, oracle_fails: int, law_denials: int, denials_per_1000_writes: oneof<float, nothing>>
+export type Cell = record<week: WeekLabel, monday: DayText, lang: LangName, writes: Count, oracle_runs: Count, oracle_fails: Count, law_denials: Count, denials_per_1000_writes: MaybeRatio>
+export type Cells = list<Cell>
+
+# The totals per (language, week), as sum-tallies answers them.
+export type SummedRow = record<lang: LangName, week: WeekLabel, writes: Count, oracle_runs: Count, oracle_fails: Count, law_denials: Count>
+export type SummedRows = list<SummedRow>
 
 # An oracle is a COMMAND: it stands right after a command separator, optional
 # env assignments and an optional directory (`cd x && ./gradlew`). Reading
 # about it is not running it (`cat build.gradle.kts`, `grep "detekt"`). The one
 # quote that opens a command is a shell's `-c '...'` wrapper.
-const CMD_START: string = '(?m)(?:^|[;&|({\n]|-{1,2}\w*c\w*\s+[\x22\x27])\s*\^?(?:[A-Za-z_][\w.]*=(?:"[^"]*"|\x27[^\x27]*\x27|\S*)\s+)*'
-const DIR_PREFIX: string = '[\w.$@~(){}<>/+\-]*/?'
-const RUNS_FILE: string = ($CMD_START + $DIR_PREFIX + '(?:nu|nu-nightly)\s+(?:-{1,2}[\w-]+\s+)*\S+\.nu\b')
-const RUNS_CHECK: string = ($CMD_START + $DIR_PREFIX + 'nu-check\b')
-const RUNS_PATH: string = ($CMD_START + '(?:\.{1,2}/|~/|/)[^\s\x22\x27]*\.nu\b')
-const VIA_NPX: string = '(?:(?:npx|bunx)\s+|pnpm\s+exec\s+|yarn\s+dlx\s+|npm\s+exec\s+)?'
+const CMD_START: PatternText = '(?m)(?:^|[;&|({\n]|-{1,2}\w*c\w*\s+[\x22\x27])\s*\^?(?:[A-Za-z_][\w.]*=(?:"[^"]*"|\x27[^\x27]*\x27|\S*)\s+)*'
+const DIR_PREFIX: PatternText = '[\w.$@~(){}<>/+\-]*/?'
+const RUNS_FILE: PatternText = ($CMD_START + $DIR_PREFIX + '(?:nu|nu-nightly)\s+(?:-{1,2}[\w-]+\s+)*\S+\.nu\b')
+const RUNS_CHECK: PatternText = ($CMD_START + $DIR_PREFIX + 'nu-check\b')
+const RUNS_PATH: PatternText = ($CMD_START + '(?:\.{1,2}/|~/|/)[^\s\x22\x27]*\.nu\b')
+const VIA_NPX: PatternText = '(?:(?:npx|bunx)\s+|pnpm\s+exec\s+|yarn\s+dlx\s+|npm\s+exec\s+)?'
 
-export const LANGS: list<Lang> = [
+export const LANGS: Langs = [
     {lang: 'nu', exts: [nu], oracle: ($RUNS_FILE + '|' + $RUNS_CHECK + '|' + $RUNS_PATH)}
     {lang: 'kt', exts: [kt kts], oracle: ($CMD_START + $DIR_PREFIX + '(?:gradlew?|kotlinc|detekt)\b')}
     {lang: 'ts', exts: [ts tsx js mjs], oracle: ($CMD_START + $DIR_PREFIX + $VIA_NPX + '(?:tsc|vitest|eslint|jest)\b|' + $CMD_START + '(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?test\b')}
@@ -68,7 +133,7 @@ export const LANGS: list<Lang> = [
 # the failure text inside state.output. `status = error` is the harness's own
 # (a cancelled step, plan mode, a hook denial) and no exit code is stored.
 # The markers are the failure voices seen in real outputs, per oracle.
-export const MARKERS: list<Marker> = [
+export const MARKERS: Markers = [
     {lang: 'kt', kind: 'has', text: 'BUILD FAILED'}
     {lang: 'kt', kind: 'eol', text: 'FAILED'}
     {lang: 'kt', kind: 'bol', text: 'e: '}
@@ -91,12 +156,14 @@ export const MARKERS: list<Marker> = [
 # The anchored shape of a hook denial in the store: the hook's own line, or
 # the fork's newer wrapper around it. Harness errors QUOTE hook text too (a
 # failed Edit naming the line it could not find), so the line must START as one.
-const DENIAL_HEAD: string = '^(PreToolUse:\w+ hook error: (\[command hidden\]: )?)?⛔ '
+const DENIAL_HEAD: PatternText = '^(PreToolUse:\w+ hook error: (\[command hidden\]: )?)?⛔ '
 
 # A rule of one of the three denying hooks, by a substring of its real message
 # (the Spanish-era spelling of the same law included).
-export type RuleRow = record<hook: string, rule: string, needle: string>
-export const DENIAL_RULES: list<RuleRow> = [
+export type RuleRow = record<hook: HookName, rule: RuleName, needle: PatternText>
+export type RuleRows = list<RuleRow>
+export type MaybeRuleRow = oneof<RuleRow, nothing>
+export const DENIAL_RULES: RuleRows = [
     {hook: 'nushell-typing', rule: 'def-without-signature', needle: 'WITHOUT an IO signature'}
     {hook: 'nushell-typing', rule: 'def-without-signature', needle: 'SIN firma'}
     {hook: 'nushell-typing', rule: 'untyped-params', needle: 'params WITHOUT a type'}
@@ -112,55 +179,55 @@ export const DENIAL_RULES: list<RuleRow> = [
 ]
 
 # The language that owns a file extension ('' when untracked).
-export def language-of-ext [ext: string]: nothing -> string {
+export def language-of-ext [ext: LangExt]: nothing -> LangName {
     $LANGS | where {|lang| $ext in $lang.exts } | get -o 0.lang | default ''
 }
 
-export def language-of [path: string]: nothing -> string {
+export def language-of [path: PathText]: nothing -> LangName {
     language-of-ext ($path | str lowercase | path parse | get -o extension | default '')
 }
 
 # The languages whose oracle a Bash command runs (often none).
-export def oracle-of [cmd: string]: nothing -> list<string> {
+export def oracle-of [cmd: CommandText]: nothing -> LangNames {
     $LANGS | where {|lang| $cmd =~ $lang.oracle } | get lang
 }
 
 # True when a stored error STARTS as a hook denial — of any rule, the retired
 # ones included (the ones no hook carries today are not law denials).
-export def denial-line? [err: string]: nothing -> bool {
+export def denial-line? [err: ErrorText]: nothing -> OkFlag {
     $err =~ $DENIAL_HEAD
 }
 
 # The hook rule a stored error carries, or null when it is no denial of the
 # three hooks.
-export def denial-of [err: string]: nothing -> any {
+export def denial-of [err: ErrorText]: nothing -> MaybeRuleRow {
     if not (denial-line? $err) { return null }
     $DENIAL_RULES | where {|r| $err | str contains $r.needle } | first
 }
 
 # The ISO week label (2026-W48) of an epoch-ms instant, read in `zone` (an
 # offset like -03:00, or local).
-export def week-of [tMs: int, zone: string]: nothing -> string {
+export def week-of [tMs: EpochMs, zone: ZoneText]: nothing -> WeekLabel {
     $tMs * 1_000_000 | into datetime | date to-timezone $zone | format date '%G-W%V'
 }
 
 # The Monday of that week, as MM-DD (the ISO week date with weekday 1).
-export def monday-of [tMs: int, zone: string]: nothing -> string {
+export def monday-of [tMs: EpochMs, zone: ZoneText]: nothing -> DayText {
     ($tMs * 1_000_000 | into datetime | date to-timezone $zone | format date '%G-W%V') + '-1' | into datetime --format '%G-W%V-%u' | format date '%m-%d'
 }
 
 # The last `n` ISO weeks, oldest first (the last one is the week of `nowMs`).
-export def recent-weeks [nowMs: int, zone: string, n: int]: nothing -> list<Week> {
+export def recent-weeks [nowMs: EpochMs, zone: ZoneText, n: Count]: nothing -> Weeks {
     0..<$n
     | each {|i|
-        let tMs: int = ($nowMs - $i * 7 * 86400_000)
+        let tMs: EpochMs = ($nowMs - $i * 7 * 86400_000)
         ({week: (week-of $tMs $zone), monday: (monday-of $tMs $zone)})
     }
     | reverse
 }
 
 # The ledger's rows; a line without its six fields is no denial record.
-export def ledger-rows [text: string]: nothing -> list<Ledger> {
+export def ledger-rows [text: LedgerText]: nothing -> Ledgers {
     $text
     | lines
     | each {|l| $l | split row "\t" }
@@ -170,8 +237,8 @@ export def ledger-rows [text: string]: nothing -> list<Ledger> {
 
 # One marker as a SQLite test over the output column `o` (never a `%` or `_`,
 # which LIKE would read as wildcards).
-def marker-sql [marker: Marker]: nothing -> string {
-    let lit: string = "'" + ($marker.text | str replace -a "'" "''") + "'"
+def marker-sql [marker: Marker]: nothing -> SqlText {
+    let lit: SqlText = "'" + ($marker.text | str replace -a "'" "''") + "'"
     match $marker.kind {
         'has' => ('instr(o, ' + $lit + ') > 0')
         'bol' => ("(o like (" + $lit + " || '%') or instr(o, char(10) || " + $lit + ') > 0)')
@@ -184,12 +251,12 @@ def marker-sql [marker: Marker]: nothing -> string {
 # The language leg's ONE scan: every Edit/Write/MultiEdit/Bash part since
 # `sinceMs`, each with the oracle-failure flags computed where the output
 # lives. The parts are materialized once so the output is extracted once.
-export def parts-query [sinceMs: int]: nothing -> string {
-    let flags: string = ($LANGS | each {|lang|
-        let tests: string = ($MARKERS | where lang == $lang.lang | each {|m| marker-sql $m } | str join ' or ')
+export def parts-query [sinceMs: EpochMs]: nothing -> SqlText {
+    let flags: SqlText = ($LANGS | each {|lang|
+        let tests: SqlText = ($MARKERS | where lang == $lang.lang | each {|m| marker-sql $m } | str join ' or ')
         ('case when ' + $tests + ' then 1 else 0 end as fail_' + $lang.lang)
     } | str join ', ')
-    let raw: string = ("session_id as sid, time_created as t, json_extract(data,'$.tool') as tool, "
+    let raw: SqlText = ("session_id as sid, time_created as t, json_extract(data,'$.tool') as tool, "
         + "coalesce(json_extract(data,'$.state.status'), '') as status, "
         + "coalesce(json_extract(data,'$.state.input.command'), '') as cmd, "
         + "lower(coalesce(json_extract(data,'$.state.input.file_path'), '')) as path, "
@@ -202,65 +269,79 @@ export def parts-query [sinceMs: int]: nothing -> string {
 }
 
 # A (language, week) cell before anything is added to it.
-def zero [lang: string, week: string]: nothing -> Tally {
+def zero [lang: LangName, week: WeekLabel]: nothing -> Tally {
     {lang: $lang, week: $week, writes: 0, oracle_runs: 0, oracle_fails: 0, law_denials: 0}
+}
+
+# A stored error is a denial only before the ledger's first line, and only if
+# it parses as one of the three hooks' rules.
+def denial-applies [p: Part, firstLineMs: EpochMs]: nothing -> OkFlag {
+    ($p.status == 'error') and ($p.t < $firstLineMs) and ((denial-of $p.err) != null)
+}
+
+# The language a denial belongs to: a Bash denial is the shell, and the shell is nu.
+def denial-lang [p: Part]: nothing -> LangName {
+    if $p.tool == 'Bash' { 'nu' } else { language-of $p.path }
+}
+
+# Everything ONE part adds, as tallies — [] when the part touches no cell.
+def cells-of [p: Part, zone: ZoneText, firstLineMs: EpochMs]: nothing -> Tallies {
+    let written: LangName = (if ($p.tool in $EDIT_TOOLS) and ($p.status == 'completed') { language-of $p.path } else { '' })
+    let runs: LangNames = (if ($p.tool == 'Bash') and ($p.status == 'completed') { oracle-of $p.cmd } else { [] })
+    let denied: LangName = (if (denial-applies $p $firstLineMs) { denial-lang $p } else { '' })
+    if ($written | is-empty) and ($runs | is-empty) and ($denied | is-empty) {
+        return []
+    }
+    let week: WeekLabel = (week-of $p.t $zone)
+    let writes: Tallies = (if ($written | is-empty) { [] } else { [(zero $written $week | merge {writes: 1})] })
+    let oracle: Tallies = ($runs | each {|lang|
+        zero $lang $week | merge {oracle_runs: 1, oracle_fails: (if ($p | get $'fail_($lang)') == 1 { 1 } else { 0 })}
+    })
+    let denials: Tallies = (if ($denied | is-empty) { [] } else { [(zero $denied $week | merge {law_denials: 1})] })
+    $writes | append $oracle | append $denials
 }
 
 # Everything the parts and the ledger add, one tally per (part, language).
 # The ledger is authoritative from its first line on; before that instant the
 # store's own denials stand in. A Bash denial is the shell, and the shell is nu.
-export def tallies-of [parts: list<Part>, ledger: list<Ledger>, zone: string]: nothing -> list<Tally> {
+export def tallies-of [parts: Parts, ledger: Ledgers, zone: ZoneText]: nothing -> Tallies {
     # no ledger yet: the sentinel is the last instant of year 9999, so every stored denial stands in
-    let firstLineMs: int = (if ($ledger | is-empty) {
+    let firstLineMs: EpochMs = (if ($ledger | is-empty) {
         253402300799999
     } else {
         $ledger.ts | each {|ts| epoch-ms $ts } | math min
     })
     $parts
-    | each {|p|
-        let written: string = (if ($p.tool in $EDIT_TOOLS) and ($p.status == 'completed') { language-of $p.path } else { '' })
-        let runs: list<string> = (if ($p.tool == 'Bash') and ($p.status == 'completed') { oracle-of $p.cmd } else { [] })
-        let denied: string = (if ($p.status == 'error') and ($p.t < $firstLineMs) and ((denial-of $p.err) != null) {
-            if $p.tool == 'Bash' { 'nu' } else { language-of $p.path }
-        } else {
-            ''
-        })
-        if ($written | is-empty) and ($runs | is-empty) and ($denied | is-empty) {
-            []
-        } else {
-            let week: string = (week-of $p.t $zone)
-            let writes: list<Tally> = (if ($written | is-empty) { [] } else { [(zero $written $week | merge {writes: 1})] })
-            let oracle: list<Tally> = ($runs | each {|lang|
-                zero $lang $week | merge {oracle_runs: 1, oracle_fails: (if ($p | get $'fail_($lang)') == 1 { 1 } else { 0 })}
-            })
-            let denials: list<Tally> = (if ($denied | is-empty) { [] } else { [(zero $denied $week | merge {law_denials: 1})] })
-            $writes | append $oracle | append $denials
-        }
-    }
+    | each {|p| cells-of $p $zone $firstLineMs }
     | append ($ledger | each {|l|
-        let lang: string = (if $l.language == 'shell' { 'nu' } else { language-of-ext $l.language })
+        let lang: LangName = (if $l.language == 'shell' { 'nu' } else { language-of-ext $l.language })
         if ($lang | is-empty) { [] } else { [(zero $lang (week-of (epoch-ms $l.ts) $zone) | merge {law_denials: 1})] }
     })
     | flatten
 }
 
 # The totals per (language, week); a cell nothing touched is absent.
-export def sum-tallies [tallies: list<Tally>]: nothing -> table {
+export def sum-tallies [tallies: Tallies]: nothing -> SummedRows {
     $tallies
     | group-by --to-table lang week
     | each {|g| ($g.items | math sum writes oracle_runs oracle_fails law_denials | insert lang $g.lang | insert week $g.week) }
 }
 
+# The undefined side of the ratio: 0.0 where nothing happened, null otherwise.
+def zero-or-nothing [denials: Count]: nothing -> MaybeRatio {
+    if $denials == 0 { 0.0 } else { null }
+}
+
 # Law denials per 1,000 writes: 0 where nothing happened, null where there
 # were denials but no writes to divide by.
-def per-1000 [denials: int, writes: int]: nothing -> any {
-    if $writes == 0 { return (if $denials == 0 { 0.0 } else { null }) }
+def per-1000 [denials: Count, writes: Count]: nothing -> MaybeRatio {
+    if $writes == 0 { return (zero-or-nothing $denials) }
     ((($denials * 1000.0 / $writes) * 10.0 | math round) / 10.0)
 }
 
 # The language leg: every language x every week, zeros where nothing happened.
-export def language-table [tallies: list<Tally>, weeks: list<Week>]: nothing -> list<Cell> {
-    let sums: table = (sum-tallies $tallies)
+export def language-table [tallies: Tallies, weeks: Weeks]: nothing -> Cells {
+    let sums: SummedRows = (sum-tallies $tallies)
     $LANGS
     | each {|lang|
         $weeks | each {|w|
@@ -288,30 +369,44 @@ export def language-table [tallies: list<Tally>, weeks: list<Week>]: nothing -> 
 # predicate separates the cancelled turns from the rest of the population.
 
 # One tool call of a turn, slimmed from the part row.
-export type Step = record<t: int, tool: string, status: string, path: string, cmd: string>
+export type Step = record<t: EpochMs, tool: ToolName, status: StatusName, path: PathText, cmd: CommandText>
+export type Steps = list<Step>
+export type StepRows = list<Step>
 
 # A turn with its real steps: the window (previous seal, this seal].
-export type Turn = record<sid: string, t0: int, t1: int, reason: string, steps: list<Step>>
+export type Turn = record<sid: SidText, t0: EpochMs, t1: EpochMs, reason: ReasonName, steps: Steps>
+export type Turns = list<Turn>
+
+# One sealed line of the daemon log, as parse-seals hands it over.
+export type SealRow = record<sid: SidText, ts: EpochMs, reason: ReasonName, tools: Count, thought: Count>
+export type SealRows = list<SealRow>
+
+# One real user message of a session (the synthetic reminders excluded).
+export type RequestRow = record<sid: SidText, t: EpochMs, txt: RequestText>
+export type RequestRows = list<RequestRow>
 
 # One turn's features: measured facts plus the flags at three horizons.
 # dur_min is null for a session's first seal: no previous seal, no duration.
-export type Features = record<sid: string, reason: string, n: int, dur_min: oneof<float, nothing>, stalled_min: float, files: int, max_per_file: int, errs: int, edits: int, request: string, reedit_5: bool, sprawl_5: bool, redloop_5: bool, errrate_5: bool, readheavy_5: bool, agent_5: bool, late_5: bool, any_5: bool, reedit_10: bool, sprawl_10: bool, redloop_10: bool, errrate_10: bool, readheavy_10: bool, agent_10: bool, late_10: bool, any_10: bool, reedit_all: bool, sprawl_all: bool, redloop_all: bool, errrate_all: bool, readheavy_all: bool, agent_all: bool, late_all: bool, nocheck_all: bool, any_all: bool>
+export type Features = record<sid: SidText, reason: ReasonName, n: Count, dur_min: MaybeRatio, stalled_min: Ratio, files: Count, max_per_file: Count, errs: Count, edits: Count, request: RequestText, reedit_5: OkFlag, sprawl_5: OkFlag, redloop_5: OkFlag, errrate_5: OkFlag, readheavy_5: OkFlag, agent_5: OkFlag, late_5: OkFlag, any_5: OkFlag, reedit_10: OkFlag, sprawl_10: OkFlag, redloop_10: OkFlag, errrate_10: OkFlag, readheavy_10: OkFlag, agent_10: OkFlag, late_10: OkFlag, any_10: OkFlag, reedit_all: OkFlag, sprawl_all: OkFlag, redloop_all: OkFlag, errrate_all: OkFlag, readheavy_all: OkFlag, agent_all: OkFlag, late_all: OkFlag, nocheck_all: OkFlag, any_all: OkFlag>
+export type FeaturesRows = list<Features>
 
 # The discrimination of one signal at one horizon.
-export type Metric = record<signal: string, at: string, flagged: int, cancelled_in_flagged: int, precision_pct: float, lift: float, recall_pct: float, coverage_pct: float>
+export type Metric = record<signal: SignalName, at: HorizonName, flagged: Count, cancelled_in_flagged: Count, precision_pct: Ratio, lift: Ratio, recall_pct: Ratio, coverage_pct: Ratio>
+export type Metrics = list<Metric>
 
 # The flag names, without horizon suffix.
-export const SIGNALS: list<string> = [reedit sprawl redloop errrate readheavy agent late nocheck]
+export const SIGNALS: SignalNames = [reedit sprawl redloop errrate readheavy agent late nocheck]
 
 # The horizons: the first 5 steps, the first 10, the whole turn.
-export const HORIZONS: list<string> = ['5' '10' 'all']
+export const HORIZONS: HorizonNames = ['5' '10' 'all']
 
 # The read-shaped tools (looking without touching).
-export const READ_TOOLS: list<string> = [Read Glob Grep]
+export const READ_TOOLS: ToolNames = [Read Glob Grep]
 
 # The cancel-step buckets, each one the upper bound of its range.
-export type Bucket = record<upto: int, name: string>
-export const BUCKETS: list<Bucket> = [
+export type Bucket = record<upto: Count, name: BucketName>
+export type Buckets = list<Bucket>
+export const BUCKETS: Buckets = [
     {upto: 5, name: 'a. <=5'}
     {upto: 10, name: 'b. 6-10'}
     {upto: 20, name: 'c. 11-20'}
@@ -320,12 +415,12 @@ export const BUCKETS: list<Bucket> = [
 ]
 
 # The bucket a step count falls in (the first row whose bound covers it).
-export def bucket-of [n: int]: nothing -> string {
+export def bucket-of [n: Count]: nothing -> BucketName {
     $BUCKETS | where upto >= $n | first | get name
 }
 
 # The sealed turns of the daemon log, oldest first (the log text in).
-export def parse-seals [text: string]: nothing -> table {
+export def parse-seals [text: LogText]: nothing -> SealRows {
     $text | lines
     | where $it =~ 'live view sealed'
     | parse -r '^(?<ts>\S+) .*taskId=(?<sid>\S+) reason=(?<reason>\w+) thought=(?<thought>\d+) tools=(?<tools>\d+)'
@@ -337,14 +432,14 @@ export def parse-seals [text: string]: nothing -> table {
 }
 
 # The turns: each seal owns the window (previous seal of its session, this seal].
-export def turns-of [seals: table]: nothing -> table {
+export def turns-of [seals: SealRows]: nothing -> Turns {
     $seals | group-by --to-table sid
     | each {|group|
         $group.items
         | sort-by ts
         | enumerate
         | each {|pair|
-            let prev: list<int> = ($group.items | where ts < $pair.item.ts | get ts)
+            let prev: EpochMsList = ($group.items | where ts < $pair.item.ts | get ts)
             {
                 sid: $pair.item.sid
                 t0: (if ($prev | length) > 0 { $prev | math max } else { 0 })
@@ -358,8 +453,8 @@ export def turns-of [seals: table]: nothing -> table {
 }
 
 # The slim tool steps of the given sessions (the SQL; the script runs it).
-export def steps-query [sids: list<string>]: nothing -> string {
-    let inList: string = ('(' + ($sids | uniq | each {|sid| "'" + $sid + "'" } | str join ',') + ')')
+export def steps-query [sids: SidTexts]: nothing -> SqlText {
+    let inList: SqlText = ('(' + ($sids | uniq | each {|sid| "'" + $sid + "'" } | str join ',') + ')')
     ("select session_id as sid, time_created as t,
         json_extract(data, '$.tool') as tool,
         json_extract(data, '$.state.status') as status,
@@ -372,8 +467,8 @@ export def steps-query [sids: list<string>]: nothing -> string {
 }
 
 # The real user messages (never the runtime's synthetic reminders) of the sessions.
-export def requests-query [sids: list<string>]: nothing -> string {
-    let inList: string = ('(' + ($sids | uniq | each {|sid| "'" + $sid + "'" } | str join ',') + ')')
+export def requests-query [sids: SidTexts]: nothing -> SqlText {
+    let inList: SqlText = ('(' + ($sids | uniq | each {|sid| "'" + $sid + "'" } | str join ',') + ')')
     ("select m.session_id as sid, m.time_created as t,
         substr(replace(json_extract(p.data, '$.text'), char(10), ' '), 1, 230) as txt
         from message m join part p on p.message_id = m.id
@@ -385,8 +480,8 @@ export def requests-query [sids: list<string>]: nothing -> string {
 }
 
 # How many times each edited file was edited.
-export def edits-per-file [steps: list<Step>]: nothing -> list<int> {
-    let edits: table = ($steps | where tool in $EDIT_TOOLS)
+export def edits-per-file [steps: Steps]: nothing -> Counts {
+    let edits: Steps = ($steps | where tool in $EDIT_TOOLS)
     if ($edits | length) == 0 {
         []
     } else {
@@ -395,22 +490,22 @@ export def edits-per-file [steps: list<Step>]: nothing -> list<int> {
 }
 
 # The largest value of a list, 0 when the list is empty.
-export def max-or-0 [values: list<int>]: nothing -> int {
+export def max-or-0 [values: Counts]: nothing -> Count {
     if ($values | length) == 0 { 0 } else { $values | math max }
 }
 
 # The drift flags of one step prefix.
-export type Flags = record<reedit: bool, sprawl: bool, redloop: bool, errrate: bool, readheavy: bool, agent: bool, late: bool>
+export type Flags = record<reedit: OkFlag, sprawl: OkFlag, redloop: OkFlag, errrate: OkFlag, readheavy: OkFlag, agent: OkFlag, late: OkFlag>
 
 # The drift flags of a step prefix. A prefix shorter than the horizon simply
 # yields what exists. `late` = explored a lot without editing anything yet.
-export def flags-of [steps: list<Step>, horizon: string]: nothing -> Flags {
-    let n: int = ($steps | length)
-    let perFile: list<int> = (edits-per-file $steps)
-    let errs: int = ($steps | where status == error | length)
-    let reads: int = ($steps | where tool in $READ_TOOLS | length)
-    let firstEdit: list<int> = ($steps | enumerate | where item.tool in $EDIT_TOOLS | get index)
-    let reeditAt: int = (if $horizon == 'all' { 3 } else { 2 })
+export def flags-of [steps: Steps, horizon: HorizonName]: nothing -> Flags {
+    let n: Count = ($steps | length)
+    let perFile: Counts = (edits-per-file $steps)
+    let errs: Count = ($steps | where status == error | length)
+    let reads: Count = ($steps | where tool in $READ_TOOLS | length)
+    let firstEdit: Indices = ($steps | enumerate | where item.tool in $EDIT_TOOLS | get index)
+    let reeditAt: Count = (if $horizon == 'all' { 3 } else { 2 })
     {
         reedit: ((max-or-0 $perFile) >= $reeditAt)
         sprawl: (($perFile | length) >= 4)
@@ -423,17 +518,17 @@ export def flags-of [steps: list<Step>, horizon: string]: nothing -> Flags {
 }
 
 # True when any flag of the record is set.
-export def any-flag [flags: record]: nothing -> bool {
+export def any-flag [flags: Flags]: nothing -> OkFlag {
     $flags | columns | any {|name| $flags | get $name }
 }
 
 # Did the turn run any verification (test/build/lint) after its first edit?
-export def checked-after-edit [steps: list<Step>]: nothing -> bool {
-    let firstEdit: list<int> = ($steps | enumerate | where item.tool in $EDIT_TOOLS | get index)
+export def checked-after-edit [steps: Steps]: nothing -> OkFlag {
+    let firstEdit: Indices = ($steps | enumerate | where item.tool in $EDIT_TOOLS | get index)
     if ($firstEdit | length) == 0 {
         true
     } else {
-        let checks: int = ($steps | skip ($firstEdit | first)
+        let checks: Count = ($steps | skip ($firstEdit | first)
             | where {|step| ($step.tool == 'Bash') and ($step.cmd =~ '(?i)test|gradlew|lint|check|spec|pytest|npm run') }
             | length)
         $checks > 0
@@ -441,17 +536,17 @@ export def checked-after-edit [steps: list<Step>]: nothing -> bool {
 }
 
 # One turn's features: the measured facts and the flags at 5, 10 and all steps.
-export def features-of [turn: Turn, requests: table]: nothing -> Features {
-    let s: list<Step> = ($turn.steps | sort-by t)
-    let n: int = ($s | length)
-    let perFile: list<int> = (edits-per-file $s)
-    let errs: int = ($s | where status == error | length)
-    let edits: int = ($s | where tool in $EDIT_TOOLS | length)
-    let asked: table = ($requests | where sid == $turn.sid and t >= ($turn.t0 - 60000) and t <= $turn.t1)
-    let real: table = ($asked | where {|m| ($m.txt | str starts-with 'Memory context') == false })
-    let f5: record = (flags-of ($s | first 5) '5')
-    let f10: record = (flags-of ($s | first 10) '10')
-    let fa: record = (flags-of $s 'all')
+export def features-of [turn: Turn, requests: RequestRows]: nothing -> Features {
+    let s: Steps = ($turn.steps | sort-by t)
+    let n: Count = ($s | length)
+    let perFile: Counts = (edits-per-file $s)
+    let errs: Count = ($s | where status == error | length)
+    let edits: Count = ($s | where tool in $EDIT_TOOLS | length)
+    let asked: RequestRows = ($requests | where sid == $turn.sid and t >= ($turn.t0 - 60000) and t <= $turn.t1)
+    let real: RequestRows = ($asked | where {|m| ($m.txt | str starts-with 'Memory context') == false })
+    let f5: Flags = (flags-of ($s | first 5) '5')
+    let f10: Flags = (flags-of ($s | first 10) '10')
+    let fa: Flags = (flags-of $s 'all')
     {
         sid: $turn.sid
         reason: $turn.reason
@@ -474,14 +569,14 @@ export def features-of [turn: Turn, requests: table]: nothing -> Features {
 # How well one signal at one horizon separates cancelled from the rest.
 # precision = cancelled share among the flagged · lift = precision / base rate
 # recall = cancelled turns the flag catches · coverage = turns it fires on.
-export def metric-of [rows: table, signal: string, horizon: string, base: float]: nothing -> Metric {
-    let col: string = ($'($signal)_($horizon)')
-    let hit: table = ($rows | where {|row| $row | get $col })
-    let hitN: int = ($hit | length)
-    let killed: int = ($hit | where reason == cancelled | length)
-    let total: int = ($rows | length)
-    let baseN: int = ($rows | where reason == cancelled | length)
-    let precision: float = (if $hitN > 0 { $killed / $hitN } else { 0.0 })
+export def metric-of [rows: FeaturesRows, signal: SignalName, horizon: HorizonName, base: Threshold]: nothing -> Metric {
+    let col: ColText = ($'($signal)_($horizon)')
+    let hit: FeaturesRows = ($rows | where {|row| $row | get $col })
+    let hitN: Count = ($hit | length)
+    let killed: Count = ($hit | where reason == cancelled | length)
+    let total: Count = ($rows | length)
+    let baseN: Count = ($rows | where reason == cancelled | length)
+    let precision: Ratio = (if $hitN > 0 { $killed / $hitN } else { 0.0 })
     {
         signal: $signal
         at: $horizon
@@ -495,7 +590,7 @@ export def metric-of [rows: table, signal: string, horizon: string, base: float]
 }
 
 # The table of every signal at every horizon, most discriminating first.
-export def metric-table [rows: table, base: float]: nothing -> table {
+export def metric-table [rows: FeaturesRows, base: Threshold]: nothing -> Metrics {
     $SIGNALS | each {|signal|
         $HORIZONS
         | where {|horizon| ($signal != 'nocheck') or ($horizon == 'all') }
@@ -506,13 +601,16 @@ export def metric-table [rows: table, base: float]: nothing -> table {
 }
 
 # The mean of the numbers that are known (nulls skipped); null when none is.
-def avg-known [values: list<any>]: nothing -> any {
-    let known: list<any> = ($values | where {|v| $v != null })
+def avg-known [values: MaybeRatios]: nothing -> MaybeRatio {
+    let known: MaybeRatios = ($values | where {|v| $v != null })
     if ($known | is-empty) { null } else { $known | math avg | math round --precision 1 }
 }
 
 # The facts of each verdict population, side by side.
-export def population-table [rows: table]: nothing -> table {
+export type PopulationRow = record<reason: ReasonName, turns: Count, avg_steps: Ratio, avg_files: Ratio, avg_max_reedit: Ratio, avg_tool_errors: Ratio, avg_min: MaybeRatio, with_3plus_reedit: Count, no_check_after_edit: Count>
+export type PopulationRows = list<PopulationRow>
+
+export def population-table [rows: FeaturesRows]: nothing -> PopulationRows {
     $rows | group-by --to-table reason | update items {|group|
         {
             turns: ($group.items | length)
@@ -529,16 +627,21 @@ export def population-table [rows: table]: nothing -> table {
 }
 
 # One entry of the cancelled-turn sample: the facts, then the request.
-export def sample-line [pair: record<index: int, item: Features>]: nothing -> string {
+export type SamplePair = record<index: IndexNo, item: Features>
+
+export def sample-line [pair: SamplePair]: nothing -> TextBlock {
     let row: Features = $pair.item
-    let tag: int = ($pair.index / 4 | math floor)
-    let head: string = $"[($tag)] n=($row.n) files=($row.files) maxreedit=($row.max_per_file) errs=($row.errs) min=($row.dur_min | default '?') · ($row.sid | str substring 0..13)"
+    let tag: IndexNo = ($pair.index / 4 | math floor)
+    let head: TextBlock = $"[($tag)] n=($row.n) files=($row.files) maxreedit=($row.max_per_file) errs=($row.errs) min=($row.dur_min | default '?') · ($row.sid | str substring 0..13)"
     $"($head)\n      ($row.request | str substring 0..170)"
 }
 
 # The cancel causes, most specific first: the first row whose predicate
 # holds names the turn. Mechanical on purpose — a wedge is not a drift.
-export def causes []: nothing -> list<record<name: string, when: closure>> {
+export type CauseRow = record<name: CauseName, when: CausePredicate>
+export type CauseRows = list<CauseRow>
+
+export def causes []: nothing -> CauseRows {
     [
         {name: 'a. wedge: stalled over 10 min before the cancel', when: {|row: Features| $row.stalled_min > 10.0 }}
         {name: 'b. quick stop: 5 steps or less', when: {|row: Features| $row.n <= 5 }}
@@ -548,16 +651,19 @@ export def causes []: nothing -> list<record<name: string, when: closure>> {
 }
 
 # The cause of one cancelled turn.
-export def cause-of [row: Features]: nothing -> string {
-    let rows: list<record<name: string, when: closure>> = (causes)
+export def cause-of [row: Features]: nothing -> CauseName {
+    let rows: CauseRows = (causes)
     $rows | where {|cause| do $cause.when $row } | first | get name
 }
 
 # The cancelled turns grouped by cause, with the steps each cause wasted.
-export def cause-table [rows: table]: nothing -> table {
-    let killedRows: table = ($rows | where reason == cancelled)
+export type CauseSummaryRow = record<turns: Count, avg_steps: Ratio, steps_wasted: Count, share_of_wasted_steps: Ratio, with_2plus_errors: Count, cause: CauseName>
+export type CauseSummaryRows = list<CauseSummaryRow>
+
+export def cause-table [rows: FeaturesRows]: nothing -> CauseSummaryRows {
+    let killedRows: FeaturesRows = ($rows | where reason == cancelled)
     if ($killedRows | is-empty) { return [] }
-    let wasted: int = ($killedRows.n | math sum)
+    let wasted: Count = ($killedRows.n | math sum)
     $killedRows
     | upsert cause {|row| cause-of $row }
     | group-by --to-table cause
@@ -578,7 +684,7 @@ export def cause-table [rows: table]: nothing -> table {
 
 # Every sealed turn with its real steps and its features (only the turns
 # that matched at least one step; dur_min is null where no duration exists).
-export def replay-rows [seals: table, steps: table, requests: table]: nothing -> table {
+export def replay-rows [seals: SealRows, steps: StepRows, requests: RequestRows]: nothing -> FeaturesRows {
     turns-of $seals
     | each {|turn|
         $turn
@@ -589,12 +695,15 @@ export def replay-rows [seals: table, steps: table, requests: table]: nothing ->
 }
 
 # The share of a cancelled turn's base rate, 0.0 when nothing matched.
-export def base-rate [killed: int, matched: int]: nothing -> float {
+export def base-rate [killed: Count, matched: Count]: nothing -> Ratio {
     if $matched == 0 { 0.0 } else { $killed / $matched }
 }
 
 # Table A: where the cancel lands (the step count of the cancelled turns).
-export def cancel-landing [rows: table, killedN: int]: nothing -> table {
+export type LandingRow = record<bucket: BucketName, cancelled: Count, share_pct: Ratio>
+export type LandingRows = list<LandingRow>
+
+export def cancel-landing [rows: FeaturesRows, killedN: Count]: nothing -> LandingRows {
     $rows | where reason == cancelled
     | upsert bucket {|row| bucket-of $row.n }
     | group-by --to-table bucket | update items {|group| $group.items | length } | rename bucket cancelled

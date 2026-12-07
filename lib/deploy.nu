@@ -8,17 +8,51 @@
 # files) live at the edge of the script that calls them. Consumers import it
 # with one absolute line:
 #   use /Users/lattenero/Scripts/lib/deploy.nu *
+#
+# aliases: strict
 
 # The announce rung lives in nushell-fp (single source, audit wave 6): the
 # 10/11 lesson (a null param is a PARSE error) and the silent-by-design law
 # ride that module. Imported here so `announce` keeps the same call.
 use /Users/lattenero/Scripts/nushell-fp/mods/telegram.nu send-telegram
 
-export def log [msg: string]: nothing -> nothing {
+export type MessageText = string
+export type HtmlText = string
+export type LabelName = string
+export type RepoPath = string
+export type HomePath = path
+export type PlistPath = path
+export type PathText = string
+export type DirText = string
+export type BaseText = string
+export type StablePath = path
+export type RenderedText = string
+export type UserId = string
+export type TimeoutMs = int
+export type SinceMs = int
+export type ModifiedNs = int
+export type Deadline = duration
+export type Count = int
+export type LineText = string
+export type Lines = list<LineText>
+export type OkFlag = bool
+export type SeenFlag = bool
+export type JobId = int
+export type ExitCode = int
+export type StdoutText = string
+export type StderrText = string
+
+# The one `complete` record the launchctl edges read.
+export type RunRecord = record<exit_code: ExitCode, stdout: StdoutText, stderr: StderrText>
+
+# The `watch` event the two wait helpers classify: a path is all they read.
+export type WatchEvent = record<path: PathText>
+
+export def log [msg: MessageText]: nothing -> nothing {
     print $"[deploy] ($msg)"
 }
 
-export def step [msg: string]: nothing -> nothing {
+export def step [msg: MessageText]: nothing -> nothing {
     print $"\n==> ($msg)"
 }
 
@@ -28,37 +62,42 @@ export def step [msg: string]: nothing -> nothing {
 # the phone must never sit blind through a build (measured 4/11 — the owner
 # read silence for minutes). NOT hooked into `step`: the recorder's and the
 # comparator's deploys use step too and must not speak.
-export def announce [text: string]: nothing -> nothing {
+export def announce [text: MessageText]: nothing -> nothing {
     send-telegram $text
 }
 
 # THE LOUD VOICE (the owner's order, 10/11: «al finalizar cada script un
 # aviso bien llamativo»): HTML bold so the END of a deploy (and every
 # failure) cannot be skimmed past in the chat. Same never-breaks contract.
-export def announce-loud [html: string]: nothing -> nothing {
+export def announce-loud [html: HtmlText]: nothing -> nothing {
     send-telegram --html $html
 }
 
-export def die [msg: string]: nothing -> nothing {
+export def die [msg: MessageText]: nothing -> nothing {
     print -e $"✗ ($msg)"
     exit 1
 }
 
-export def user-id []: nothing -> string {
+export def user-id []: nothing -> UserId {
     (^id -u | str trim)
 }
 
-export def agent-loaded [label: string]: nothing -> bool {
-    let r: record = (do { ^launchctl print $"gui/(user-id)/($label)" } | complete)
+export def agent-loaded [label: LabelName]: nothing -> OkFlag {
+    let r: RunRecord = (do { ^launchctl print $"gui/(user-id)/($label)" } | complete)
     $r.exit_code == 0
 }
 
-export def bootout-agent [label: string]: nothing -> nothing {
+# The one bootout attempt, and its honest warning.
+def bootout-once [label: LabelName]: nothing -> nothing {
+    let r: RunRecord = (do { ^launchctl bootout $"gui/(user-id)/($label)" } | complete)
+    if $r.exit_code != 0 {
+        print -e $"⚠ bootout ($label) failed: ($r.stderr | str trim)"
+    }
+}
+
+export def bootout-agent [label: LabelName]: nothing -> nothing {
     if (agent-loaded $label) {
-        let r: record = (do { ^launchctl bootout $"gui/(user-id)/($label)" } | complete)
-        if $r.exit_code != 0 {
-            print -e $"⚠ bootout ($label) failed: ($r.stderr | str trim)"
-        }
+        bootout-once $label
     }
 }
 
@@ -66,35 +105,39 @@ export def bootout-agent [label: string]: nothing -> nothing {
 # Python healer left com.zcode.bot-healer there). bootstrap then answers
 # error 5 — "Input/output error", a lie about the cause — until the label
 # is enabled. Enabling a label we own is idempotent and safe.
-export def enable-agent [label: string]: nothing -> nothing {
-    let r: record = (do { ^launchctl enable $"gui/(user-id)/($label)" } | complete)
+export def enable-agent [label: LabelName]: nothing -> nothing {
+    let r: RunRecord = (do { ^launchctl enable $"gui/(user-id)/($label)" } | complete)
     if $r.exit_code != 0 {
         print -e $"⚠ launchctl enable ($label) failed: ($r.stderr | str trim)"
     }
+}
+
+# The one bootstrap attempt against a rendered plist.
+def bootstrap-once [dst: PlistPath]: nothing -> RunRecord {
+    (do { ^launchctl bootstrap $"gui/(user-id)" $dst } | complete)
 }
 
 # Render the repo's <label>.plist (the __HOME__ placeholder) into
 # ~/Library/LaunchAgents and (re)bootstrap it. bootout's teardown races
 # the bootstrap (measured: error 5, "Input/output error"), so retry once
 # after a beat — the same fix the bash deploy earned the hard way.
-export def bootstrap-agent [repo: string, label: string]: nothing -> nothing {
-    let home: path = $nu.home-dir
-    let src: path = ($repo | path join "scripts" $"($label).plist")
-    let dst: path = ($home | path join "Library/LaunchAgents" $"($label).plist")
+export def bootstrap-agent [repo: RepoPath, label: LabelName]: nothing -> nothing {
+    let home: HomePath = $nu.home-dir
+    let src: PlistPath = ($repo | path join "scripts" $"($label).plist")
+    let dst: PlistPath = ($home | path join "Library/LaunchAgents" $"($label).plist")
     if not (($src | path type) == "file") {
         die $"missing plist: ($src)"
     }
-    let rendered: string = (open --raw $src | str replace --all "__HOME__" $home)
+    let rendered: RenderedText = (open --raw $src | str replace --all "__HOME__" $home)
     $rendered | save -f $dst
     bootout-agent $label
     enable-agent $label
-    let first: record = (do { ^launchctl bootstrap $"gui/(user-id)" $dst } | complete)
-    if $first.exit_code != 0 {
-        sleep 2sec
-        let second: record = (do { ^launchctl bootstrap $"gui/(user-id)" $dst } | complete)
-        if $second.exit_code != 0 {
-            die $"launchctl bootstrap ($label) failed: ($second.stderr | str trim)"
-        }
+    let first: RunRecord = (bootstrap-once $dst)
+    if $first.exit_code == 0 { return }
+    sleep 2sec
+    let second: RunRecord = (bootstrap-once $dst)
+    if $second.exit_code != 0 {
+        die $"launchctl bootstrap ($label) failed: ($second.stderr | str trim)"
     }
 }
 
@@ -108,29 +151,25 @@ export def bootstrap-agent [repo: string, label: string]: nothing -> nothing {
 # path (/private/tmp on macOS), so a basename glob filters every event out.
 # The post-timeout re-check covers the pre-watch race and the
 # just-past-deadline case.
-export def wait-for-path [path: string, timeout_ms: int]: nothing -> bool {
-    if (($path | path type) == null) {
-        let dir: string = ($path | path dirname)
-        let base: string = ($path | path basename)
-        let p: string = $path
-        let watcher: int = (job spawn {
-            watch $dir
-            | each {|ev|
-                if (($ev.path | path basename) == $base) {
-                    if (($p | path type) != null) { 'found' | job send 0 }
-                }
-            }
-            | ignore
-        })
-        let seen: bool = (try { job recv --timeout ($timeout_ms * 1ms); true } catch { false })
-        try { job kill $watcher } catch { }
-        ($seen or (($path | path type) != null))
-    } else {
-        true
-    }
+export def wait-for-path [path: PathText, timeout_ms: TimeoutMs]: nothing -> OkFlag {
+    if (($path | path type) != null) { return true }
+    let dir: DirText = ($path | path dirname)
+    let base: BaseText = ($path | path basename)
+    let p: PathText = $path
+    let watcher: JobId = (job spawn {
+        watch $dir
+        | each {|ev|
+            # both halves are read-only: a syscall per event, never a side effect
+            if ((($ev.path | path basename) == $base) and (($p | path type) != null)) { 'found' | job send 0 }
+        }
+        | ignore
+    })
+    let seen: SeenFlag = (try { job recv --timeout ($timeout_ms * 1ms); true } catch { false })
+    try { job kill $watcher } catch { }
+    ($seen or (($path | path type) != null))
 }
 
-export def tail-lines [path: string, count: int]: nothing -> list<string> {
+export def tail-lines [path: PathText, count: Count]: nothing -> Lines {
     if (($path | path type) != "file") {
         return []
     }
@@ -141,14 +180,14 @@ export def tail-lines [path: string, count: int]: nothing -> list<string> {
 # deploy's start. Mere existence false-passed a daemon that never booted
 # (bot 2/11) and a log from a previous run (whatsapp 22/11) — freshness is
 # the whole question.
-export def fresh? [path: path, since: int]: nothing -> bool {
+export def fresh? [path: StablePath, since: SinceMs]: nothing -> OkFlag {
     if (($path | path type) != "file") { return false }
-    let modified: int = (ls -l $path | get 0.modified | into int)
+    let modified: ModifiedNs = (ls -l $path | get 0.modified | into int)
     $modified >= ($since * 1_000_000_000)
 }
 
 # The arming predicate: a FRESH heartbeat + zconn state present.
-export def armed? [hb: path, zconn: path, since: int]: nothing -> bool {
+export def armed? [hb: StablePath, zconn: StablePath, since: SinceMs]: nothing -> OkFlag {
     (fresh? $hb $since) and (($zconn | path type) == "file")
 }
 
@@ -157,10 +196,10 @@ export def armed? [hb: path, zconn: path, since: int]: nothing -> bool {
 # once (pre-watch race + a write landing just past the deadline). Basename
 # filter in the each — `--glob` matches the resolved absolute path and
 # filters everything out (measured 13/11).
-export def wait-fresh [path: path, since: int, deadline: duration]: nothing -> bool {
-    let dir: string = ($path | path dirname)
-    let base: string = ($path | path basename)
-    let watcher: int = (job spawn {
+export def wait-fresh [path: StablePath, since: SinceMs, deadline: Deadline]: nothing -> OkFlag {
+    let dir: DirText = ($path | path dirname)
+    let base: BaseText = ($path | path basename)
+    let watcher: JobId = (job spawn {
         watch $dir
         | each {|ev|
             if (($ev.path | path basename) == $base) and (fresh? $path $since) {
@@ -169,7 +208,7 @@ export def wait-fresh [path: path, since: int, deadline: duration]: nothing -> b
         }
         | ignore
     })
-    let ok: bool = (try {
+    let ok: SeenFlag = (try {
         job recv --timeout $deadline
         true
     } catch {
@@ -179,27 +218,32 @@ export def wait-fresh [path: path, since: int, deadline: duration]: nothing -> b
     $ok
 }
 
+# One basename hit that is also armed: the guard return keeps the two
+# conditions flat (the nested-if law) and keeps `armed?` off unrelated events.
+def armed-event? [ev: WatchEvent, base: BaseText, hb: StablePath, zconn: StablePath, since: SinceMs]: nothing -> OkFlag {
+    if (($ev.path | path basename) != $base) { return false }
+    armed? $hb $zconn $since
+}
+
 # Event-driven arming wait (the waiting law): `watch` on the state dir wakes
 # us the moment the heartbeat is born or touched; `job recv --timeout` is the
 # deadline. The catch re-checks one last time (covers the pre-watch race and
 # a heartbeat landing just past the deadline). Basename filter in the each —
 # `--glob` matches the resolved absolute path and filters everything out
 # (measured 13/11).
-export def wait-armed [hb: path, zconn: path, since: int, deadline: duration]: nothing -> bool {
-    let dir: string = ($hb | path dirname)
-    let base: string = ($hb | path basename)
-    let watcher: int = (job spawn {
+export def wait-armed [hb: StablePath, zconn: StablePath, since: SinceMs, deadline: Deadline]: nothing -> OkFlag {
+    let dir: DirText = ($hb | path dirname)
+    let base: BaseText = ($hb | path basename)
+    let watcher: JobId = (job spawn {
         watch $dir
         | each {|ev|
-            if ($ev.path | path basename) == $base {
-                if (armed? $hb $zconn $since) {
-                    'armed' | job send 0
-                }
+            if (armed-event? $ev $base $hb $zconn $since) {
+                'armed' | job send 0
             }
         }
         | ignore
     })
-    let ok: bool = (try {
+    let ok: SeenFlag = (try {
         job recv --timeout $deadline
         true
     } catch {

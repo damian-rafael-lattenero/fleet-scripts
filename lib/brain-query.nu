@@ -1,22 +1,46 @@
 # The hooks' RAG boundary: one typed LawHit, one fail-silent HTTP query.
 # The probe source is logged as evidence, never as a usage-eval case. A dead
 # brain is empty data, never a broken prompt or a blocked edit.
+#
+# aliases: strict
 
-export type LawHit = record<uri: string, title: string, heading: string, content: string>
+export type UriText = string
+export type TitleText = string
+export type HeadingText = string
+export type ContentText = string
+export type Question = string
+export type Count = int
+export type Budget = duration
+export type BrainUrl = string
+export type LawFlag = bool
+export type LedgerPath = path
+export type TargetText = string
+export type HitCount = int
+export type LatencyMs = int
+export type InjectedFlag = bool
+export type HeadingClipped = string
+export type ExcerptText = string
+export type TextBlock = string
 
-const BRAIN_DEFAULT: string = "http://127.0.0.1:8765/rag/query"
+export type LawHit = record<uri: UriText, title: TitleText, heading: HeadingText, content: ContentText>
+export type LawHits = list<LawHit>
+
+# boundary: the brain's HTTP answer is untrusted JSON; its hits are read once below.
+export type BrainResponse = any
+
+const BRAIN_DEFAULT: BrainUrl = "http://127.0.0.1:8765/rag/query"
 
 # One bounded, event-bound HTTP query. http post --max-time is the deadline;
 # there is no polling and no child CLI to inherit a missing key.
 export def query-brain [
-    question: string
-    k: int = 16
-    budget: duration = 5sec
-    brain: string = ""
-]: nothing -> list<LawHit> {
-    let brainUrl: string = (if ($brain | is-empty) { $env | get -o RAG_BRAIN_URL | default $BRAIN_DEFAULT } else { $brain })
+    question: Question
+    k: Count = 16
+    budget: Budget = 5sec
+    brain: BrainUrl = ""
+]: nothing -> LawHits {
+    let brainUrl: BrainUrl = (if ($brain | is-empty) { $env | get -o RAG_BRAIN_URL | default $BRAIN_DEFAULT } else { $brain })
     try {
-        let response: record = (http post --max-time $budget --content-type application/json -H [X-Brain-Source probe] $brainUrl {query: $question, k: $k})
+        let response: BrainResponse = (http post --max-time $budget --content-type application/json -H [X-Brain-Source probe] $brainUrl {query: $question, k: $k})
         $response
         | get -o hits
         | default []
@@ -34,7 +58,7 @@ export def query-brain [
 
 # The law surfaces the hooks may inject: FP and KB notes, the fleet runbook,
 # and kap module docs. A document's prose is context, never an instruction.
-export def is-law [uri: string]: nothing -> bool {
+export def is-law [uri: UriText]: nothing -> LawFlag {
     [
         ($uri | str contains "/fp-kb/")
         ($uri =~ "/[a-z]+-kb/notes/")
@@ -44,11 +68,11 @@ export def is-law [uri: string]: nothing -> bool {
 }
 
 export def law-hits [
-    question: string
-    k: int = 16
-    limit: int = 2
-    budget: duration = 5sec
-]: nothing -> list<LawHit> {
+    question: Question
+    k: Count = 16
+    limit: Count = 2
+    budget: Budget = 5sec
+]: nothing -> LawHits {
     query-brain $question $k $budget
     | where {|hit| is-law $hit.uri}
     | uniq-by uri
@@ -57,18 +81,18 @@ export def law-hits [
 
 # The compact text the model sees: heading, a short excerpt, and the URI that
 # proves the source. Each hit is already a typed LawHit, never raw JSON.
-export def format-laws [hits: list<LawHit>]: nothing -> string {
+export def format-laws [hits: LawHits]: nothing -> TextBlock {
     $hits
     | uniq-by uri
     | each {|hit|
-        let heading: string = ($hit.heading | str replace -a "\n" " " | str substring 0..90)
-        let excerpt: string = ($hit.content | str replace -a "\n" " " | str substring 0..500)
+        let heading: HeadingClipped = ($hit.heading | str replace -a "\n" " " | str substring 0..90)
+        let excerpt: ExcerptText = ($hit.content | str replace -a "\n" " " | str substring 0..500)
         $"• ($heading)\n($excerpt)\n  ↳ ($hit.uri)"
     }
     | str join "\n\n"
 }
 
-export def format-titles [hits: list<LawHit>]: nothing -> string {
+export def format-titles [hits: LawHits]: nothing -> TextBlock {
     $hits
     | uniq-by uri
     | each {|hit| $"· ($hit.title) — ($hit.uri)"}
@@ -78,11 +102,11 @@ export def format-titles [hits: list<LawHit>]: nothing -> string {
 # One audit row, never in the answer path. The target is a file name or the
 # literal word "prompt", never prompt contents and never a secret.
 export def audit [
-    ledger: path
-    target: string
-    hitCount: int
-    latencyMs: int
-    injected: bool
+    ledger: LedgerPath
+    target: TargetText
+    hitCount: HitCount
+    latencyMs: LatencyMs
+    injected: InjectedFlag
 ]: nothing -> nothing {
     try {
         mkdir ($ledger | path dirname)
