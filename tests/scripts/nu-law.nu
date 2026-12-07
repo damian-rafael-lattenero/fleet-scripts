@@ -1,0 +1,175 @@
+# nu-law unit: the hook's pure verdicts — the strict/loose marker, the typing
+# gate (hyphen, sleep, def shape), the alias classification table and its
+# precedence, the regex lint with HIGH/MEDIUM ordering, and the English law's
+# comment scanner. The whole-file Edit path and the live ledger are covered by
+# nu-law-strict and denial-ledger.
+#
+# aliases: strict
+# kind: unit
+use std/assert
+
+type SelfPath = path
+type TestText = string
+type TestFlag = bool
+type TestLines = list<TestText>
+type FixtureBody = string
+type GateRule = string
+type Finding = record<line: int, name: TestText, type: TestText, kind: TestText>
+type Verdict = record<deny: bool, rule: TestText, message: TestText, warnings: list<TestText>>
+
+const SELF: SelfPath = (path self)
+
+def rule-of [verdict: Verdict]: nothing -> GateRule {
+    $verdict.rule
+}
+
+def verdict-deny [verdict: Verdict]: nothing -> TestFlag {
+    $verdict.deny
+}
+
+def verdict-clean [verdict: Verdict]: nothing -> TestFlag {
+    ($verdict.deny == false) and ($verdict.warnings | is-empty)
+}
+
+def core-suite []: nothing -> nothing {
+    source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'hooks' 'nu-law.nu')
+
+    # ── strict-marker?: the loose opt-out is one standalone line ──────────
+    assert equal (strict-marker? '') true 'a file with no marker is strict'
+    assert equal (strict-marker? '# aliases: loose') false 'the standalone marker opts out'
+    assert equal (strict-marker? '   # aliases: loose   ') false 'surrounding spaces do not weaken the marker'
+    assert equal (strict-marker? '# aliases: loose is the opt-out') true 'prose around the marker is not the marker'
+    assert equal (strict-marker? "print '# aliases: loose'") true 'a quoted marker is not a line of its own'
+    assert equal (strict-marker? '# aliases: strict') true 'the strict marker is strict'
+
+    # ── the sleep law: 10 s is the floor ────────────────────────────────
+    let short: FixtureBody = ('sl' + 'eep 9.9sec')
+    let long: FixtureBody = ('sl' + 'eep 10sec')
+    let minutes: FixtureBody = ('sl' + 'eep 2min')
+    let hours: FixtureBody = ('sl' + 'eep 1h')
+    let bare: FixtureBody = ('sl' + 'eep 10')
+    assert equal (long-sleep $short) '' 'just under ten seconds stays legal'
+    assert equal (long-sleep $long) '10sec' 'ten seconds is the forbidden floor'
+    assert equal (long-sleep $minutes) '2min' 'minutes are scaled into seconds'
+    assert equal (long-sleep $hours) '1h' 'hours are scaled into seconds'
+    assert equal (long-sleep $bare) '10' 'a unitless sleep is seconds'
+
+    # ── typing-verdict: deny first, then warn on the soft debts ────────
+    let hyphen: FixtureBody = 'let my-var = 1'
+    assert equal (rule-of (typing-verdict '/tmp/x.nu' $hyphen)) 'hyphenated-variable' 'hyphens are not variable names'
+    let sleepy: FixtureBody = ('sl' + 'eep 20sec')
+    assert equal (rule-of (typing-verdict '/tmp/x.nu' $sleepy)) 'blind-sleep' 'a blind long sleep denies the write'
+    let bareDef: FixtureBody = ('de' + 'f g [] { 2 }')
+    assert equal (rule-of (typing-verdict '/tmp/x.nu' $bareDef)) 'def-without-signature' 'a def without an IO signature denies'
+    let untypedDef: FixtureBody = ('de' + 'f h [a b]: nothing -> nothing { }')
+    assert equal (rule-of (typing-verdict '/tmp/x.nu' $untypedDef)) 'untyped-params' 'bare params deny'
+    let openDef: FixtureBody = ('def pa' + 'ir [')
+    assert equal (verdict-deny (typing-verdict '/tmp/x.nu' $openDef)) false 'an unfinished header is not judged yet'
+    let clean: FixtureBody = 'let n: Count = 1'
+    assert equal (verdict-clean (typing-verdict '/tmp/x.nu' $clean)) true 'a typed binding with no debt passes'
+    let soft: FixtureBody = 'let x = 1'
+    let softVerdict: Verdict = (typing-verdict '/tmp/x.nu' $soft)
+    assert equal $softVerdict.deny false 'an untyped binding teaches, never denies'
+    assert equal ($softVerdict.warnings | length) 1 'one advisory block for one soft debt'
+    assert ($softVerdict.warnings.0 | str contains 'untyped bindings') 'the advisory names the debt'
+
+    # ── annotation-finding: the classification table ───────────────────
+    assert equal (annotation-finding 7 'x' 'any' true).kind 'weak' 'any is always weak'
+    assert equal (annotation-finding 7 'x' ' any ' true).kind 'weak' 'the type is trimmed first'
+    assert equal (annotation-finding 7 'x' 'record<a: int>' true).kind 'record' 'an inline record is a record finding'
+    assert equal (annotation-finding 7 'x' 'table<a: int>' true).kind 'record' 'an inline table is a record finding'
+    assert equal (annotation-finding 7 'x' 'list' true).kind 'weak' 'a bare list is weak'
+    assert equal (annotation-finding 7 'x' 'list<string>' true).kind 'scalar' 'a shaped list is a scalar annotation'
+    assert equal (annotation-finding 7 'x' 'string' true).kind 'scalar' 'a raw scalar needs an alias'
+    assert equal (annotation-finding 7 'x' 'string' false).kind '' 'the loose opt-out allows raw scalars'
+    assert equal (annotation-finding 7 'x' 'any' false).kind 'weak' 'any stays weak even when loose'
+    assert equal (annotation-finding 7 'x' 'record<a: int>' false).kind 'record' 'records stay named even when loose'
+    assert equal (annotation-finding 7 'x' 'nothing' true).kind '' 'nothing is not a scalar'
+    assert equal (annotation-finding 7 'x' 'Name' true).kind '' 'an alias is the fix'
+    assert equal (annotation-finding 7 'x' '' true).kind '' 'an absent type is not a finding'
+
+    # ── alias-verdict: weak > record > nested > scalar ─────────────────
+    let weakFirst: FixtureBody = ([
+        'let a: any = 1'
+        'let b: record<a: int> = {a: 1}'
+    ] | str join (char nl))
+    assert equal (rule-of (alias-verdict $weakFirst)) 'weak-type' 'weak beats record in the precedence'
+    let recordOnly: FixtureBody = 'let r: record<a: int> = {a: 1}'
+    assert equal (rule-of (alias-verdict $recordOnly)) 'record-without-alias' 'an inline record names its shape'
+    let nested: FixtureBody = 'type Event = record<data: record<a: int>>'
+    assert equal (rule-of (alias-verdict $nested)) 'nested-record' 'a nested record alias denies'
+    let scalar: FixtureBody = 'let n: string = "x"'
+    assert equal (rule-of (alias-verdict $scalar)) 'scalar-without-alias' 'a raw scalar denies under strict'
+    let loose: FixtureBody = ([
+        '# aliases: loose'
+        'let n: string = "x"'
+    ] | str join (char nl))
+    assert equal (verdict-clean (alias-verdict $loose)) true 'the loose opt-out allows legacy scalars'
+    let boundary: FixtureBody = ([
+        '# boundary: untrusted JSON'
+        'type JsonShape = any'
+    ] | str join (char nl))
+    assert equal (verdict-clean (alias-verdict $boundary)) true 'a documented boundary alias may be any'
+    let badAlias: FixtureBody = 'type Bad = any'
+    assert equal (rule-of (alias-verdict $badAlias)) 'weak-type' 'an alias to any is weak'
+    let unshaped: FixtureBody = 'type Rows = list'
+    assert equal (rule-of (alias-verdict $unshaped)) 'record-without-alias' 'an unshaped list alias denies'
+    let aliased: FixtureBody = ([
+        'type Name = string'
+        'let n: Name = "x"'
+    ] | str join (char nl))
+    assert equal (verdict-clean (alias-verdict $aliased)) true 'a named alias is the clean path'
+
+    # ── regex-verdict: HIGH denies, MEDIUM/LOW advise ──────────────────
+    let orphan: FixtureBody = (['if $a { 1 }' 'else { 2 }'] | str join (char nl))
+    assert equal (rule-of (regex-verdict $orphan)) 'orphaned-branch' 'a line-opening else denies'
+    let oneChain: FixtureBody = ('} else ' + 'if $a { 1 }')
+    let one: Verdict = (regex-verdict $oneChain)
+    assert equal $one.deny false 'one else-if is not a chain'
+    assert equal $one.warnings [] 'one else-if is below the chain threshold'
+    let twoChains: FixtureBody = ([
+        ('} else ' + 'if $a { 1 }')
+        ('} else ' + 'if $b { 2 }')
+    ] | str join (char nl))
+    assert equal (rule-of (regex-verdict $twoChains)) 'dispatch-chain' 'two else-ifs are a dispatch chain'
+    let lastOne: FixtureBody = ('$xs | last' + ' 1')
+    let lastVerdict: Verdict = (regex-verdict $lastOne)
+    assert equal $lastVerdict.deny false 'last-one is advisory'
+    assert ($lastVerdict.warnings | any {|w| $w | str contains 'last-one' }) 'last-one is named'
+    let downcase: FixtureBody = ('str down' + 'case')
+    let downVerdict: Verdict = (regex-verdict $downcase)
+    assert equal $downVerdict.deny false 'the deprecated command only advises'
+    assert ($downVerdict.warnings | any {|w| $w | str contains 'downcase' }) 'the deprecated command is named'
+    let precedence: FixtureBody = ([
+        'if $a { 1 }'
+        'else { 2 }'
+        ('$xs | last' + ' 1')
+    ] | str join (char nl))
+    assert equal (rule-of (regex-verdict $precedence)) 'orphaned-branch' 'HIGH outranks MEDIUM'
+    assert equal (verdict-clean (regex-verdict 'print 1')) true 'clean code produces no warning'
+
+    # ── the English law: comments only, known extensions only ──────────
+    let source: FixtureBody = ([
+        '# esto es para el parser'
+        'let file = 1'
+        '// archivo nuevo'
+        'print "para el parser"'
+    ] | str join (char nl))
+    let spanish: TestLines = (spanish-comment-lines $source)
+    assert equal ($spanish | length) 2 'comments are read; code and strings are not'
+    assert equal $spanish.0 '# esto es para el parser' 'the hash comment is kept in order'
+    assert equal $spanish.1 '// archivo nuevo' 'the slash comment is kept in order'
+    assert equal (spanish-comment-lines '# the file is for the parser') [] 'English prose is silent'
+
+    let warned: TestLines = (english-warnings '/x/a.nu' '# esto es para el parser')
+    assert equal ($warned | length) 1 'a Spanish comment in a source warns'
+    assert ($warned.0 | str contains 'English law') 'the advisory names the law'
+    assert ($warned.0 | str contains 'a.nu') 'the advisory names the file'
+    assert ($warned.0 | str contains 'ALL work output is English') 'the advisory states the maxim'
+    assert equal (english-warnings '/x/a.txt' '# esto es para el parser') [] 'an unknown extension is not judged'
+    assert equal (english-warnings '/x/a.kt' '# the comment is English') [] 'an English source is silent'
+    assert equal ((english-warnings '/x/a.md' '# archivo') | length) 1 'markdown is a judged source'
+}
+
+core-suite
+print 'nu-law core ok — marker, typing, alias table, regex precedence and English law hold'

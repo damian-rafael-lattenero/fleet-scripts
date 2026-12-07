@@ -114,7 +114,7 @@ def log-denial [log: LogPath, sid: SessionId, hook: HookName, rule: RuleName, la
 # REACTIVE LAW: blind sleep >= 10s is forbidden (poll-less: job spawn/send/recv --timeout, or watch).
 # Short sleeps (< 10s) stay legal as measured retry-gaps (e.g. the launchd bootout->bootstrap 2s race gap).
 # pure
-def long-sleep [cmd: CommandText]: nothing -> Offender {
+export def long-sleep [cmd: CommandText]: nothing -> Offender {
   let matches: SleepMatches = ($cmd | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b')
   let offender: Offender = ($matches
     | where {|mm|
@@ -162,7 +162,7 @@ def long-declared [p: AnyPath]: nothing -> DeclaredFlag {
 # whose header declares it, or a foreign pattern no script can carry. Anchored
 # at the command HEAD, so `rg deploy-all.nu` is a search, not a run.
 # effect: filesystem — the declared-long header check
-def long-reason [cmd: CommandText]: nothing -> ScriptText {
+export def long-reason [cmd: CommandText]: nothing -> ScriptText {
   let head: HeadText = ($cmd | str trim)
   let fv: VerbText = ($head | parse -r '^fleet\s+(?<v>[a-z][a-z0-9-]*)' | get -o 0.v | default '')
   if ($fv | is-not-empty) and (long-declared ($SCRIPTS_DIR | path join $"($fv).nu")) {
@@ -197,7 +197,7 @@ def long-reason [cmd: CommandText]: nothing -> ScriptText {
 # the parser cannot teach, then the bash habits that are never valid nushell.
 # Each closure takes the command as its argument.
 # pure
-def deny-rules []: nothing -> DenyRules {
+export def deny-rules []: nothing -> DenyRules {
   [
     {name: 'bash-escape'
      when: {|c: string| $c =~ '\b(bash|zsh)\s+-c\b' or $c =~ '(^|[;&|])\s*\^?sh\s+-c\b' }
@@ -259,7 +259,7 @@ def deny-rules []: nothing -> DenyRules {
 # NOT the last statement is synchronization by duration — warn with the
 # event-bound recipe.
 # pure
-def warn-rules []: nothing -> WarnRules {
+export def warn-rules []: nothing -> WarnRules {
   [
     {name: 'sleep-sync'
      when: {|c: string|
@@ -273,7 +273,7 @@ def warn-rules []: nothing -> WarnRules {
 
 # double-quoted payload WITHOUT double backslash (unescape order is untractable; that case fails loud and gets fixed by hand)
 # effect: filesystem — writes the payload to a unique temp script
-def transform-inline [cmd: CommandText]: nothing -> Transform {
+export def transform-inline [cmd: CommandText]: nothing -> Transform {
   let m: PayloadText = ($cmd | parse -r '(?s)^\s*nu\s+(?:-c|--commands)\s+"(?<payload>.+)"\s*$' | get -o 0.payload | default '')
   # The WHOLE command must be exactly ONE payload: the greedy .+ slices a
   # compound `nu -c "x" ; other "y"` to the LAST quote, and the gate would
