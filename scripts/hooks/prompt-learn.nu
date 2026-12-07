@@ -25,6 +25,8 @@ export type SessionId = string
 export type WorkspaceText = string
 export type Description = string
 export type Chars = int
+export type TapFlag = bool
+export type TeachFlag = bool
 export type EpochMs = int
 export type Timestamp = string
 export type EventId = string
@@ -54,6 +56,21 @@ const TAP: TapPath = '/Users/lattenero/.zcode/diff-ask/turn-events.jsonl'
 const SELF: SelfPath = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
+# pure: the diff-ask tap's prompt cap — the tap slice is exclusive of the cap
+export def capped-prompt [prompt: PromptText, cap: PromptCap]: nothing -> PromptText {
+  $prompt | str substring 0..<$cap
+}
+
+# pure: every non-empty prompt reaches the diff-ask turn index
+export def taps? [prompt: PromptText]: nothing -> TapFlag {
+  ($prompt | str trim | str length) > 0
+}
+
+# pure: a prompt under 12 trimmed chars teaches the brain nothing
+export def teaches? [prompt: PromptText]: nothing -> TeachFlag {
+  ($prompt | str trim | str length) >= 12
+}
+
 # effect: filesystem, random, date, trace — one prompt, two journals
 def learn [payload: HookPayload]: nothing -> nothing {
   let prompt: PromptText = ($payload | get -o prompt | default '')
@@ -64,19 +81,19 @@ def learn [payload: HookPayload]: nothing -> nothing {
   let now: EpochMs = (date now | into int) // 1_000_000 # epoch ms — into int is ns
   # The diff-ask tap: every non-empty prompt, whatever its length (the old
   # turn-tap wrote this line for every prompt).
-  if ($prompt | str trim | str length) > 0 {
+  if (taps? $prompt) {
     let tapEvt: TapEvent = {
       type: 'prompt'
       sid: $sid
       cwd: $ws
-      prompt: ($prompt | str substring 0..<$PROMPT_CAP)
+      prompt: (capped-prompt $prompt $PROMPT_CAP)
       reply: ''
       at: (date now | date to-timezone UTC | format date '%Y-%m-%dT%H:%M:%S%.3fZ')
     }
     (($tapEvt | to json -r) + (char newline)) | save --append $TAP
     trace-event $sid 'prompt-learn' 'tap' 'diff-ask' --chars ($prompt | str length) --text 'prompt forwarded to the diff-ask turn index'
   }
-  if $chars < 12 {
+  if not (teaches? $prompt) {
     let skip: SkipLog = {at: $now, sid: $sid, chars: $chars, published: false, why: 'too short to teach'}
     (($skip | to json -r) + (char newline)) | save --append $LOG
     trace-event $sid 'prompt-learn' 'skip' 'bus' --chars $chars --text 'too short to teach'
