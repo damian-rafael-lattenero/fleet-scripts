@@ -11,24 +11,33 @@
 #
 #   fleet brain-gaps            the actionable rows, ranked: corpus_gap first
 #   fleet brain-gaps --json     the same rows as a record (the phone's leg)
-
+#
+# aliases: strict
 use ../lib/brain-gaps.nu *
 
-const ARTIFACT: path = "/Users/lattenero/Projects/agent-brain/evals/artifacts/latest-doctor.json"
+export type ArtifactPath = path
+export type GapRows = list<GapRow>
+export type FailedCount = int
+export type GradedCount = int
+
+# boundary: another repo's latest-doctor.json is untrusted JSON; only failedTotal, gradedTotal, windowDays and the cases are read, and the rows are parsed once by the lib.
+export type DoctorReport = any
+
+const ARTIFACT: ArtifactPath = "/Users/lattenero/Projects/agent-brain/evals/artifacts/latest-doctor.json"
 
 def main [--json]: nothing -> nothing {
     if not ($ARTIFACT | path exists) {
         print -e $"brain-gaps: no ($ARTIFACT) — run `fleet brain-doctor` first"
         exit 2
     }
-    let report: record = (open $ARTIFACT)
-    let rows: list<GapRow> = (actionable-rows $report)
+    let report: DoctorReport = (open $ARTIFACT)
+    let rows: GapRows = (actionable-rows $report)
     if $json {
         print ($rows | to json)
         return
     }
-    let failed: int = ($report.failedTotal? | default 0)
-    let graded: int = ($report.gradedTotal? | default 0)
+    let failed: FailedCount = ($report.failedTotal? | default 0)
+    let graded: GradedCount = ($report.gradedTotal? | default 0)
     print $"corpus gaps — ($failed) failures / ($graded) graded in the ($report.windowDays? | default 7)d window"
     if ($rows | is-empty) {
         print "no actionable proposal — every diagnosed failure was unanswerable or unclassified"

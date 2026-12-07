@@ -45,16 +45,30 @@
 #   fleet deploy-all --dry-run    # the wave plan; no leg runs (verification)
 #   fleet deploy-all --fast       # same wave, the fork leg builds the .app only
 #   fleet deploy-all              # the real wave (owner's call, from Ghostty)
+#
+# aliases: strict
+
+use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
+# The shapes, the quote, the leg body, the wave plan and the status parse
+# ride lib/deploy-all.nu (tested). The union alias ("pnpm" | "gradle")
+# does NOT parse yet (measured) — the LEGS rows carry the kind discipline.
+use ../lib/deploy-all.nu *
 
 # long: 342 s measured (fork leg, 2026-12-05) — a cold build is 15-20 min
-const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
-const LOGDIR: string = "/tmp/deploy-all"
-const LOG_FILE: string = "/Users/lattenero/Library/Logs/deploy-all.log"
-use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
+const NU: NuBin = "/Users/lattenero/.local/bin/nu-nightly"
+const LOGDIR: LogDir = "/tmp/deploy-all"
+const LOG_FILE: LogFile = "/Users/lattenero/Library/Logs/deploy-all.log"
+
+export type LineText = string
+export type StartInstant = datetime
+export type DurationText = string
+export type ModeText = string
+export type StaleFiles = list<string>
+export type TailLines = list<string>
 
 # One voice for stdout AND the run log — the wave's own receipt must survive
 # the terminal that launched it (the fleet family's contract).
-def emit [line: string]: nothing -> nothing {
+def emit [line: LineText]: nothing -> nothing {
     emit-to $LOG_FILE $line
 }
 
@@ -68,7 +82,7 @@ use ../lib/deploy-all.nu *
 # alone; the gradle track CHAINS its legs inside one subshell — the journal
 # lock serialized them anyway, so the chain matches reality without the
 # contention.
-const LEGS: list<DeployLeg> = [
+const LEGS: DeployWave = [
     {name: "fork",     label: "Fork ZCode (build → --quit swap → reopen)", script: "/Users/lattenero/Projects/ZCode/scripts/build-install.nu", args: ["--quit"], kind: "pnpm"}
     {name: "brain",    label: "Agent-brain (installDist → restart → /ready)", script: "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu", args: [], kind: "gradle"}
     {name: "bot",      label: "Bot Kotlin ZCode mirror (build → install → relaunch)", script: "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu", args: [], kind: "gradle"}
@@ -78,28 +92,28 @@ const LEGS: list<DeployLeg> = [
 # The status file as a typed verdict — the format is OURS, so one named
 # parse (lib/status-parse); a missing or malformed file means the leg never
 # finished (code -1, the same sentinel the caller already speaks).
-def read-status [path: string]: nothing -> record<code: int, secs: int> {
+def read-status [path: LogPath]: nothing -> StatusRecord {
     if not ($path | path exists) { return {code: -1, secs: 0} }
     status-parse (open --raw $path)
 }
 
 # The wave. Prints every leg live; returns one verdict per leg in plan order.
-export def wave [legs: DeployWave, logdir: path, nu_bin: string]: nothing -> list<LegVerdict> {
+export def wave [legs: DeployWave, logdir: LogDir, nu_bin: NuBin]: nothing -> LegVerdicts {
     mkdir $logdir
-    let stale: list<string> = ($legs | each {|leg| [
+    let stale: StaleFiles = ($legs | each {|leg| [
         (($logdir | path join $"($leg.name).status") | into string)
         (($logdir | path join $"($leg.name).log") | into string)
     ] } | flatten)
     ^/bin/rm -f ...$stale
-    let body: string = (wave-body $legs $logdir $nu_bin $LOG_FILE)
+    let body: ShellText = (wave-body $legs $logdir $nu_bin $LOG_FILE)
     # `wait` is the rendezvous (no polling): it returns when every track is
     # done. `exit 0` keeps nu from raising on the last job's status — the
     # verdicts are the status files, not this shell's exit code.
     ^/bin/bash -c ($body + (char nl) + 'wait' + (char nl) + 'exit 0' + (char nl))
     $legs | each {|leg|
-        let log: string = (($logdir | path join $"($leg.name).log") | into string)
-        let v: record<code: int, secs: int> = (read-status (($logdir | path join $"($leg.name).status") | into string))
-        let tail: list<string> = (if ($log | path exists) { (open --raw $log | lines | last 10) } else { [] })
+        let log: LogPath = (($logdir | path join $"($leg.name).log") | into string)
+        let v: StatusRecord = (read-status (($logdir | path join $"($leg.name).status") | into string))
+        let tail: TailLines = (if ($log | path exists) { (open --raw $log | lines | last 10) } else { [] })
         {leg: $leg.name, ok: ($v.code == 0), code: $v.code, secs: $v.secs, log: $log, tail: $tail}
     }
 }
@@ -111,21 +125,21 @@ def main [--dry-run --fast]: nothing -> nothing {
     if $dry_run {
         emit $"🧪 dry-run — the wave plan, nothing runs:"
         for leg in $legs {
-            let args: string = ($leg.args | str join ' ')
+            let args: ArgText = ($leg.args | str join ' ')
             emit $"  ($leg.kind | fill -a left -w 7)($leg.name | fill -a left -w 9)($leg.label)"
             emit $"            ($NU) ($leg.script) ($args)"
         }
         emit $"  tracks: pnpm runs ALONE — gradle chains inside one track, the journal lock serializes them"
         return
     }
-    let fork_mode: string = (if $fast { " — fork --fast (app dir only)" } else { "" })
+    let fork_mode: ModeText = (if $fast { " — fork --fast (app dir only)" } else { "" })
     emit $"🚀 the parallel wave — 4 legs, live output \(fork + brain + bot + whatsapp; the cost is the MAX, not the sum\)($fork_mode)"
     emit $"   logs: ($LOGDIR)/<leg>.log — every line below is prefixed with its leg; the run log is ($LOG_FILE)"
-    let t0: datetime = (date now)
+    let t0: StartInstant = (date now)
     let wave: LegVerdicts = (wave $legs $LOGDIR $NU)
-    let total: string = ((date now) - $t0 | into string)
+    let total: DurationText = ((date now) - $t0 | into string)
     emit $"── wave finished in ($total) ──"
-    let failed: list<LegVerdict> = ($wave | where {|w| not $w.ok})
+    let failed: LegVerdicts = ($wave | where {|w| not $w.ok})
     for w in $wave {
         emit (verdict-line $w)
         if not $w.ok { $w.tail | each {|l| emit $"    ($l)"} }

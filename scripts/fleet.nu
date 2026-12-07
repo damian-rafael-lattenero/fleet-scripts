@@ -19,22 +19,32 @@
 # ABSOLUTE: a relative path would resolve from ~/.local/bin (the path as
 # invoked), not from this file — measured 24/11: `use ../lib/fleet.nu` died
 # with module-not-found through the link.
+#
+# aliases: strict
 use /Users/lattenero/Scripts/lib/fleet.nu *
 use /Users/lattenero/Scripts/lib/table-style.nu
 
-const SELF: path = (path self)
+export type SelfPath = path
+export type HubRoot = path
+export type ScriptFilePath = path
+export type ListingRow = record<name: string, kind: string, arguments: string, description: string>
+export type ListingRows = list<ListingRow>
+export type ListingJsonRow = record<name: string, kind: string, script: string, arguments: string, description: string>
+export type ListingJsonRows = list<ListingJsonRow>
 
-def root []: nothing -> path {
+const SELF: SelfPath = (path self)
+
+def root []: nothing -> HubRoot {
     ($SELF | path expand | path dirname | path dirname)
 }
 
-def healthcheck-script []: nothing -> path {
+def healthcheck-script []: nothing -> ScriptFilePath {
     ($nu.home-dir | path join '.agents/skills/fleet-healthcheck/scripts/healthcheck.nu')
 }
 
-def verb-rows []: nothing -> list<Command> {
-    let hub: path = (root)
-    let files: list<string> = (glob ($hub | path join 'scripts' '*.nu'))
+def verb-rows []: nothing -> Commands {
+    let hub: HubRoot = (root)
+    let files: ScriptPaths = (glob ($hub | path join 'scripts' '*.nu'))
     verb-table (aliases (healthcheck-script)) (verbs $files)
 }
 
@@ -43,9 +53,9 @@ def verb-rows []: nothing -> list<Command> {
 # four columns as config.nu's `commands` — name · kind · arguments ·
 # description — because it is the same question: what can I type, what does it
 # take, what does it do.
-def listing [rows: list<Command>]: nothing -> table<name: string, kind: string, arguments: string, description: string> {
+def listing [rows: Commands]: nothing -> ListingRows {
     $rows | each {|c|
-        let src: string = (open --raw $c.script)
+        let src: SourceText = (open --raw $c.script)
         {
             name: $c.verb
             kind: $c.kind
@@ -55,7 +65,7 @@ def listing [rows: list<Command>]: nothing -> table<name: string, kind: string, 
     } | sort-by name
 }
 
-def usage [rows: list<Command>]: nothing -> nothing {
+def usage [rows: Commands]: nothing -> nothing {
     print 'fleet — the single door to ~/Scripts/scripts'
     print ''
     print 'usage: fleet <verb> [args...]'
@@ -68,9 +78,9 @@ def usage [rows: list<Command>]: nothing -> nothing {
 # The SAME rows, machine-readable — the phone's discovery leg (the Telegram
 # mirror reads this to learn what exists, and runs the `script` it names, so
 # the hub stays the only place that knows the table).
-def listing-json [rows: list<Command>]: nothing -> list<record> {
+def listing-json [rows: Commands]: nothing -> ListingJsonRows {
     $rows | each {|c|
-        let src: string = (open --raw $c.script)
+        let src: SourceText = (open --raw $c.script)
         {
             name: $c.verb
             kind: $c.kind
@@ -81,25 +91,30 @@ def listing-json [rows: list<Command>]: nothing -> list<record> {
     } | sort-by name
 }
 
-def unknown [verb: string, rows: list<Command>]: nothing -> nothing {
-    let known: string = ($rows | get verb | str join ', ')
+# One listing branch, so main carries no if inside an if.
+def show-list [rows: Commands, rest: Texts]: nothing -> nothing {
+    if ('--json' in $rest) {
+        print (listing-json $rows | to json)
+    } else {
+        usage $rows
+    }
+}
+
+def unknown [verb: Verb, rows: Commands]: nothing -> nothing {
+    let known: Text = ($rows | get verb | str join ', ')
     print -e $"fleet: unknown verb '($verb)' — known: ($known)"
     exit 2
 }
 
 def --wrapped main [...args: string]: nothing -> nothing {
-    let rows: list<Command> = (verb-rows)
-    let verb: string = (if ($args | is-empty) { 'list' } else { $args | first })
-    let rest: list<string> = ($args | skip 1)
+    let rows: Commands = (verb-rows)
+    let verb: Verb = (if ($args | is-empty) { 'list' } else { $args | first })
+    let rest: Texts = ($args | skip 1)
     if $verb in ['list' 'help' '--help' '-h'] {
-        if ('--json' in $rest) {
-            print (listing-json $rows | to json)
-        } else {
-            usage $rows
-        }
+        show-list $rows $rest
         return
     }
-    let hits: list<Command> = (resolve $verb $rows)
+    let hits: Commands = (resolve $verb $rows)
     if ($hits | is-empty) {
         unknown $verb $rows
     }

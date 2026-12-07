@@ -4,24 +4,38 @@
 # tree, or it refuses and says why — never a force, never a guess. Targets
 # ONLY ~/Projects/.worktrees/* (a main checkout is never a wt-done target).
 # target: the slug, or any fragment of the worktree path.
+#
+# aliases: strict
 
-const WORKTREES: string = "/Users/lattenero/Projects/.worktrees"
+export type WorktreesRoot = string
+export type RepoDir = string
+export type BranchName = string
+export type TargetPath = string
+export type TargetFragment = string
+export type Targets = list<string>
+export type DirtyText = string
+export type MergedBranches = list<string>
+export type Flag = bool
+export type ShellRun = record<exit_code: int, stdout: string, stderr: string>
+export type BranchRow = record<branch: BranchName>
+
+const WORKTREES: WorktreesRoot = "/Users/lattenero/Projects/.worktrees"
 
 use ../lib/worktree.nu *
 
 # The repo's main line: master, else main, else "" (worktree-sweep's law).
-def main-branch [repo: string]: nothing -> string {
-    let has_master: bool = ((do { ^git -C $repo rev-parse --verify master } | complete).exit_code == 0)
-    let has_main: bool = ((do { ^git -C $repo rev-parse --verify main } | complete).exit_code == 0)
+def main-branch [repo: RepoDir]: nothing -> BranchName {
+    let has_master: Flag = ((do { ^git -C $repo rev-parse --verify master } | complete).exit_code == 0)
+    let has_main: Flag = ((do { ^git -C $repo rev-parse --verify main } | complete).exit_code == 0)
     pick-branch $has_master $has_main
 }
 
 def main [
-    target: string
+    target: TargetFragment
 ]: nothing -> nothing {
     # the bare-glob law: zero matches kill the script — the empty .worktrees
     # dir is the NORMAL post-cleanup state, guard it
-    let candidates: list<string> = (try {
+    let candidates: Targets = (try {
         glob $"($WORKTREES)/*" | where {|p| ($p | path basename) =~ $target }
     } catch { [] })
     if ($candidates | is-empty) {
@@ -33,20 +47,20 @@ def main [
         $candidates | each {|c| print $"  ($c)" }
         exit 1
     }
-    let path: string = ($candidates | first)
-    let wtOut: record = (do { ^git -C $path worktree list --porcelain } | complete)
+    let path: TargetPath = ($candidates | first)
+    let wtOut: ShellRun = (do { ^git -C $path worktree list --porcelain } | complete)
     if $wtOut.exit_code != 0 { print -e $"✗ not a git worktree: ($path)"; exit 1 }
-    let branch: string = (linked-blocks $wtOut.stdout | get -o 0 | default {branch: ""} | get branch)
+    let branch: BranchName = (linked-blocks $wtOut.stdout | get -o 0 | default {branch: ""} | get branch)
     # the MAIN repo, not the worktree: show-toplevel from inside a worktree
     # answers the worktree itself — the common dir's parent is the real one
-    let common: string = (do { ^git -C $path rev-parse --git-common-dir } | complete | get stdout | str trim)
-    let repo: string = ($common | path dirname)
-    let main: string = (main-branch $repo)
+    let common: TargetPath = (do { ^git -C $path rev-parse --git-common-dir } | complete | get stdout | str trim)
+    let repo: RepoDir = ($common | path dirname)
+    let main: BranchName = (main-branch $repo)
 
     print $"== wt-done ($path | path basename) — branch ($branch), repo ($repo | path basename) =="
 
     # gate 1: the tree must be CLEAN (uncommitted work is the owner's call)
-    let dirty: string = ((do { ^git -C $path status --porcelain } | complete).stdout | str trim)
+    let dirty: DirtyText = ((do { ^git -C $path status --porcelain } | complete).stdout | str trim)
     if not ($dirty | is-empty) {
         print $"✗ dirty working tree — commit or stash first:"
         $dirty | lines | each {|l| print $"  ($l)" }
@@ -56,7 +70,7 @@ def main [
     # (the `+` prefix marks a branch checked out in a worktree — strip it
     # together with the `*` current-branch marker, or the gate refuses a
     # merged branch forever)
-    let merged: list<string> = ((do { ^git -C $repo branch --merged $main } | complete).stdout | ansi strip | lines
+    let merged: MergedBranches = ((do { ^git -C $repo branch --merged $main } | complete).stdout | ansi strip | lines
         | each {|l| strip-branch-markers $l }
         | where {|l| $l | is-not-empty })
     if not ($branch in $merged) {
@@ -64,12 +78,12 @@ def main [
         exit 1
     }
 
-    let rm: record = (do { ^git -C $repo worktree remove $path } | complete)
+    let rm: ShellRun = (do { ^git -C $repo worktree remove $path } | complete)
     if $rm.exit_code != 0 {
         print -e $"✗ worktree remove failed: ($rm.stderr | str trim)"
         exit 1
     }
-    let bd: record = (do { ^git -C $repo branch -d $branch } | complete)
+    let bd: ShellRun = (do { ^git -C $repo branch -d $branch } | complete)
     if $bd.exit_code != 0 {
         print -e $"⚠ branch -d ($branch) failed: ($bd.stderr | str trim)"
         exit 1
