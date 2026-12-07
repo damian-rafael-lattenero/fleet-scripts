@@ -1,18 +1,25 @@
 # test_run_nu.nu — the lint battery for lib/run-nu.nu: one case per rule
-# (kind + line + severity), the exclusions that keep the gate honest
-# (comments, $"...", spreads, print labels) and the headline extractor.
+# (kind + line + severity), the exclusions that keep the gate honest:
+# comments, $"..." interpolation, spreads, print labels — and the headline
+# extractor.
 # NOTE: the sleep fixtures are built by interpolation ON PURPOSE — the
 # reactive-law hook scans literal `sleep <n>sec` patterns, and a test's
 # fixture text is data, not a wait.
+#
+# aliases: strict
+# kind: unit
+# kind: e2e
 use std/assert
 use ../../lib/run-nu.nu *
 
-def kinds [src: string]: nothing -> list<string> {
+export type RuleNames = list<string>
+
+def kinds [src: SourceText]: nothing -> RuleNames {
     lint-lines $src | get kind | uniq
 }
 
 # 1. self-truncate: open X ... save -f X (a slash-bearing path) is an ERROR.
-let t1: list<LintFinding> = (lint-lines "open --raw /tmp/x.txt | str upcase | save -f /tmp/x.txt")
+let t1: LintFindings = (lint-lines "open --raw /tmp/x.txt | str upcase | save -f /tmp/x.txt")
 assert equal ($t1 | where kind == self-truncate | length) 1
 assert equal ($t1 | where kind == self-truncate | get 0.severity) "ERROR"
 assert equal ($t1 | where kind == self-truncate | get 0.line) 1
@@ -20,7 +27,7 @@ assert equal ($t1 | where kind == self-truncate | get 0.line) 1
 assert equal (kinds "open a | save -f b") []
 
 # 2. self-overwrite: the $var variant in ONE line is an ERROR.
-let t2: list<LintFinding> = (lint-lines "open --raw $f | save -f $f")
+let t2: LintFindings = (lint-lines "open --raw $f | save -f $f")
 assert equal ($t2 | where kind == self-overwrite | length) 1
 assert equal ($t2 | where kind == self-overwrite | get 0.severity) "ERROR"
 # different files are fine
@@ -37,20 +44,20 @@ assert equal (kinds "let p = '~/x'") ["quoted-tilde"]
 assert equal (kinds "print '~/x is the home'") []
 
 # 5. blind-sleep: >= 10sec is the reactive-law violation; shorter is fine.
-let long_sleep: string = ("sleep " + "10" + "sec")
-let longer_sleep: string = ("sleep " + "12" + "sec")
+let long_sleep: SourceText = ("sleep " + "10" + "sec")
+let longer_sleep: SourceText = ("sleep " + "12" + "sec")
 assert equal (kinds $long_sleep) ["blind-sleep"]
 assert equal (kinds "sleep 9.9sec") []
 assert equal (kinds "sleep 2sec") []
 
 # 6. path-type-bug: `path type` compared to "" is a WARN.
-let t6: list<LintFinding> = (lint-lines "if (($f | path type) != \"\") { print 'x' }")
+let t6: LintFindings = (lint-lines "if (($f | path type) != \"\") { print 'x' }")
 assert equal ($t6 | where kind == path-type-bug | length) 1
 assert equal ($t6 | where kind == path-type-bug | get 0.severity) "WARN"
 
 # 7. comments are not code; findings accumulate ACROSS rules and sort by line.
 assert equal (kinds "# open /tmp/x | save -f /tmp/x") []
-let multi: list<LintFinding> = (lint-lines $"($longer_sleep)\nlet p = '~/y'\nopen --raw /tmp/z | save -f /tmp/z")
+let multi: LintFindings = (lint-lines $"($longer_sleep)\nlet p = '~/y'\nopen --raw /tmp/z | save -f /tmp/z")
 # line 3 fires BOTH truncate rules (literal self-truncate + same-line
 # self-overwrite) — the accumulation law, pinned.
 assert equal ($multi | get line) [1 2 3 3]
@@ -67,8 +74,8 @@ assert equal (headline "just some output") ""
 # 9. ide-check, the pure half: diagnostics → located error lines, sorted by
 #    position, duplicates collapsed, non-Error rows dropped. The fixture
 #    spans pin the line:col math without spawning nu.
-let diagSrc: string = ("print (1 + )\nopen --zzz\nprint (1 + )")
-let diagFixtures: list<any> = [
+let diagSrc: SourceText = ("print (1 + )\nopen --zzz\nprint (1 + )")
+let diagFixtures: DiagRows = [
     {type: 'diagnostic', severity: 'Error', message: "The `open` command doesn't have flag `zzz`.", span: {start: 20, end: 21}}
     {type: 'diagnostic', severity: 'Warning', message: 'a warn is dropped', span: {start: 5, end: 6}}
     {type: 'diagnostic', severity: 'Error', message: 'Incomplete math expression.', span: {start: 9, end: 10}}
@@ -83,12 +90,12 @@ assert equal (locate-diags $diagFixtures $diagSrc) [
 
 # 10. ide-check, the edge: a real broken file yields its real diagnostics;
 #     a known-clean fleet file yields [].
-let realBroken: path = ('/tmp/ide-errors-' + (random uuid) + '.nu')
+let realBroken: FilePath = ('/tmp/ide-errors-' + (random uuid) + '.nu')
 ("print (1 " + "+ )") | save -f $realBroken
-let edge: list<string> = (ide-errors $realBroken)
+let edge: LocatedLines = (ide-errors $realBroken)
 assert equal ($edge | length) 1
 assert ($edge | first | str contains 'Incomplete math expression') 'the edge reports the real diagnostic'
-let cleanLib: string = ($env.FILE_PWD | path dirname | path dirname | path join 'lib' 'run-nu.nu')
+let cleanLib: FilePath = ($env.FILE_PWD | path dirname | path dirname | path join 'lib' 'run-nu.nu')
 assert equal (ide-errors $cleanLib) [] 'a clean file comes back empty'
 rm $realBroken
 

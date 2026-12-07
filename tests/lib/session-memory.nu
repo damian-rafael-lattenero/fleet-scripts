@@ -1,5 +1,7 @@
 # tests/lib/session-memory.nu — the SessionStart memory core: the answer
 # state ladder, the typed row parse and the one honest line per state.
+#
+# aliases: strict
 # kind: unit
 use std/assert
 use ../../lib/session-memory.nu *
