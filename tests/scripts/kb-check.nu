@@ -37,6 +37,7 @@ const FILLER: FillerText = "- filler\n- filler\n- filler\n- filler\n- filler\n"
 # What a run answers.
 type Run = record<exit_code: int, stdout: string, stderr: string>
 
+# boundary: kb-check --json stdout is untrusted process output; parsed into FindingRows immediately.
 type FindingRow = record<note: string, problem: string>
 type FindingRows = list<FindingRow>
 

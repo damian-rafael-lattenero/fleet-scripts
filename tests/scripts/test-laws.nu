@@ -13,6 +13,7 @@ const SELF: SelfPath = (path self)
 const SCRIPT: ScriptPath = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'test-laws.nu')
 
 type Fired = record<exit_code: int, stdout: string, stderr: string>
+# boundary: test-laws --json stdout is untrusted process output; parsed into GapRows immediately.
 type GapRow = record<path: string, missing: string, tests: list<string>>
 type GapRows = list<GapRow>
 

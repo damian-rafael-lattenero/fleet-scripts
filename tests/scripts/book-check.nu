@@ -38,6 +38,7 @@ type Run = record<exit_code: int, stdout: string, stderr: string>
 
 type FindingRow = record<card: string, problem: string>
 type FindingRows = list<FindingRow>
+# boundary: book-check --json stdout is untrusted process output; parsed into FindingRows immediately.
 type FindingLine = string
 type FindingLines = list<FindingLine>
 

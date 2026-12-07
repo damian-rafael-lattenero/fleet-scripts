@@ -17,6 +17,7 @@ type Text = string
 type NameText = string
 type Run = record<exit_code: int, stdout: string, stderr: string>
 
+# boundary: langcheck --json stdout is untrusted process output; parsed into FindingRows immediately.
 type FindingRow = record<path: string, kind: string>
 type FindingRows = list<FindingRow>
 type FindingLine = string

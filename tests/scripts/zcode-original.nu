@@ -11,6 +11,7 @@ type HubPath = path
 type ScriptPath = string
 type SourceText = string
 type Probe = record<exit_code: int, stdout: string, stderr: string>
+# boundary: zcode-original --print stdout is untrusted process output; parsed into Pick immediately.
 type Pick = record<kind: string, version: string, path: string>
 
 const SELF: SelfPath = (path self)

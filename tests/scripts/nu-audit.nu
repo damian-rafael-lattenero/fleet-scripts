@@ -13,8 +13,10 @@ const SELF: SelfPath = (path self)
 const SCRIPT: ScriptPath = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'nu-audit.nu')
 
 type Fired = record<exit_code: int, stdout: string, stderr: string>
+# boundary: nu-audit --json stdout is untrusted process output; parsed into AuditRows immediately.
 type AuditRow = record<path: string, repo: string, kind: string, tracked: string, lines: int, scope: string>
 type AuditRows = list<AuditRow>
+# boundary: nu-audit --json --findings stdout is untrusted process output; parsed into FindingRows immediately.
 type FindingRow = record<path: string, line: int, rule: string, severity: string, text: string, disposition: string>
 type FindingRows = list<FindingRow>
 

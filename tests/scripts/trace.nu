@@ -14,6 +14,7 @@ type Args = list<string>
 type Count = int
 type EventPath = string
 type EventPaths = list<EventPath>
+# boundary: trace event files are untrusted JSON written by the hooks; parsed into these rows immediately.
 type PromptEvent = record<promptId: string, kind: string, text: string>
 type DenialEvent = record<promptId: string, ok: bool, sid: string>
 # boundary: trace --json stdout is untrusted process output; inspected as trace rows.

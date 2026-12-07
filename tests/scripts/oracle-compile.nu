@@ -19,6 +19,9 @@ type PayloadText = string
 type FilePath = string
 type Text = string
 type Count = int
+type OracleOutput = record<additionalContext: string>
+# boundary: oracle-compile hook stdout is untrusted process output; parsed into OracleAnswer immediately.
+type OracleAnswer = record<hookSpecificOutput: OracleOutput>
 
 # The repo copy, found from this test's own directory (tests/scripts →
 # scripts/hooks): the suite always judges what the branch ships.
@@ -55,7 +58,8 @@ x :: Int
 x = "not an int"' | save -f $broken
 let spoken: ProcessResult = (fire $'{tool_name: "Write", tool_input: {file_path: "($broken)"}}')
 assert equal $spoken.exit_code 0 'the oracle is advisory: it always exits 0'
-let ctx: Text = ($spoken.stdout | from json | get hookSpecificOutput.additionalContext)
+let spokenAnswer: OracleAnswer = ($spoken.stdout | from json)
+let ctx: Text = $spokenAnswer.hookSpecificOutput.additionalContext
 assert ($ctx | str contains 'does not compile') 'the advisory names the failure'
 assert ($ctx | str contains 'oracle-hs') 'the advisory names the leg'
 assert ((ledger-count) > $before) 'a spoken run lands a ledger row'
@@ -75,13 +79,15 @@ let brokenNu: FilePath = ('/tmp/oracle-broken-' + (random uuid) + '.nu')
 ('print (1 ' + '+ )' + "\n" + 'open --z' + 'zz') | save -f $brokenNu
 let nuSpoken: ProcessResult = (fire $'{tool_name: "Write", tool_input: {file_path: "($brokenNu)"}}')
 assert equal $nuSpoken.exit_code 0 'the nu oracle is advisory too: exit 0'
-let nuCtx: Text = ($nuSpoken.stdout | from json | get hookSpecificOutput.additionalContext)
+let nuSpokenAnswer: OracleAnswer = ($nuSpoken.stdout | from json)
+let nuCtx: Text = $nuSpokenAnswer.hookSpecificOutput.additionalContext
 assert ($nuCtx | str contains 'oracle-nu') 'the advisory names the leg'
 assert ($nuCtx | str contains 'does not parse') 'the nu advisory names the parse failure'
 assert ($nuCtx | str contains 'line 1') 'the errors carry locations'
 let afterNu: Count = (ledger-count)
 let nuAgain: ProcessResult = (fire $'{tool_name: "Write", tool_input: {file_path: "($brokenNu)"}}')
-let nuCtx2: Text = ($nuAgain.stdout | from json | get hookSpecificOutput.additionalContext)
+let nuAgainAnswer: OracleAnswer = ($nuAgain.stdout | from json)
+let nuCtx2: Text = $nuAgainAnswer.hookSpecificOutput.additionalContext
 assert ($nuCtx2 | str contains 'does not parse') 'the nu leg judges every write: no cooldown'
 assert equal ((ledger-count) - $afterNu) 1 'the rerun still lands exactly one row'
 rm $brokenNu
