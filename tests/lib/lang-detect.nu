@@ -2,6 +2,9 @@
 # lang-detect.nu — the pure detector: an accent is Spanish; two univocal words
 # are Spanish even without accents; a basename from the sweep is Spanish; and
 # the pragma is the only escape hatch.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/lang-detect.nu *
 
@@ -20,7 +23,7 @@ assert (not (spanish-name? 'plan-compass.md')) 'the renamed target passes'
 assert (has-pragma? ['<!-- lang-ok: verbatim quote -->' '# title']) 'pragma in the head'
 assert (not (has-pragma? ['# title' 'body'])) 'no pragma, no escape'
 
-let coarse: string = (coarse-pattern)
+let coarse: PatternText = (coarse-pattern)
 assert ($coarse | str contains 'que') 'the coarse pass carries the words'
 assert ('por que no funciona' =~ $coarse) 'the coarse pass sees unaccented Spanish'
 
