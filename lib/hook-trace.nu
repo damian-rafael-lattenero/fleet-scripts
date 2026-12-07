@@ -16,71 +16,118 @@
 #  · LOCAL ONLY: prompts and compiler output stay under the trace root; no
 #    network call lives here. `fleet trace off` stops all writes; `prune`
 #    deletes history.
+#
+# aliases: strict
 
-export type TraceEvent = record<at: string, sid: string, promptId: string, hook: string, kind: string, tool: string, target: string, chars: int, hits: int, latencyMs: int, ok: bool, text: string>
+export type TimeStamp = string
+export type Sid = string
+export type SidText = string
+export type PromptId = string
+export type HookName = string
+export type KindName = string
+export type ToolName = string
+export type TargetText = string
+export type CharCount = int
+export type HitCount = int
+export type LatencyMs = int
+export type OkFlag = bool
+export type EventText = string
+export type PromptText = string
+export type EpochMs = int
+export type AgeMs = int
+export type Seconds = int
+export type Digest = string
+export type Cap = int
+export type WindowMs = int
+export type EnvText = string
+export type RootText = string
+export type RootPath = path
+export type FilePath = path
+export type DirPath = path
+export type SessionKey = string
+export type StampText = string
+export type SuffixText = string
+export type FileName = string
+export type EnabledFlag = bool
+export type PublishedFlag = bool
 
-export type TracePromptState = record<atMs: int, promptId: string, sid: string, prompt: string>
+export type TraceEvent = record<at: TimeStamp, sid: Sid, promptId: PromptId, hook: HookName, kind: KindName, tool: ToolName, target: TargetText, chars: CharCount, hits: HitCount, latencyMs: LatencyMs, ok: OkFlag, text: EventText>
 
-export type LawAnswer = record<text: string, hits: int, latencyMs: int>
+export type TracePromptState = record<atMs: EpochMs, promptId: PromptId, sid: Sid, prompt: PromptText>
+export type MaybePromptState = oneof<TracePromptState, nothing>
 
-const ROOT_DEFAULT: string = '/Users/lattenero/.zcode/hooks/trace'
-const TEXT_CAP: int = 4000
-const PROMPT_CAP: int = 4000
-const REUSE_MS: int = 120_000
+export type LawAnswer = record<text: EventText, hits: HitCount, latencyMs: LatencyMs>
 
-export def trace-root []: nothing -> path {
-    let configured: string = ($env | get -o ZCODE_TRACE_ROOT | default $ROOT_DEFAULT | into string)
+# boundary: the prompt-state file is untrusted JSON an earlier hook wrote; its fields are read once below.
+export type StateJson = any
+
+const ROOT_DEFAULT: RootText = '/Users/lattenero/.zcode/hooks/trace'
+const TEXT_CAP: Cap = 4000
+const PROMPT_CAP: Cap = 4000
+const REUSE_MS: WindowMs = 120_000
+
+export def trace-root []: nothing -> RootPath {
+    let configured: EnvText = ($env | get -o ZCODE_TRACE_ROOT | default $ROOT_DEFAULT | into string)
     $configured | path expand
 }
 
-export def trace-enabled? []: nothing -> bool {
-    let forced: string = ($env | get -o ZCODE_TRACE | default '' | into string)
+export def trace-enabled? []: nothing -> EnabledFlag {
+    let forced: EnvText = ($env | get -o ZCODE_TRACE | default '' | into string)
     if $forced == '1' { return true }
     if $forced == '0' { return false }
     (((trace-root) | path join 'ENABLED') | path exists)
 }
 
-def clip [text: string, cap: int]: nothing -> string {
+def clip [text: EventText, cap: Cap]: nothing -> EventText {
     if (($text | str length) <= $cap) { $text } else { $text | str substring 0..<$cap }
 }
 
-def session-key [sid: string]: nothing -> string {
-    let basis: string = (if ($sid | is-empty) { 'no-session' } else { $sid })
+def session-key [sid: Sid]: nothing -> SessionKey {
+    let basis: SidText = (if ($sid | is-empty) { 'no-session' } else { $sid })
     $basis | hash md5 | str substring 0..15
 }
 
-def state-file [sid: string]: nothing -> path {
+def state-file [sid: Sid]: nothing -> FilePath {
     (trace-root) | path join 'current' | path join $"((session-key $sid)).json"
 }
 
-def prompt-dir [sid: string, promptId: string]: nothing -> path {
+def prompt-dir [sid: Sid, promptId: PromptId]: nothing -> DirPath {
     (trace-root) | path join 'sessions' | path join (session-key $sid) | path join $promptId
 }
 
-def ensure-dir [dir: path]: nothing -> nothing {
+def ensure-dir [dir: DirPath]: nothing -> nothing {
     if not ($dir | path exists) { mkdir $dir }
 }
 
-# The typed prompt state, or an empty record when there is none.
-def read-state [sid: string]: nothing -> record {
-    let file: path = (state-file $sid)
-    if not ($file | path exists) { return {} }
+# The typed prompt state, or null when there is none.
+def read-state [sid: Sid]: nothing -> MaybePromptState {
+    let file: FilePath = (state-file $sid)
+    if not ($file | path exists) { return null }
     try {
-        let raw: any = (open --raw $file | from json)
+        let raw: StateJson = (open --raw $file | from json)
         {
             atMs: ($raw | get -o atMs | default 0 | into int)
             promptId: ($raw | get -o promptId | default '' | into string)
             sid: ($raw | get -o sid | default '' | into string)
             prompt: ($raw | get -o prompt | default '' | into string)
         }
-    } catch { {} }
+    } catch { null }
 }
 
-def write-event [event: TraceEvent, dir: path]: nothing -> nothing {
+# The prompt id a (sid, prompt, 120 s) hit reuses, or '' when the turn is new.
+# A guard return keeps the two conditions flat (the nested-if law).
+def reuse-of [prior: MaybePromptState, trimmed: PromptText]: nothing -> PromptId {
+    if $prior == null { return '' }
+    let ageMs: AgeMs = (((date now | into int) // 1_000_000) - $prior.atMs)
+    if ($prior.prompt == $trimmed) and ($ageMs < $REUSE_MS) { return $prior.promptId }
+    ''
+}
+
+def write-event [event: TraceEvent, dir: DirPath]: nothing -> nothing {
     ensure-dir $dir
-    let stamp: string = (((date now | into int) // 1_000_000) | into string)
-    let suffix: string = (random uuid | str substring 0..7)
-    let name: string = $"($stamp)-($event.hook)-($event.kind)-($suffix).json"
+    let stamp: StampText = (((date now | into int) // 1_000_000) | into string)
+    let suffix: SuffixText = (random uuid | str substring 0..7)
+    let name: FileName = $"($stamp)-($event.hook)-($event.kind)-($suffix).json"
     ($event | to json -r) | save -f ($dir | path join $name)
 }
 
@@ -88,23 +135,17 @@ def write-event [event: TraceEvent, dir: path]: nothing -> nothing {
 # UserPromptSubmit hook calls this at entry; the first call writes the prompt
 # event, the rest reuse it by (sid, prompt, 120 s), so all hooks of one turn
 # share one promptId without a lock.
-export def trace-start [sid: string, prompt: string]: nothing -> string {
+export def trace-start [sid: Sid, prompt: PromptText]: nothing -> PromptId {
     if not (trace-enabled?) { return '' }
     try {
-        let trimmed: string = (clip ($prompt | str trim) $PROMPT_CAP)
-        let prior: record = (read-state $sid)
-        if not ($prior | is-empty) {
-            let priorPrompt: string = $prior.prompt
-            let priorAt: int = $prior.atMs
-            let ageMs: int = (((date now | into int) // 1_000_000) - $priorAt)
-            if ($priorPrompt == $trimmed) and ($ageMs < $REUSE_MS) {
-                return $prior.promptId
-            }
-        }
-        let secs: int = ((date now | into int) // 1_000_000_000)
-        let digest: string = ($trimmed | hash md5 | str substring 0..7)
-        let promptId: string = $"($secs)-($digest)"
-        let file: path = (state-file $sid)
+        let trimmed: PromptText = (clip ($prompt | str trim) $PROMPT_CAP)
+        let prior: MaybePromptState = (read-state $sid)
+        let reused: PromptId = (reuse-of $prior $trimmed)
+        if ($reused | is-not-empty) { return $reused }
+        let secs: Seconds = ((date now | into int) // 1_000_000_000)
+        let digest: Digest = ($trimmed | hash md5 | str substring 0..7)
+        let promptId: PromptId = $"($secs)-($digest)"
+        let file: FilePath = (state-file $sid)
         ensure-dir ($file | path dirname)
         let state: TracePromptState = {
             atMs: ((date now | into int) // 1_000_000)
@@ -135,21 +176,21 @@ export def trace-start [sid: string, prompt: string]: nothing -> string {
 # One decision, one event. `--latency -1` means the hook does not measure one;
 # `--failed` marks a denial, a timeout or a compiler that spoke.
 export def trace-event [
-    sid: string
-    hook: string
-    kind: string
-    target: string = ''
-    --tool: string = ''
-    --chars: int = 0
-    --hits: int = 0
-    --latency: int = -1
+    sid: Sid
+    hook: HookName
+    kind: KindName
+    target: TargetText = ''
+    --tool: ToolName = ''
+    --chars: CharCount = 0
+    --hits: HitCount = 0
+    --latency: LatencyMs = -1
     --failed
-    --text: string = ''
+    --text: EventText = ''
 ]: nothing -> nothing {
     if not (trace-enabled?) { return }
     try {
-        let prior: record = (read-state $sid)
-        let promptId: string = (if ($prior | is-empty) { 'orphan' } else { $prior.promptId })
+        let prior: MaybePromptState = (read-state $sid)
+        let promptId: PromptId = (if $prior == null { 'orphan' } else { $prior.promptId })
         let event: TraceEvent = {
             at: (date now | format date '%FT%T%.3f%z')
             sid: $sid
@@ -170,6 +211,6 @@ export def trace-event [
 
 # Stop is not keyed to a tool: it closes the turn that published the reply to
 # the brain's bus. `published` is the bus write, not the worker's later memory.
-export def trace-stop [sid: string, published: bool, chars: int, text: string, --latency: int = -1]: nothing -> nothing {
+export def trace-stop [sid: Sid, published: PublishedFlag, chars: CharCount, text: EventText, --latency: LatencyMs = -1]: nothing -> nothing {
     trace-event $sid 'session-learn' 'stop' 'bus' --chars $chars --hits 0 --latency $latency --failed=(not $published) --text $text
 }
