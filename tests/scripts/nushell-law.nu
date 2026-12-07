@@ -14,7 +14,8 @@ type Hit = string
 type SleepHit = string
 type TestFlag = bool
 type TestPath = path
-type RuleTable = list<record<name: string, when: closure, says: string>>
+type Rule = record<name: string, when: closure, says: string>
+type RuleTable = list<Rule>
 type InlineResult = record<act: bool, script: oneof<string, nothing>>
 
 const SELF: SelfPath = (path self)
