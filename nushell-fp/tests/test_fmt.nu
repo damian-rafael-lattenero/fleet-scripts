@@ -1,4 +1,5 @@
 # test_fmt.nu — the number law ladder for mods/fmt.nu.
+# kind: unit
 use std/assert
 use ../mods/fmt.nu *
 
