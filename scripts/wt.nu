@@ -12,12 +12,28 @@
 # .worktrees/ holds every checkout, agent/<slug> names every branch, and
 # `wt-done <slug>` is the audit-then-clean mirror (merged + clean or it
 # refuses). Read-only when listing; the only mutation is the worktree add.
+#
+# aliases: strict
 
 use ../lib/worktree.nu *
 
+export type RepoDir = string
+export type RepoName = string
+export type RepoArg = string
+export type SlugArg = string
+export type BranchName = string
+export type BranchRef = string
+export type WorktreePath = string
+export type LineText = string
+export type Repos = list<string>
+export type Lines = list<string>
+export type AddArgs = list<string>
+export type Flag = bool
+export type ShellRun = record<exit_code: int, stdout: string, stderr: string>
+
 # Every direct ~/Projects/* git repo (the day.nu enumeration law) plus the
 # ~/Scripts hub itself.
-def fleet-repos []: nothing -> list<string> {
+def fleet-repos []: nothing -> Repos {
     ls /Users/lattenero/Projects
     | where type == dir
     | get name
@@ -26,17 +42,35 @@ def fleet-repos []: nothing -> list<string> {
 }
 
 # The repo's main line: master, else main, else "" (worktree-sweep's law).
-def main-branch [repo: string]: nothing -> string {
-    let has_master: bool = ((do { ^git -C $repo rev-parse --verify master } | complete).exit_code == 0)
-    let has_main: bool = ((do { ^git -C $repo rev-parse --verify main } | complete).exit_code == 0)
+def main-branch [repo: RepoDir]: nothing -> BranchName {
+    let has_master: Flag = ((do { ^git -C $repo rev-parse --verify master } | complete).exit_code == 0)
+    let has_main: Flag = ((do { ^git -C $repo rev-parse --verify main } | complete).exit_code == 0)
     pick-branch $has_master $has_main
+}
+
+# The repo of the current directory, or the honest refusal.
+def cwd-repo []: nothing -> RepoDir {
+    let top: ShellRun = (do { ^git rev-parse --show-toplevel } | complete)
+    if $top.exit_code != 0 {
+        print -e "✗ not inside a git repo — pass --repo <name>"
+        exit 1
+    }
+    ($top.stdout | str trim)
+}
+
+# A repo named by --repo: ~/Projects/<name>, else the ~/Scripts hub.
+def named-repo [repo: RepoArg]: nothing -> RepoDir {
+    let by_projects: RepoDir = ("/Users/lattenero/Projects" | path join $repo)
+    let dir: RepoDir = (if ($by_projects | path exists) { $by_projects } else { "/Users/lattenero/Scripts" })
+    if not ($dir | path exists) { print -e $"✗ no such repo: ($by_projects)"; exit 1 }
+    $dir
 }
 
 def list-all []: nothing -> nothing {
     for repo in (fleet-repos) {
-        let out: record = (do { ^git -C $repo worktree list --porcelain } | complete)
+        let out: ShellRun = (do { ^git -C $repo worktree list --porcelain } | complete)
         if $out.exit_code != 0 { continue }
-        let rows: list<string> = (linked-blocks $out.stdout
+        let rows: Lines = (linked-blocks $out.stdout
             | each {|b| $"  ($b.branch) ← ($b.path)" })
         if not ($rows | is-empty) {
             print $"($repo | path basename):"
@@ -45,19 +79,19 @@ def list-all []: nothing -> nothing {
     }
 }
 
-def create [slug: string, repo_dir: string]: nothing -> nothing {
-    let name: string = ($repo_dir | path basename)
-    let path: string = (worktree-path $name $slug)
+def create [slug: SlugArg, repo_dir: RepoDir]: nothing -> nothing {
+    let name: RepoName = ($repo_dir | path basename)
+    let path: WorktreePath = (worktree-path $name $slug)
     if ($path | path exists) {
         print $"worktree already exists: ($path) — cd there and work"
         return
     }
-    let base: string = (main-branch $repo_dir)
+    let base: BranchName = (main-branch $repo_dir)
     if ($base | is-empty) { print $"✗ ($repo_dir) has no master/main to base on"; exit 1 }
-    let ref: string = $"agent/($slug)"
-    let existing: bool = ((do { ^git -C $repo_dir rev-parse --verify $ref } | complete).exit_code == 0)
-    let args: list<string> = (add-args $path $ref $base $existing)
-    let out: record = (do { ^git -C $repo_dir ...$args } | complete)
+    let ref: BranchRef = $"agent/($slug)"
+    let existing: Flag = ((do { ^git -C $repo_dir rev-parse --verify $ref } | complete).exit_code == 0)
+    let args: AddArgs = (add-args $path $ref $base $existing)
+    let out: ShellRun = (do { ^git -C $repo_dir ...$args } | complete)
     if $out.exit_code != 0 {
         print -e $"✗ worktree add failed: ($out.stderr | str trim | str substring 0..200)"
         exit 1
@@ -66,26 +100,18 @@ def create [slug: string, repo_dir: string]: nothing -> nothing {
 }
 
 def main [
-    slug?: string      # create the worktree for this slug
-    --repo: string     # repo NAME under ~/Projects (default: cwd's repo)
+    slug?: SlugArg     # create the worktree for this slug
+    --repo: RepoArg    # repo NAME under ~/Projects (default: cwd's repo)
 ]: nothing -> nothing {
     if ($slug | default "" | is-empty) {
         list-all
         return
     }
-    let repo_dir: string = (if ($repo | default "" | is-empty) {
-        let top: record = (do { ^git rev-parse --show-toplevel } | complete)
-        if $top.exit_code != 0 {
-            print -e "✗ not inside a git repo — pass --repo <name>"
-            exit 1
-        }
-        ($top.stdout | str trim)
+    let repo_dir: RepoDir = (if ($repo | default "" | is-empty) {
+        cwd-repo
     } else {
         # the hub lives at ~/Scripts, the rest at ~/Projects/<name>
-        let by_projects: string = ("/Users/lattenero/Projects" | path join $repo)
-        let dir: string = (if ($by_projects | path exists) { $by_projects } else { "/Users/lattenero/Scripts" })
-        if not ($dir | path exists) { print -e $"✗ no such repo: ($by_projects)"; exit 1 }
-        $dir
+        named-repo $repo
     })
     create $slug $repo_dir
 }
