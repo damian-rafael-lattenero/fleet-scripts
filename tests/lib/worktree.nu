@@ -19,6 +19,14 @@ assert equal (pick-branch false true) "main"
 assert equal (pick-branch true false) "master"
 assert equal (pick-branch false false) ""
 
+# 1b. the fleet's ONE order: damian rides after the defaults, so the fork
+#     (only damian locally) still resolves — wt, wt-done and the sweep share it.
+assert equal $MAIN_CANDIDATES ["master" "main" "damian"]
+assert equal (pick-branch-of $MAIN_CANDIDATES ["master" "main" "damian"]) "master"
+assert equal (pick-branch-of $MAIN_CANDIDATES ["main" "damian"]) "main"
+assert equal (pick-branch-of $MAIN_CANDIDATES ["damian"]) "damian"
+assert equal (pick-branch-of $MAIN_CANDIDATES []) ""
+
 # 2. the path convention.
 assert equal (worktree-path "zcode-bot-kotlin" "fix-quota") "/Users/lattenero/Projects/.worktrees/zcode-bot-kotlin-fix-quota"
 

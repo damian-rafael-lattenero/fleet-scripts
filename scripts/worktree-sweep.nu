@@ -69,15 +69,13 @@ def repos []: nothing -> Repos {
 }
 
 def main-branch [repo: RepoDir]: nothing -> BranchName {
-    # damian rides AFTER the defaults: the fork's main line IS damian
-    # (the T3 owner-side observation — ZCode always read as "skip" because
-    # only master/main were probed; PROTECTED already knew the name). The
-    # choice itself lives in lib/worktree.nu (pick-branch-of, tested).
-    let candidates: BranchNames = ["master" "main" "damian"]
-    let present: BranchNames = ($candidates | where {|b|
+    # The fleet's one order (lib MAIN_CANDIDATES): damian rides AFTER the
+    # defaults because the fork's main line IS damian — ZCode once read as
+    # "skip" when only master/main were probed. PROTECTED already knew it.
+    let present: BranchNames = ($MAIN_CANDIDATES | where {|b|
         ((do { ^git -C $repo rev-parse --verify $b } | complete).exit_code == 0)
     })
-    pick-branch-of $candidates $present
+    pick-branch-of $MAIN_CANDIDATES $present
 }
 
 # merged local branch names, BOTH markers stripped — the `*` current branch
@@ -106,7 +104,7 @@ def branch-in-worktrees [repo: RepoDir]: nothing -> BranchNames {
 
 def audit [repo: RepoDir]: nothing -> SweepRows {
     let mb: BranchName = (main-branch $repo)
-    if $mb == "" { return [{repo: ($repo | path basename), item: "-", action: "skip", why: "no master/main branch"}] }
+    if $mb == "" { return [{repo: ($repo | path basename), item: "-", action: "skip", why: "no master/main/damian branch"}] }
     let wtOut: ShellRun = (do { ^git -C $repo worktree list --porcelain } | complete)
     if $wtOut.exit_code != 0 { return [{repo: ($repo | path basename), item: "-", action: "skip", why: "git worktree list failed"}] }
     let inWts: BranchNames = (branch-in-worktrees $repo)

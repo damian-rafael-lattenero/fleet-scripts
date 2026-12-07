@@ -1,6 +1,7 @@
-# lib/worktree.nu — the pure core shared by wt.nu and wt-done.nu: the
-# main-line pick (master, else main), the porcelain parse, the worktree path
-# and the add-args decision. The scripts keep the effects (git calls, fs).
+# lib/worktree.nu — the pure core shared by wt.nu, wt-done.nu and
+# worktree-sweep.nu: the one main-line order (MAIN_CANDIDATES), the pick, the
+# porcelain parse, the worktree path and the add-args decision. The scripts
+# keep the effects (git calls, fs).
 #
 # aliases: strict
 
@@ -20,6 +21,11 @@ export type PorcelainBlock = record<path: string, branch: BranchName>
 export type PorcelainBlocks = list<PorcelainBlock>
 export type BranchRow = record<branch: BranchName, has: HasFlag>
 export type BranchRows = list<BranchRow>
+
+# The fleet's main-line order: master, else main, else damian (the fork's main
+# line IS damian). ONE list for every caller — wt, wt-done, worktree-sweep —
+# because three copies is how wt-done once probed only master/main.
+export const MAIN_CANDIDATES: BranchNames = ["master" "main" "damian"]
 
 # The repo's main line: the FIRST candidate that exists, else "" (the
 # fleet's order lives in the caller's list — the sweep adds damian).

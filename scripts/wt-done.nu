@@ -10,6 +10,7 @@
 export type WorktreesRoot = string
 export type RepoDir = string
 export type BranchName = string
+export type BranchNames = list<BranchName>
 export type TargetPath = string
 export type TargetFragment = string
 export type Targets = list<string>
@@ -23,11 +24,14 @@ const WORKTREES: WorktreesRoot = "/Users/lattenero/Projects/.worktrees"
 
 use ../lib/worktree.nu *
 
-# The repo's main line: master, else main, else "" (worktree-sweep's law).
+# The repo's main line from the fleet's one order (lib MAIN_CANDIDATES — the
+# fork's main line IS damian; probing only master/main refused its merged
+# branches forever).
 def main-branch [repo: RepoDir]: nothing -> BranchName {
-    let has_master: Flag = ((do { ^git -C $repo rev-parse --verify master } | complete).exit_code == 0)
-    let has_main: Flag = ((do { ^git -C $repo rev-parse --verify main } | complete).exit_code == 0)
-    pick-branch $has_master $has_main
+    let present: BranchNames = ($MAIN_CANDIDATES | where {|b|
+        ((do { ^git -C $repo rev-parse --verify $b } | complete).exit_code == 0)
+    })
+    pick-branch-of $MAIN_CANDIDATES $present
 }
 
 def main [

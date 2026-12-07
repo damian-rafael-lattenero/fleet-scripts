@@ -4,7 +4,8 @@
 #   wt                      lists every worktree across the fleet repos
 #   wt <slug>               creates ~/Projects/.worktrees/<repo>-<slug> on
 #                           branch agent/<slug>, based on the repo's main
-#                           branch (master or main, probed in that order)
+#                           line (master, else main, else damian — the fleet's
+#                           one order in lib/worktree.nu)
 #   wt <slug> --repo name   targets a repo you are NOT inside (else the git
 #                           repo of the current directory)
 #
@@ -22,6 +23,7 @@ export type RepoName = string
 export type RepoArg = string
 export type SlugArg = string
 export type BranchName = string
+export type BranchNames = list<BranchName>
 export type BranchRef = string
 export type WorktreePath = string
 export type LineText = string
@@ -41,11 +43,12 @@ def fleet-repos []: nothing -> Repos {
     | append "/Users/lattenero/Scripts"
 }
 
-# The repo's main line: master, else main, else "" (worktree-sweep's law).
+# The repo's main line from the fleet's one order (lib MAIN_CANDIDATES).
 def main-branch [repo: RepoDir]: nothing -> BranchName {
-    let has_master: Flag = ((do { ^git -C $repo rev-parse --verify master } | complete).exit_code == 0)
-    let has_main: Flag = ((do { ^git -C $repo rev-parse --verify main } | complete).exit_code == 0)
-    pick-branch $has_master $has_main
+    let present: BranchNames = ($MAIN_CANDIDATES | where {|b|
+        ((do { ^git -C $repo rev-parse --verify $b } | complete).exit_code == 0)
+    })
+    pick-branch-of $MAIN_CANDIDATES $present
 }
 
 # The repo of the current directory, or the honest refusal.
@@ -87,7 +90,7 @@ def create [slug: SlugArg, repo_dir: RepoDir]: nothing -> nothing {
         return
     }
     let base: BranchName = (main-branch $repo_dir)
-    if ($base | is-empty) { print $"✗ ($repo_dir) has no master/main to base on"; exit 1 }
+    if ($base | is-empty) { print $"✗ ($repo_dir) has no master/main/damian to base on"; exit 1 }
     let ref: BranchRef = $"agent/($slug)"
     let existing: Flag = ((do { ^git -C $repo_dir rev-parse --verify $ref } | complete).exit_code == 0)
     let args: AddArgs = (add-args $path $ref $base $existing)
