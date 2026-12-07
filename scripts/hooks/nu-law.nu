@@ -407,10 +407,36 @@ def alias-def-findings [body: Body]: nothing -> AliasFindings {
     | flatten
 }
 
+# One alias, one declaration: a second `type Name` in the same file silently
+# shadows the first and the file loses a shape (the merged 7/12 candidate-recall
+# shipped MatchRow/MatchRows twice; every gate passed). The scan shares the
+# alias-definition line shape, so comments and strings keep their exemption.
+def duplicate-alias-findings [body: Body]: nothing -> AliasFindings {
+    let decls: AliasFindings = ($body
+        | lines
+        | enumerate
+        | each {|row|
+            let line: SourceLine = ($row.item | str trim)
+            if not (($line | str starts-with 'type ') or ($line | str starts-with 'export type ')) { return (no-finding) }
+            let head: NameRows = ($line | parse -r '^(?:export\s+)?type\s+(?<n>[A-Za-z_][\w\-]*)')
+            if ($head | is-empty) { return (no-finding) }
+            {line: ($row.index + 1), name: ($head | get 0.n), type: '', kind: 'duplicate'}
+        }
+        | where {|f| $f.line > 0 })
+    let dupNames: ParamNames = ($decls | group-by name --to-table | where {|g| ($g.items | length) > 1 } | get name)
+    $decls | where {|f| $f.name in $dupNames }
+}
+
 export def alias-verdict [body: Body]: nothing -> GateVerdict {
     let strict: Flag = (strict-marker? $body)
     let annotations: AliasFindings = ((binding-findings $body $strict) ++ (def-findings $body $strict))
     let findings: AliasFindings = ($annotations ++ (alias-def-findings $body))
+    let duplicates: AliasFindings = (duplicate-alias-findings $body)
+    if not ($duplicates | is-empty) {
+        let detail: Message = ($duplicates | each {|f| $"line ($f.line): ($f.name)" } | str join ' · ')
+        let text: Message = $"⛔ Duplicate type alias — ($detail). One name, one declaration: the second silently shadows the first and the file loses a shape. Remove the copy or rename it."
+        return {deny: true, rule: 'duplicate-alias', message: $text, warnings: []}
+    }
     let weak: AliasFindings = ($findings | where {|f| $f.kind == 'weak' })
     if not ($weak | is-empty) {
         let detail: Message = ($weak | first 3 | each {|f| $"line ($f.line) ($f.name): ($f.type)" } | str join ' · ')
