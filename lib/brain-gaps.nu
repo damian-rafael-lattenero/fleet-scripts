@@ -4,17 +4,33 @@
 # exactly that n; a live re-run renumbers, so the caller checks first).
 # `unanswerable` and `unclassified` stay in the doctor's report — they are
 # findings, not gaps to fill.
+#
+# aliases: strict
 
-export const ACTIONABLE: list<string> = ["corpus_gap", "law_gap", "phrasing_mismatch", "stale_chunk"]
-export const RANK: record = {corpus_gap: 0, law_gap: 1, phrasing_mismatch: 2, stale_chunk: 3}
+export type CauseName = string
+export type Causes = list<CauseName>
+export type CaseNumber = int
+export type QueryText = string
+export type RefText = string
+export type ProposalText = string
+
+# The actionable causes, in the order the ledger ranks them.
+export const ACTIONABLE: Causes = ["corpus_gap", "law_gap", "phrasing_mismatch", "stale_chunk"]
+
+# The rank of each actionable cause: corpus_gap first.
+export type Rank = int
+export type RankMap = record<corpus_gap: Rank, law_gap: Rank, phrasing_mismatch: Rank, stale_chunk: Rank>
+export const RANK: RankMap = {corpus_gap: 0, law_gap: 1, phrasing_mismatch: 2, stale_chunk: 3}
 
 # One actionable row per doctor case: n, cause, query, target, proposal.
-export type GapRow = record<n: int, cause: string, query: string, target: string, proposal: string>
+export type GapRow = record<n: CaseNumber, cause: CauseName, query: QueryText, target: RefText, proposal: ProposalText>
+export type GapRows = list<GapRow>
 
-export def actionable-rows [report: record]: nothing -> list<GapRow> {
-    let cases: list<record> = ($report.cases? | default [])
-    $cases
-    | enumerate
+# boundary: the brain-doctor report is untrusted JSON; every case field is read once below.
+export type DoctorReport = any
+
+export def actionable-rows [report: DoctorReport]: nothing -> GapRows {
+    $report.cases? | default [] | enumerate
     | where {|row| ($row.item.cause? | default "") in $ACTIONABLE }
     | each {|row|
         {
