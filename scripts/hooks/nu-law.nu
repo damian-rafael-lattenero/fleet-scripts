@@ -133,7 +133,7 @@ def empty-verdict []: nothing -> GateVerdict {
 # message or interpolated string.
 # Every owner file is STRICT BY DEFAULT. `# aliases: loose` is the explicit,
 # reviewable opt-out for a legacy file; the record/any rules still apply there.
-def strict-marker? [source: Body]: nothing -> Flag {
+export def strict-marker? [source: Body]: nothing -> Flag {
     let loose: Flag = ($source | lines | any {|line| ($line | str trim) == '# aliases: loose'})
     not $loose
 }
@@ -180,7 +180,7 @@ def prose-in-interpolation [src: SourceText]: nothing -> Lines {
 }
 
 # REACTIVE LAW: a blind sleep of 10s or more is forbidden.
-def long-sleep [src: SourceText]: nothing -> Message {
+export def long-sleep [src: SourceText]: nothing -> Message {
     let matches: SleepRows = ($src
     | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b'
     | each {|r| {n: ($r.n? | default '' | into string), u: ($r.u? | default '' | into string)} })
@@ -218,7 +218,7 @@ def sleep-in-loop [src: SourceText]: nothing -> Flag {
 }
 
 # The def-shape half of the typing law, extracted so no if nests in another.
-def shape-verdict [body: Body]: nothing -> GateVerdict {
+export def shape-verdict [body: Body]: nothing -> GateVerdict {
     let openDef: Flag = ($body =~ 'def\s+[\w\-!]+\s*\[[^\]]*$')
     if $openDef { return (empty-verdict) }
     let missingSig: ParamNames = (defs-without-signature $body)
@@ -239,7 +239,7 @@ def shape-verdict [body: Body]: nothing -> GateVerdict {
     empty-verdict
 }
 
-def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
+export def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
     let hyphenVars: ParamNames = ($body | parse -r '(?m)^\s*(?:let|const|mut)\s+(?<n>[\w]+-[\w\-]*)\s*[=:]' | get -o n | default [])
     if not ($hyphenVars | is-empty) {
         let text: Message = $"⛔ Nushell law — hyphenated variables are INVALID: ($hyphenVars | str join ', '). Rename them camelCase: hyphens are for commands, not variables."
@@ -274,7 +274,7 @@ def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
 
 # Classify ONE annotation. The zero finding means clean; nothing here is null
 # or any, so the whole pipeline stays typed.
-def annotation-finding [n: LineNumber, name: Name, ty: TypeText, strict: Flag]: nothing -> AliasFinding {
+export def annotation-finding [n: LineNumber, name: Name, ty: TypeText, strict: Flag]: nothing -> AliasFinding {
     let t: TypeText = ($ty | str trim)
     if ($t | is-empty) { return (no-finding) }
     if ($t =~ '\bany\b') {
@@ -407,7 +407,7 @@ def alias-def-findings [body: Body]: nothing -> AliasFindings {
     | flatten
 }
 
-def alias-verdict [body: Body]: nothing -> GateVerdict {
+export def alias-verdict [body: Body]: nothing -> GateVerdict {
     let strict: Flag = (strict-marker? $body)
     let annotations: AliasFindings = ((binding-findings $body $strict) ++ (def-findings $body $strict))
     let findings: AliasFindings = ($annotations ++ (alias-def-findings $body))
@@ -537,7 +537,7 @@ def nested-verdict [findings: AstFindings]: nothing -> GateVerdict {
     {deny: true, rule: 'nested-if', message: $text, warnings: []}
 }
 
-def regex-verdict [body: Body]: nothing -> GateVerdict {
+export def regex-verdict [body: Body]: nothing -> GateVerdict {
     let eligible: RuleList = ($RULES
     | sort-by severity
     | where {|rule| ($body | parse -r $rule.pattern | length) >= $rule.minHits })
@@ -571,14 +571,14 @@ def is-comment-line [l: LineText]: nothing -> Flag {
     $l =~ '^\s*(//|#|--|/\*|\*|<!--|;;)'
 }
 
-def spanish-comment-lines [src: SourceText]: nothing -> Lines {
+export def spanish-comment-lines [src: SourceText]: nothing -> Lines {
     $src
     | lines
     | where {|l| (is-comment-line $l) and (($l =~ '[áéíóúñü¿¡]') or ($l =~ '(?i)\b(que|para|pero|porque|también|además|archivo|función|devuelve|permite|corré|según|versión|código|opción|entonces|cuando|solamente|hacer)\b')) }
     | each {|l| $l | str trim | str substring 0..110 }
 }
 
-def english-warnings [file: FilePath, body: Body]: nothing -> Warnings {
+export def english-warnings [file: FilePath, body: Body]: nothing -> Warnings {
     if not ($file =~ '\.(kt|kts|ts|tsx|js|jsx|java|rs|py|nu|scala|go|rb|sh|sql|md|yaml|yml|toml)$') { return [] }
     let malas: Lines = (spanish-comment-lines $body)
     if ($malas | is-empty) { return [] }

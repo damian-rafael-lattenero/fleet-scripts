@@ -27,6 +27,7 @@ export type SessionId = string
 export type WorkspaceText = string
 export type Description = string
 export type Chars = int
+export type EmptyFlag = bool
 export type EpochMs = int
 export type Timestamp = string
 export type EventId = string
@@ -57,6 +58,16 @@ const TAP: TapPath = '/Users/lattenero/.zcode/diff-ask/turn-events.jsonl'
 const SELF: SelfPath = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
+# pure: a reply with nothing but whitespace teaches nothing
+export def empty-reply? [reply: ReplyText]: nothing -> EmptyFlag {
+  (($reply | str trim | str length) == 0)
+}
+
+# pure: the tap and trace cap — their journal copy stops before the cap
+export def capped-reply [reply: ReplyText, cap: ReplyCap]: nothing -> ReplyText {
+  $reply | str substring 0..<$cap
+}
+
 # effect: filesystem, random, date, trace — one turn, two journals
 def learn [payload: HookPayload]: nothing -> nothing {
   let reply: ReplyText = ($payload | get -o last_assistant_message | default '')
@@ -64,7 +75,7 @@ def learn [payload: HookPayload]: nothing -> nothing {
   let ws: WorkspaceText = ($payload | get -o cwd | default '')
   let chars: Chars = ($reply | str trim | str length)
   let now: EpochMs = (date now | into int) // 1_000_000 # epoch ms — into int is ns
-  if $chars == 0 {
+  if (empty-reply? $reply) {
     let emptyLog: EmptyLog = {at: $now, sid: $sid, chars: 0, published: false, why: 'empty reply'}
     (($emptyLog | to json -r) + (char newline)) | save --append $LOG
     trace-stop $sid false 0 'empty reply — nothing published'
@@ -92,7 +103,7 @@ def learn [payload: HookPayload]: nothing -> nothing {
     sid: $sid
     cwd: $ws
     prompt: ''
-    reply: ($reply | str substring 0..<$REPLY_CAP)
+    reply: (capped-reply $reply $REPLY_CAP)
     at: (date now | date to-timezone UTC | format date '%Y-%m-%dT%H:%M:%S%.3fZ')
   }
   (($stopTap | to json -r) + (char newline)) | save --append $TAP
@@ -100,7 +111,7 @@ def learn [payload: HookPayload]: nothing -> nothing {
   let published: PublishLog = {at: $now, sid: $sid, chars: $chars, published: true}
   (($published | to json -r) + (char newline)) | save --append $LOG
   let latencyMs: LatencyMs = ((((date now) - $started) / 1ms) | math floor)
-  trace-stop $sid true $chars ($reply | str substring 0..$REPLY_CAP) --latency $latencyMs
+  trace-stop $sid true $chars (capped-reply $reply $REPLY_CAP) --latency $latencyMs
 }
 
 # effect: stdin, filesystem, trace — never break a turn

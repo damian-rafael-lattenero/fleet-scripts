@@ -112,7 +112,7 @@ const VOICE: VoiceTable = {
 
 # The language an extension hands the oracle.
 # pure
-def file-kind [path: FilePath]: nothing -> KindText {
+export def file-kind [path: FilePath]: nothing -> KindText {
     let ext: ExtensionText = ($path | path parse | get extension | default '' | str lowercase)
     $EXTENSIONS | get -o $ext | default ''
 }
@@ -137,7 +137,7 @@ def gradle-root [path: FilePath]: nothing -> DirPath {
 # The module task prefix for a file under modules/<name>/src: ':modules:daemon'.
 # Anything outside that layout is the root project's own compileKotlin.
 # pure
-def module-of [path: FilePath, root: DirPath]: nothing -> TaskText {
+export def module-of [path: FilePath, root: DirPath]: nothing -> TaskText {
     let rest: RestText = ($path | str substring (($root | str length) + 1)..)
     let parts: Parts = ($rest | split row '/' | where {|p| $p != '' })
     if (($parts | length) >= 2) and ($parts.0 == 'modules') { $':modules:($parts.1)' } else { '' }
@@ -145,13 +145,13 @@ def module-of [path: FilePath, root: DirPath]: nothing -> TaskText {
 
 # The Kotlin compiler's error lines from gradle output.
 # pure
-def error-lines [out: OutputText]: nothing -> ErrorLines {
+export def error-lines [out: OutputText]: nothing -> ErrorLines {
     $out | lines | where {|l| ($l | str trim | str starts-with 'e: ') } | first $ERROR_LINES
 }
 
 # The ghc error lines from stderr.
 # pure
-def ghc-lines [out: OutputText]: nothing -> ErrorLines {
+export def ghc-lines [out: OutputText]: nothing -> ErrorLines {
     $out | lines | where {|l| $l | str contains 'error:' } | first $ERROR_LINES
 }
 

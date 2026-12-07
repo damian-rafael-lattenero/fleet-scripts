@@ -78,11 +78,11 @@ export def trace-enabled? []: nothing -> EnabledFlag {
     (((trace-root) | path join 'ENABLED') | path exists)
 }
 
-def clip [text: EventText, cap: Cap]: nothing -> EventText {
+export def clip [text: EventText, cap: Cap]: nothing -> EventText {
     if (($text | str length) <= $cap) { $text } else { $text | str substring 0..<$cap }
 }
 
-def session-key [sid: Sid]: nothing -> SessionKey {
+export def session-key [sid: Sid]: nothing -> SessionKey {
     let basis: SidText = (if ($sid | is-empty) { 'no-session' } else { $sid })
     $basis | hash md5 | str substring 0..15
 }
@@ -116,7 +116,7 @@ def read-state [sid: Sid]: nothing -> MaybePromptState {
 
 # The prompt id a (sid, prompt, 120 s) hit reuses, or '' when the turn is new.
 # A guard return keeps the two conditions flat (the nested-if law).
-def reuse-of [prior: MaybePromptState, trimmed: PromptText]: nothing -> PromptId {
+export def reuse-of [prior: MaybePromptState, trimmed: PromptText]: nothing -> PromptId {
     if $prior == null { return '' }
     let ageMs: AgeMs = (((date now | into int) // 1_000_000) - $prior.atMs)
     if ($prior.prompt == $trimmed) and ($ageMs < $REUSE_MS) { return $prior.promptId }

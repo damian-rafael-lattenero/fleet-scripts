@@ -33,6 +33,16 @@ const NS_PER_DAY: NanosPerDay = 86_400_000_000_000
 const SELF: SelfPath = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
+# pure: the freshness sentence for an age, or '' while the mirror is fresh.
+# The clock and the git read stay in the edge below.
+export def stale-warning [age_days: AgeDays, stale_days: StaleAfterDays]: nothing -> WarningText {
+  if $age_days > $stale_days {
+    $"⚖️ nushell-kb mirror is ($age_days) days old — run `nu ~/Projects/nushell-kb/notes/scripts/update-kb.nu` — pull + reindex, so rag_query keeps teaching the current release."
+  } else {
+    ''
+  }
+}
+
 # effect: shell — one local git log of the mirror
 def freshness-warning [mirror: MirrorRoot, stale_days: StaleAfterDays]: nothing -> WarningText {
   let res: ShellRun = (do { git -C $mirror log -1 '--format=%cI' } | complete)
@@ -41,11 +51,7 @@ def freshness-warning [mirror: MirrorRoot, stale_days: StaleAfterDays]: nothing 
   }
   let head_date: HeadDate = ($res.stdout | str trim | into datetime)
   let age_days: AgeDays = (((date now) - $head_date) | into int) // $NS_PER_DAY
-  if $age_days > $stale_days {
-    $"⚖️ nushell-kb mirror is ($age_days) days old — run `nu ~/Projects/nushell-kb/notes/scripts/update-kb.nu` — pull + reindex, so rag_query keeps teaching the current release."
-  } else {
-    ''
-  }
+  (stale-warning $age_days $stale_days)
 }
 
 # effect: stdin, shell, stdout — the SessionStart hook contract
