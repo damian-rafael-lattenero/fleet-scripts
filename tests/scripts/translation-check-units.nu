@@ -2,11 +2,17 @@
 # `parse -r` reads ONE match per line (no --all in 0.117), so a line with
 # two links or two numbers used to lose its second and the parity check
 # compared partial sets (the 29/11 fix; the agents-check cure applied).
+# kind: unit
 use std/assert
 use ../../scripts/translation-check.nu ['links', 'numbers']
 
+type Link = record<file: string, anchor: string>
+type Links = list<Link>
+type NumberText = string
+type NumberTexts = list<NumberText>
+
 # 1. links: two targets on ONE line both survive.
-let l: list = (links ["see [a](x/y.md) and [b](z#w.md) end"])
+let l: Links = (links ["see [a](x/y.md) and [b](z#w.md) end"])
 assert equal ($l | get file) ["x/y.md" "z"]
 assert equal ($l | get anchor) ["" "w.md"] "the anchor is everything after the first #"
 # one link per line still resolves, and no links stays empty
