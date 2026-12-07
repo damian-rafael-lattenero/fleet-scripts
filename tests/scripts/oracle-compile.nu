@@ -4,6 +4,7 @@
 # real compile is too slow for a suite; its pure laws live in the hook's own
 # selftest and its live receipt was U9's on-device run (ScratchOracle.kt).
 # kind: e2e
+# kind: unit
 use std/assert
 # The hook fires for real below; keep its trace out of the owner's live log.
 $env.ZCODE_TRACE = '0'
@@ -20,8 +21,59 @@ type FilePath = string
 type Text = string
 type Count = int
 type OracleOutput = record<additionalContext: string>
+type SelfPath = path
+type KindText = string
+type TaskText = string
+type DirPath = string
+type OutputText = string
+type ErrorLine = string
+type ErrorLines = list<ErrorLine>
 # boundary: oracle-compile hook stdout is untrusted process output; parsed into OracleAnswer immediately.
 type OracleAnswer = record<hookSpecificOutput: OracleOutput>
+
+# The pure half: the extension table, the module task prefix and the two
+# compiler-output parsers, sourced from the branch's own hook (the hook carries
+# top-level `source`, so it is sourced rather than used as a module).
+const SELF: SelfPath = (path self)
+
+def pure-suite []: nothing -> nothing {
+    source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'hooks' 'oracle-compile.nu')
+    assert equal (file-kind 'a/B.kt') 'kt' 'a Kotlin source is on duty'
+    assert equal (file-kind 'a/B.hs') 'hs' 'a Haskell source is on duty'
+    assert equal (file-kind 'a/B.nu') 'nu' 'a Nushell source is on duty'
+    assert equal (file-kind 'a/B.KT') 'kt' 'the extension is matched after lowercasing'
+    assert equal (file-kind 'a/B.kts') '' 'a gradle script is not a Kotlin source'
+    assert equal (file-kind 'a/B.ts') '' 'an unknown extension is off duty'
+    assert equal (file-kind 'a/B') '' 'no extension is off duty'
+
+    assert equal (module-of '/r/modules/daemon/src/main/kotlin/A.kt' '/r') ':modules:daemon' 'a module source names its gradle task'
+    assert equal (module-of '/r/app/src/A.kt' '/r') '' 'a root project source is the root task'
+    assert equal (module-of '/r/x.kt' '/r') '' 'a file at the root has no module'
+    assert equal (module-of '/r/other/modules/x.kt' '/r') '' 'modules only counts as the first segment'
+    assert equal (module-of '/r/modules/' '/r') '' 'a bare modules directory is not a module source'
+
+    let gradle: OutputText = "e: a.kt:1:1 unresolved reference
+w: warn: something
+e: b.kt:2:2 type mismatch
+plain"
+    let errs: ErrorLines = (error-lines $gradle)
+    assert equal ($errs | length) 2 'warnings and plain output never become errors'
+    assert equal $errs.0 'e: a.kt:1:1 unresolved reference' 'the compiler order is preserved'
+    assert equal $errs.1 'e: b.kt:2:2 type mismatch'
+    assert equal (error-lines '  e: c.kt:3:3 indented') ['  e: c.kt:3:3 indented'] 'an indented error line still speaks'
+    let many: OutputText = (1..8 | each {|i| $"e: f($i):1:1 boom" } | str join (char nl))
+    assert equal ((error-lines $many) | length) 6 'the spoken text is capped at six lines'
+
+    let ghc: OutputText = "a.hs:3:1 error: [GHC-87087] x
+a.hs:1:1 warning: [GHC-0000] w
+b.hs:9:9 error: y"
+    let gerrs: ErrorLines = (ghc-lines $ghc)
+    assert equal ($gerrs | length) 2 'a warning is not an error'
+    assert equal $gerrs.0 'a.hs:3:1 error: [GHC-87087] x' 'the GHC order is preserved'
+    assert equal (ghc-lines 'a.hs:1:1 warning: only') [] 'a warnings-only run speaks nothing'
+}
+
+pure-suite
 
 # The repo copy, found from this test's own directory (tests/scripts →
 # scripts/hooks): the suite always judges what the branch ships.

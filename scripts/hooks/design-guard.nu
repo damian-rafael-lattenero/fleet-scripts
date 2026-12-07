@@ -104,7 +104,7 @@ def design-laws [prompt: PromptText]: nothing -> LawAnswer {
 # status questions and plain conversations do NOT fire — the Ladder is
 # served at design moments, not everywhere.
 # pure
-def design-intent? [prompt: PromptText]: nothing -> DesignFlag {
+export def design-intent? [prompt: PromptText]: nothing -> DesignFlag {
     let p: PromptText = ($prompt | str lowercase)
     let asks: Patterns = [
         'nuev[oa] (script|módulo|module|comando|command|librería|lib|helper|daemon|skill)'
@@ -127,7 +127,7 @@ def design-intent? [prompt: PromptText]: nothing -> DesignFlag {
 # candidate. The gate is NOT a keyword list: an engineering prompt that never
 # says "design" still gets the same bounded corpus attempt.
 # pure
-def needs-prompt-rag? [prompt: PromptText]: nothing -> NeedsRagFlag {
+export def needs-prompt-rag? [prompt: PromptText]: nothing -> NeedsRagFlag {
     ($prompt | str trim | str length) >= 12
 }
 
@@ -139,7 +139,7 @@ def emit [event: EventName, body: BodyText]: nothing -> nothing {
 # The exact body a design moment receives: the Ladder for a design ask, the
 # retrieved laws alone for a work prompt, both when a design has hits.
 # pure
-def body-of [design: DesignFlag, canon: CanonText]: nothing -> BodyText {
+export def body-of [design: DesignFlag, canon: CanonText]: nothing -> BodyText {
     let ladder: Lines = (if $design { [$LADDER] } else { [] })
     let law: Lines = (if ($canon | is-empty) { [] } else { [$canon] })
     ($ladder | append $law | str join "\n\n")
