@@ -1,4 +1,5 @@
 # test_proc.nu — the complete-record folding for mods/proc.nu.
+# kind: unit
 use std/assert
 use ../mods/proc.nu *
 

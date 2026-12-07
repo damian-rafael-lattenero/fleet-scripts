@@ -1,9 +1,12 @@
 # test_log.nu — the receipt voice for mods/log.nu.
+# kind: e2e
 use std/assert
 use ../mods/log.nu *
 
+type TempPath = path
+
 # one call: the line lands on the file with a trailing newline
-let tmp: path = (mktemp -t logtestXXXXXX)
+let tmp: TempPath = (mktemp -t logtestXXXXXX)
 emit-to $tmp "first line"
 assert equal (open --raw $tmp) "first line\n"
 

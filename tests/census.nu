@@ -7,17 +7,24 @@
 # glob>` line or its same-named test in the same root.
 #
 #   nu ~/Scripts/tests/census.nu
+# kind: e2e
 use std/assert
 use ../lib/census.nu *
 
+type ScriptPaths = list<string>
+type TestPaths = list<string>
+type CoveredPaths = list<string>
+type MissingPaths = list<string>
+type ReportText = string
+
 def main []: nothing -> nothing {
-    let scripts: list<string> = (scripts-under $ROOTS)
-    let tests: list<string> = (tests-under $ROOTS)
-    let covered: list<string> = (covered-set $scripts $tests $ROOTS)
-    let missing: list<string> = (uncovered $scripts $covered)
+    let scripts: ScriptPaths = (scripts-under $ROOTS)
+    let tests: TestPaths = (tests-under $ROOTS)
+    let covered: CoveredPaths = (covered-set $scripts $tests $ROOTS)
+    let missing: MissingPaths = (uncovered $scripts $covered)
 
     if not ($missing | is-empty) {
-        let report: string = ($missing | each {|m| '  ' + $m} | str join (char nl))
+        let report: ReportText = ($missing | each {|m| '  ' + $m} | str join (char nl))
         print -e $"CENSUS FAILED — ($missing | length) of ($scripts | length) scripts have no test:\n($report)"
         exit 1
     }
