@@ -27,7 +27,6 @@ export type ShellRun = record<exit_code: int, stdout: string, stderr: string>
 export type CoverageAnswer = any
 
 const SELF: SelfPath = (path self)
-const COVERAGE_RATCHET: Count = 214
 
 def local-path [root: RootPath, relative: RelativePath]: nothing -> RootPath {
     ($root | path join $relative)
@@ -35,7 +34,7 @@ def local-path [root: RootPath, relative: RelativePath]: nothing -> RootPath {
 
 # pure
 def failure-text [text: Text]: nothing -> Text {
-    if ($text | str trim | is-empty) { return 'coverage ratchet failed' }
+    if ($text | str trim | is-empty) { return 'test coverage law failed — run scripts/test-laws.nu' }
     ($text | str trim)
 }
 
@@ -52,19 +51,18 @@ def run-all [tests: ScriptPaths]: nothing -> ScriptPaths {
     } | where {|s| $s != null}
 }
 
-# The unit+e2e coverage law gate: the battery runs it with a ratchet — a new
-# production file cannot land without tests, and each migration lowers the
-# ceiling until --check (zero gaps) can flip.
+# The unit+e2e coverage law gate: zero gaps. A production .nu file cannot land
+# without tests that declare their kind; a gap fails the battery by name.
 def coverage-report [root: RootPath]: nothing -> nothing {
     let script: RootPath = (local-path $root 'scripts/test-laws.nu')
-    let run: ShellRun = (do { ^$nu.current-exe $script --json --ratchet ($COVERAGE_RATCHET | into string) } | complete)
-    if $run.exit_code != 0 {
-        error make {msg: (failure-text $run.stderr)}
-    }
+    let run: ShellRun = (do { ^$nu.current-exe $script --json --check } | complete)
     let gaps: CoverageAnswer = (try { $run.stdout | from json } catch { [] })
     let desc: Text = ($gaps | describe)
-    let rows: Text = (if (($desc | str starts-with 'list') or ($desc | str starts-with 'table')) { ($gaps | get -o path | default [] | length | into string) } else { '?' })
-    print $"test coverage law: ($rows) production gap\(s\) — ratchet ($COVERAGE_RATCHET); each migration lowers it"
+    let paths: Text = (if (($desc | str starts-with 'list') or ($desc | str starts-with 'table')) { $gaps | get -o path | default [] | str join ', ' } else { '' })
+    if $run.exit_code != 0 {
+        error make {msg: (failure-text $paths)}
+    }
+    print 'test coverage law: 0 production gaps — every file has a unit and e2e claim where it needs one'
 }
 
 def main [--ci]: nothing -> nothing {

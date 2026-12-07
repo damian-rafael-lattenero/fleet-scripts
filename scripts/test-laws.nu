@@ -6,15 +6,14 @@
 # module needs unit. A test can never claim itself. Coverage comes from
 # `# covers:` globs or the same-root same-basename convention.
 #
-# The full battery runs this with a RATCHET: `--ratchet N` exits 1 when the
-# gap count exceeds N, so a new production file cannot land without tests.
-# Each migration lowers the ceiling; `--check` (zero gaps) flips when it
-# reaches zero.
+# The full battery runs this with `--check`: any gap exits 1, so a new
+# production file cannot land without tests. `--ratchet N` remains for a
+# migration in progress (fail only above the ceiling).
 #
 #   fleet test-laws                    # summary + first gaps
 #   fleet test-laws --json             # every gap
-#   fleet test-laws --ratchet 214      # gate: fail only above the ceiling
-#   fleet test-laws --check            # gate: fail on any gap
+#   fleet test-laws --check            # gate: fail on any gap (the battery's law)
+#   fleet test-laws --ratchet 10       # gate: fail only above the ceiling
 #   fleet test-laws <root>...          # fixture roots instead of the census roots
 #
 # aliases: strict
