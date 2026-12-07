@@ -106,8 +106,8 @@ def scan [uid: UidText, j: DeployJob]: nothing -> JobStatus {
     let running: Flag = ($probe_ok and ($probe.stdout | lines | any {|l| $l =~ "state = running"}))
     # the 3-way classifiers ride lib/deploy-status.nu (predicate tables,
     # tested); the script keeps the launchctl/ps/tail effects.
-    let state: StateText = (if $running { sampled-state (pid-of $probe.stdout) } else { state-of $probe_ok $running })
     let pid: Pid = (if $running { pid-of $probe.stdout } else { 0 })
+    let state: StateText = (if $running { sampled-state $pid } else { state-of $probe_ok $running })
     let full: TailLines = (log-tail $j.log 60)
     # only the CURRENT run speaks: everything after the last build start —
     # an older run's ✗ must not convict a newer success (measured brain).
