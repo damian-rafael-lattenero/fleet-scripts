@@ -1,9 +1,15 @@
 # log-scan.nu — the shared log sweep: a deploy log keeps older runs in the
 # same file, only the CURRENT run speaks. Pure: lines in, lines out.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/log-scan.nu *
 
-let log: list<string> = [
+export type LogLines = list<string>
+export type MarkerPattern = string
+
+let log: LogLines = [
     "== run 1 =="
     "old failure"
     "== run 2 =="
@@ -21,7 +27,7 @@ assert equal (current-run ["a" "b"] '^== run') ["a" "b"]
 assert equal (current-run ["== run 1 ==" "x"] '^== run') ["== run 1 ==" "x"]
 
 # 4. the marker regex is the caller's: a different pattern keeps its own slice.
-let two_markers: list<string> = ["--- start" "a" "=== other" "b"]
+let two_markers: LogLines = ["--- start" "a" "=== other" "b"]
 assert equal (current-run $two_markers '^--- start') ["--- start" "a" "=== other" "b"]
 assert equal (current-run $two_markers '^=== ' ) ["=== other" "b"]
 

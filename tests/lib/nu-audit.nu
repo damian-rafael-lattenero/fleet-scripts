@@ -1,7 +1,13 @@
 # nu-audit.nu — the pure inventory core: classification order, scope law,
 # path dedupe and summary arithmetic. No filesystem here.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/nu-audit.nu *
+
+export type NuFiles = list<NuFile>
+export type SummaryRows = list<SummaryRow>
 
 # 1. kind-of: the FIRST matching rule wins, so an archive inside a repo is an
 # archive, not source; a test keeps its test kind; installed hooks are not
@@ -31,17 +37,17 @@ assert equal (scope-of 'source' 'stray') 'unclassified'
 assert equal (scope-of 'installed' 'tree') 'inventory'
 
 # 3. dedupe keeps one row per path, regardless of discovery order.
-let rows: list<NuFile> = [
+let rows: NuFiles = [
     {path: '/a.nu', repo: 'r', kind: 'source', tracked: 'tracked', lines: 10, scope: 'canonical'}
     {path: '/b.nu', repo: 'r', kind: 'test', tracked: 'tracked', lines: 5, scope: 'canonical'}
     {path: '/a.nu', repo: 'r', kind: 'source', tracked: 'tree', lines: 10, scope: 'canonical'}
 ]
-let unique: list<NuFile> = (dedupe $rows)
+let unique: NuFiles = (dedupe $rows)
 assert equal ($unique | length) 2
 assert equal (($unique | where {|f| $f.path == '/a.nu'} | length)) 1
 
 # 4. summary-rows groups by scope+kind and sums files and lines.
-let summary: list<SummaryRow> = (summary-rows $unique)
+let summary: SummaryRows = (summary-rows $unique)
 let canonicalSource: SummaryRow = ($summary | where {|r| $r.scope == 'canonical' and $r.kind == 'source'} | first)
 assert equal $canonicalSource.files 1
 assert equal $canonicalSource.lines 10
@@ -54,7 +60,7 @@ assert equal (total-lines $unique 'canonical') 15
 assert equal (scope-count $unique 'inventory') 0
 assert equal ((editable $unique) | length) 2
 
-let stray: list<NuFile> = [
+let stray: NuFiles = [
     {path: '/x/y.nu', repo: 'stray', kind: 'source', tracked: 'stray', lines: 1, scope: 'unclassified'}
 ]
 assert equal ((editable $stray) | length) 0

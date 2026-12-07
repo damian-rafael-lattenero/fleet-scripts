@@ -2,8 +2,13 @@
 # well-formed, a mute daemon is DOWN with a pid alive, the aux loops degrade to
 # a warn instead of a restart, and the repair never invents work (missing plist
 # = hands; deploy in flight = hands-off).
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/bots.nu *
+
+export type BotRows = list<BotRow>
 
 # ---- the census -------------------------------------------------------------
 
@@ -12,8 +17,8 @@ assert equal ($CENSUS | get name | uniq | length) 6 "the leg names are unique"
 assert equal ($CENSUS | get label | uniq | length) 6 "one label per row, never a double kick"
 assert equal ($CENSUS | get name | where {|n| not ($n | str starts-with 'bot-')}) [] "leg names carry the family word"
 
-let daemons: list<BotRow> = ($CENSUS | where kind == "daemon")
-let periodic: list<BotRow> = ($CENSUS | where kind == "periodic")
+let daemons: BotRows = ($CENSUS | where kind == "daemon")
+let periodic: BotRows = ($CENSUS | where kind == "periodic")
 assert equal (($daemons | length) + ($periodic | length)) 6 "every row is a daemon or a periodic job"
 # a daemon proves itself with its own beat; a threshold without a beat is a rule
 # that can never fire, and a beat without a threshold can never fail.

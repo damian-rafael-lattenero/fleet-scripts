@@ -6,12 +6,18 @@
 # The fixtures are VERTICAL on purpose: three horizontal Writes of this file
 # garbled mid-row (the long-line Write corruption the owner's law warns
 # about), and the write-time oracle caught each one before any run.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/eval-numbers.nu *
 
+export type FixtureTurn = record<sid: string, reason: string, n: int>
+export type FixtureTurns = list<FixtureTurn>
+
 # ── the language-week cells, built by hand: the fixture records garbled four
 # Writes in a row, so the rows come from short builder closures instead ──
-def cell [lang: string, runs: int, fails: int]: nothing -> record {
+def cell [lang: LangName, runs: Count, fails: Count]: nothing -> CellRow {
     {
         week: '2026-W47'
         monday: '11-16'
@@ -24,7 +30,7 @@ def cell [lang: string, runs: int, fails: int]: nothing -> record {
     }
 }
 
-def fixture-cells []: nothing -> table {
+def fixture-cells []: nothing -> CellRows {
     [
         (cell 'nu' 40 2)
         (cell 'kt' 8 3)
@@ -34,7 +40,7 @@ def fixture-cells []: nothing -> table {
 }
 
 # ── first-pass: the languages, the skip, the gate math ──
-let rows: list<MetricRun> = (first-pass-rows (fixture-cells) '2026-W47')
+let rows: MetricRuns = (first-pass-rows (fixture-cells) '2026-W47')
 assert equal ($rows | length) 2 'ts stays out (plan) and zero-run languages are skipped'
 assert equal ($rows | get suite) [first-pass-nu first-pass-kt]
 assert equal ($rows | get 0.passed) 38
@@ -47,7 +53,7 @@ assert equal ($rows | get 1.ok) false '3 of 8 is above the 5% gate'
 assert ($rows | get 0.detail.definition | str contains 'ISO week')
 
 # ── rumbo: the population math ──
-def fixture-turns []: nothing -> table {
+def fixture-turns []: nothing -> FixtureTurns {
     [
         {sid: 'a', reason: 'cancelled', n: 10}
         {sid: 'b', reason: 'cancelled', n: 6}

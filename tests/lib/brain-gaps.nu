@@ -2,13 +2,16 @@
 # actionable filter (unanswerable/unclassified stay out), the cause ranking
 # (corpus_gap first), the doctor's own 1-based numbering preserved, and the
 # empty and missing shapes answering honestly.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/brain-gaps.nu *
 
 # 1. filter + ranking: an unanswerable and an unclassified case stay out; a
 #    stale_chunk listed BEFORE a corpus_gap ranks AFTER it; n keeps the
 #    doctor's index (3 is the corpus_gap in this report).
-let report: record = {
+let report: DoctorReport = {
     windowDays: 7
     gradedTotal: 10
     failedTotal: 5
@@ -19,7 +22,7 @@ let report: record = {
         {query: "odd q", cause: "unclassified", proposal: "x"}
     ]
 }
-let rows: list<GapRow> = (actionable-rows $report)
+let rows: GapRows = (actionable-rows $report)
 assert equal ($rows | length) 2
 assert equal $rows.0.n 3
 assert equal $rows.0.cause "corpus_gap"
@@ -29,7 +32,7 @@ assert equal $rows.1.cause "stale_chunk"
 assert equal $rows.1.target "a.md"
 
 # 2. a case with no proposal falls back to its evidence; no target is "".
-let fallback: record = {cases: [{query: "e q", cause: "law_gap", evidence: "judge failed: x"}]}
+let fallback: DoctorReport = {cases: [{query: "e q", cause: "law_gap", evidence: "judge failed: x"}]}
 assert equal (actionable-rows $fallback).0.proposal "judge failed: x"
 assert equal (actionable-rows $fallback).0.target ""
 

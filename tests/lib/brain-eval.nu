@@ -1,10 +1,15 @@
 # test_brain_eval.nu — the pure-core proofs for lib/brain-eval.nu: the
 # evidence projection per surface, the score string, the failed row and the
 # grading laws (case-insensitive recall@k, xfail flips, empty is honest).
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/brain-eval.nu *
 
-def case [kind: string, q: string, expect: string, xfail: bool]: nothing -> EvalCase {
+export type FixtureText = string
+
+def case [kind: KindName, q: QueryText, expect: ExpectText, xfail: XfailFlag]: nothing -> EvalCase {
     {kind: $kind, q: $q, expect: $expect, xfail: $xfail}
 }
 
@@ -29,7 +34,7 @@ assert equal $failed.score "-"
 assert equal $failed.top "FAILED"
 
 # 4. the grading law: any-row match, case-insensitive; top cut at 60.
-let long: string = "Nushell " + ("x" | fill -w 80 | str substring 0..79)
+let long: FixtureText = "Nushell " + ("x" | fill -w 80 | str substring 0..79)
 let pass: CaseResult = (grade-case (case "corpus" "q" "nushell" false) [$long] "0.5")
 assert equal $pass.ok true
 assert equal ($pass.top | str length) 60

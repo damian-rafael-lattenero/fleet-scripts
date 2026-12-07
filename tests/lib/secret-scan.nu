@@ -1,6 +1,9 @@
 # test_secret_scan.nu — the pure-core proofs for lib/secret-scan.nu: the
 # deep-path allowlist matrix, the JSON-lines parse, the verified filter, the
 # honest tail and the redacted finding lines.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/secret-scan.nu *
 
@@ -42,12 +45,12 @@ for p in [
 }
 
 # 2. the JSON-lines parse: objects survive, garbage and blanks vanish.
-let stdout: string = '{"Verified": true, "DetectorName": "AWS"}
+let stdout: StdoutText = '{"Verified": true, "DetectorName": "AWS"}
 not json at all
 
 {"Verified": false, "DetectorName": "Generic"}
 '
-let rows: list<any> = (json-rows $stdout)
+let rows: ScanRows = (json-rows $stdout)
 assert equal ($rows | length) 2
 assert equal (verified-signals $rows | length) 1
 assert equal (verified-signals $rows | get 0.DetectorName) "AWS"

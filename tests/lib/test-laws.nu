@@ -1,7 +1,12 @@
 # test-laws.nu — the pure coverage law: explicit unit/e2e markers, the
 # executable edge requirement, and no self-coverage.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/test-laws.nu *
+
+export type TestDecls = list<TestDecl>
 
 # 1. kind flags are explicit lines, not substrings in prose.
 let both: KindFlags = (kind-flags "# kind: unit\n# kind: e2e\nprint 1")
@@ -16,8 +21,8 @@ assert (need-e2e 'def main []: nothing -> nothing { }')
 assert (not (need-e2e 'def add [x: int]: nothing -> int { $x }'))
 
 # 3. missing kinds: no tests, unit-only on an executable, complete coverage.
-let unitOnly: list<TestDecl> = [{path: '/t/a.nu', unit: true, e2e: false}]
-let bothKinds: list<TestDecl> = [{path: '/t/a.nu', unit: true, e2e: true}]
+let unitOnly: TestDecls = [{path: '/t/a.nu', unit: true, e2e: false}]
+let bothKinds: TestDecls = [{path: '/t/a.nu', unit: true, e2e: true}]
 assert equal (missing-kinds true []) ['unit' 'e2e']
 assert equal (missing-kinds false []) ['unit']
 assert equal (missing-kinds true $unitOnly) ['e2e']

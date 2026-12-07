@@ -2,21 +2,28 @@
 # paths, the AppleScript text, the control-code filter, the tail and the four
 # run states. Nothing here opens a tab or touches ~/.fleet.
 # covers: /Users/lattenero/Scripts/scripts/tab-run.nu
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/tab.nu *
 
+export type Labels = list<string>
+export type EnvKeys = list<string>
+export type ControlChar = string
+
 # ── the label grammar: the gate to the filesystem AND the AppleScript ─────
-let good: list<string> = ['deploy', 'a', 'deploy-all', 'z9-x', '0']
+let good: Labels = ['deploy', 'a', 'deploy-all', 'z9-x', '0']
 for l in $good {
     let r: LabelVerdict = (parse-label $l)
     assert $r.ok $"($l) must parse"
     assert equal $r.value $l $"($l) must round-trip"
 }
-let bad: list<string> = ['Deploy', '-x', 'a b', '', 'a_b', 'ñandu', 'a.b']
+let bad: Labels = ['Deploy', '-x', 'a b', '', 'a_b', 'ñandu', 'a.b']
 for l in $bad {
     assert (not (parse-label $l).ok) $"($l) must be refused"
 }
-let long65: string = ('a' | fill --width 65 --character 'a')
+let long65: LabelText = ('a' | fill --width 65 --character 'a')
 assert (not (parse-label $long65).ok) 'a 65-char label must be refused'
 
 # ── paths: one directory per label, five fixed files ─────────────────────
@@ -34,7 +41,7 @@ assert equal ($p.env | path basename) 'run.env'
 let mapped: EnvPairs = (env-record {PATH: '/bin', PWD: '/tmp', SHLVL: '2', NESTED: {a: 1}, KEY: 'secret'})
 assert equal (($mapped | where key == 'PATH' | get 0.value)) '/bin'
 assert equal (($mapped | where key == 'KEY' | get 0.value)) 'secret'
-let mappedKeys: list<string> = ($mapped | get key)
+let mappedKeys: EnvKeys = ($mapped | get key)
 assert (not ('PWD' in $mappedKeys)) 'PWD must be dropped: the tab owns it'
 assert (not ('SHLVL' in $mappedKeys)) 'SHLVL must be dropped'
 assert (not ('NESTED' in $mappedKeys)) 'non-string values must be dropped'
@@ -48,7 +55,7 @@ assert equal (apple-quote 'plain') 'plain'
 
 # ── the surface script: cwd and input quoted, the label in the title, and the
 #    user's command NEVER embedded (it stays in command.txt) ─────────────
-let s: string = (apple-script 'demo' '/tmp/x "y"' 'nu runner --label demo')
+let s: ScriptText = (apple-script 'demo' '/tmp/x "y"' 'nu runner --label demo')
 assert ($s | str contains 'tell application "Ghostty"')
 assert ($s | str contains 'set initial working directory of cfg to "/tmp/x \"y\""')
 assert ($s | str contains 'set initial input of cfg to "nu runner --label demo" & linefeed')
@@ -57,13 +64,13 @@ assert ($s | str contains 'if (count windows) is 0 then') 'a missing window must
 assert (not ($s | str contains 'deploy-all')) 'the run command must not enter the AppleScript'
 
 # ── the close script: collect the hits first, then close ─────────────────
-let c: string = (close-script 'demo')
+let c: ScriptText = (close-script 'demo')
 assert ($c | str contains 'if name of t is "demo"')
 assert ($c | str contains 'repeat with t in hits') 'closing must iterate the snapshot'
 
 # ── strip-control: CSI, OSC and C0 go; newline and tab stay ─────────────
-let esc: string = (char --unicode '1b')
-let bel: string = (char bel)
+let esc: ControlChar = (char --unicode '1b')
+let bel: ControlChar = (char bel)
 assert equal (strip-control $"a($esc)[31mb($esc)[0mc") 'abc'
 assert equal (strip-control $"a($esc)]0;title($bel)b") 'ab'
 assert equal (strip-control "a\nb\tc") "a\nb\tc"
@@ -75,11 +82,11 @@ assert equal (tail-lines ['a'] 5) ['a']
 assert equal (tail-lines ['a'] 0) []
 
 # ── the four states, in precedence order ────────────────────────────────
-let exited = (status-of '0 12' 99 false true)
+let exited: RunState = (status-of '0 12' 99 false true)
 assert equal $exited.state 'exited'
 assert equal $exited.code 0
 assert equal $exited.secs 12
-let running = (status-of '' 42 true true)
+let running: RunState = (status-of '' 42 true true)
 assert equal $running.state 'running'
 assert equal $running.pid 42
 assert equal (status-of '' 42 false true).state 'lost'

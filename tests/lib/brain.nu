@@ -1,10 +1,15 @@
 # test_brain.nu — the pure-core proofs for lib/brain.nu: the mode priority
 # table, the flag→payload classification (parse once), the kind cover and the
 # two render projections.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/brain.nu *
 
-def flags [question: any, search: any, save: any, kind: string, recent: bool, iterate: bool]: nothing -> Flags {
+export type FixtureText = string
+
+def flags [question: MaybeText, search: MaybeText, save: MaybeText, kind: KindName, recent: Flag, iterate: Flag]: nothing -> Flags {
     {question: $question, search: $search, save: $save, kind: $kind, recent: $recent, iterate: $iterate}
 }
 
@@ -44,9 +49,9 @@ assert equal ("bogus" in $KINDS) false
 
 # 5. the hit projection: score rounded to 3 decimals, missing -> 0.0,
 #    newlines flattened, content cut at 70 chars.
-let long: string = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+let long: FixtureText = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
 assert equal ($long | str length) 91
-let hits: list<HitRow> = (hit-rows [
+let hits: HitRows = (hit-rows [
     {score: 0.56864, title: "t1", content: $"line one\nline two\n($long)"}
     {title: "t2", content: "short"}
 ])
@@ -58,7 +63,7 @@ assert equal $hits.1.what "short"
 assert equal $hits.1.title "t2"
 
 # 6. the memory projection: content cut at 80, id/kind passthrough.
-let mems: list<MemoryRow> = (memory-rows [
+let mems: MemoryRows = (memory-rows [
     {id: 7, kind: "fact", content: $long}
     {id: 8, kind: "decision", content: "tiny"}
 ])

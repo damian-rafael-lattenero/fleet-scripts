@@ -1,11 +1,14 @@
 # test_index_brain.nu — the pure-core proofs for lib/index-brain.nu: the
 # first-match classifier, the launchctl/psql parses, the four verdicts and
 # the docs delta over concrete DocStats.
+#
+# aliases: strict
+# kind: unit
 use std/assert
 use ../../lib/index-brain.nu *
 
 # 1. the classifier: row order is precedence; the catch-all renders last.
-let rules: list<RenderRule> = [
+let rules: RenderRules = [
     {when: {|| false}, render: {|| "never"}}
     {when: {|| true}, render: {|| "second"}}
     {when: {|| true}, render: {|| "never either"}}
@@ -15,22 +18,22 @@ assert equal (classify [{when: {|| true}, render: {|| "only"}}]) "only"
 
 # 2. the launchctl parse: labels absent from the table are missing; an
 #    unparseable capture counts as everything missing.
-let listing: string = "123\t0\tcom.zcode.colima\n-\t0\tcom.zcode.stack-up\n-\t78\tcom.other.job\n"
-let agents: list<string> = ["com.zcode.colima" "com.zcode.stack-up" "com.zcode.agent-brain" "com.zcode.brain-mcp"]
+let listing: StdoutText = "123\t0\tcom.zcode.colima\n-\t0\tcom.zcode.stack-up\n-\t78\tcom.other.job\n"
+let agents: AgentLabels = ["com.zcode.colima" "com.zcode.stack-up" "com.zcode.agent-brain" "com.zcode.brain-mcp"]
 assert equal (missing-from $listing $agents) ["com.zcode.agent-brain" "com.zcode.brain-mcp"]
 assert equal (missing-from "" $agents) $agents
 assert equal (missing-from $listing ["com.zcode.colima"]) []
 
 # 3. the containers verdict: pg present + all agent containers healthy.
-let healthy: list<any> = [
+let healthy: Payload = [
     {name: "agent-brain-pg", status: "Up 2 hours (healthy)"}
     {name: "agent-brain-redpanda", status: "Up 2 hours (healthy)"}
     {name: "unrelated", status: "Up 1 minute"}
 ]
 assert equal (containers-verdict $healthy "agent-brain-pg") {ok: true, detail: "2 running, all healthy"}
-let no_pg: list<any> = [{name: "agent-brain-redpanda", status: "Up (healthy)"}]
+let no_pg: Payload = [{name: "agent-brain-redpanda", status: "Up (healthy)"}]
 assert equal (containers-verdict $no_pg "agent-brain-pg") {ok: false, detail: "agent-brain-pg not running"}
-let sick: list<any> = [
+let sick: Payload = [
     {name: "agent-brain-pg", status: "Up (healthy)"}
     {name: "agent-brain-redpanda", status: "Up (unhealthy)"}
 ]
@@ -50,16 +53,16 @@ assert equal (ollama-verdict ["qwen2.5:7b"] "nomic-embed-text") {ok: false, deta
 assert equal (ollama-verdict [] "nomic-embed-text").ok false
 
 # 6. the serve verdict: the four-row ladder in order.
-let good: record = {status: "ok", checks: {db: {pending: []}, embed: {ok: true, model: "nomic-embed-text"}}}
+let good: Payload = {status: "ok", checks: {db: {pending: []}, embed: {ok: true, model: "nomic-embed-text"}}}
 assert equal (serve-verdict $good) {ok: true, detail: "ok — db + embed nomic-embed-text"}
-let degraded: record = {status: "degraded", checks: {db: {pending: []}, embed: {ok: true}}}
+let degraded: Payload = {status: "degraded", checks: {db: {pending: []}, embed: {ok: true}}}
 assert equal (serve-verdict $degraded) {ok: false, detail: "status degraded"}
-let pending: record = {status: "ok", checks: {db: {pending: ["0009_x"]}, embed: {ok: true}}}
+let pending: Payload = {status: "ok", checks: {db: {pending: ["0009_x"]}, embed: {ok: true}}}
 assert equal (serve-verdict $pending) {ok: false, detail: "pending migrations: 0009_x"}
-let no_embed: record = {status: "ok", checks: {db: {pending: []}, embed: {ok: false}}}
+let no_embed: Payload = {status: "ok", checks: {db: {pending: []}, embed: {ok: false}}}
 assert equal (serve-verdict $no_embed) {ok: false, detail: "embed probe failed"}
 # a missing model renders "?"
-let no_model: record = {status: "ok", checks: {db: {pending: []}, embed: {ok: true}}}
+let no_model: Payload = {status: "ok", checks: {db: {pending: []}, embed: {ok: true}}}
 assert equal (serve-verdict $no_model).detail "ok — db + embed ?"
 
 # 7. the docs parse: count|freshest, null when unusable.
