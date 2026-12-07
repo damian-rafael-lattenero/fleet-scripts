@@ -1,30 +1,38 @@
 # nu-audit script — the read-only edge over a fixture tree and a fixture git
 # repo: JSON rows are flat, tracked/untracked/ignored are distinguished, and
 # an ignored source file is inventory-only even though its kind is source.
+# kind: e2e
 use std/assert
 
-const SELF: path = (path self)
-const SCRIPT: path = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'nu-audit.nu')
+type SelfPath = path
+type ScriptPath = path
+type FilePaths = list<string>
+type FixtureRoot = string
+
+const SELF: SelfPath = (path self)
+const SCRIPT: ScriptPath = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'nu-audit.nu')
 
 type Fired = record<exit_code: int, stdout: string, stderr: string>
+# boundary: nu-audit --json stdout is untrusted process output; parsed into AuditRows immediately.
 type AuditRow = record<path: string, repo: string, kind: string, tracked: string, lines: int, scope: string>
 type AuditRows = list<AuditRow>
+# boundary: nu-audit --json --findings stdout is untrusted process output; parsed into FindingRows immediately.
 type FindingRow = record<path: string, line: int, rule: string, severity: string, text: string, disposition: string>
 type FindingRows = list<FindingRow>
 
-def fire [paths: list<string>]: nothing -> Fired {
+def fire [paths: FilePaths]: nothing -> Fired {
     let answer: Fired = (do { ^$nu.current-exe $SCRIPT '--json' '--no-defaults' ...$paths } | complete)
     {exit_code: $answer.exit_code, stdout: $answer.stdout, stderr: $answer.stderr}
 }
 
-def fire-findings [paths: list<string>]: nothing -> Fired {
+def fire-findings [paths: FilePaths]: nothing -> Fired {
     let answer: Fired = (do { ^$nu.current-exe $SCRIPT '--json' '--findings' '--no-defaults' ...$paths } | complete)
     {exit_code: $answer.exit_code, stdout: $answer.stdout, stderr: $answer.stderr}
 }
 
 def main []: nothing -> nothing {
-    let tmp: string = (mktemp -d)
-    let repo: string = (mktemp -d)
+    let tmp: FixtureRoot = (mktemp -d)
+    let repo: FixtureRoot = (mktemp -d)
 
     mkdir ($tmp | path join 'tests')
     (['let value: any = read' 'mut total = 0'] | str join (char nl)) | save -f ($tmp | path join 'sample.nu')

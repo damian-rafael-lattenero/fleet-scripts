@@ -8,49 +8,76 @@
 # finding. Nothing touches the real book. Two clean cases pin the term law's
 # boundary: the template's own heading and a fenced example are not prose.
 # covers: /Users/lattenero/Scripts/scripts/book-check.nu
+# kind: e2e
 use std/assert
 
-const SELF: path = (path self)
-const SCRIPT: path = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'book-check.nu')
-const TEMPLATE: string = "# <id> · <title>\n\n**Denotes.** <one sentence.>\n\n## 1 · The aha\n## 2 · What it denotes\n## 3 · In your languages\n## 4 · In your system\n## 5 · Paper sheet\n## 6 · Drill\n## 7 · Retrieval questions\n## 8 · Close-out\n## Minimum path\n"
-const SHEET: string = "# Route sheet\n\n- [ ] A0.1 First card\n- [ ] A0.2 Second card\n- [ ] B01 A concept\n- [ ] G The key\n"
+type SelfPath = path
+type ScriptPath = path
+type TemplateText = string
+type SheetText = string
+type FilePath = path
+type DirPath = path
+type ProjectsPath = path
+type BookPath = path
+type CardBody = string
+type Stop4 = string
+type Questions = string
+type Minimum = string
+type LineCount = int
+type WordCount = int
+type Flag = bool
+type Args = list<string>
+
+const SELF: SelfPath = (path self)
+const SCRIPT: ScriptPath = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'book-check.nu')
+const TEMPLATE: TemplateText = "# <id> · <title>\n\n**Denotes.** <one sentence.>\n\n## 1 · The aha\n## 2 · What it denotes\n## 3 · In your languages\n## 4 · In your system\n## 5 · Paper sheet\n## 6 · Drill\n## 7 · Retrieval questions\n## 8 · Close-out\n## Minimum path\n"
+const SHEET: SheetText = "# Route sheet\n\n- [ ] A0.1 First card\n- [ ] A0.2 Second card\n- [ ] B01 A concept\n- [ ] G The key\n"
 
 # What a run answers.
 type Run = record<exit_code: int, stdout: string, stderr: string>
 
+type FindingRow = record<card: string, problem: string>
+type FindingRows = list<FindingRow>
+# boundary: book-check --json stdout is untrusted process output; parsed into FindingRows immediately.
+type FindingLine = string
+type FindingLines = list<FindingLine>
+
 # A file with its text.
-def put [path: path, text: string]: nothing -> nothing {
+def put [path: FilePath, text: CardBody]: nothing -> nothing {
     mkdir ($path | path dirname)
     $text | save --force $path
 }
 
 # A card with its head and its body.
-def card [body: string]: nothing -> string {
+def card [body: CardBody]: nothing -> CardBody {
     $"# A0.1 · First card\n\n**Denotes.** one sentence.\n\n($body)\n"
 }
 
 # The eight stops, in order, with the two variables a mutant changes.
-def body [stop4: string, questions: string, minimum: string]: nothing -> string {
+def body [stop4: Stop4, questions: Questions, minimum: Minimum]: nothing -> CardBody {
     $"## 1 · The aha\none line.\n\n## 2 · What it denotes\none line.\n\n## 3 · In your languages\none line.\n\n## 4 · In your system\n($stop4)\n\n## 5 · Paper sheet\none line.\n\n## 6 · Drill\none line.\n\n## 7 · Retrieval questions\n($questions)\n\n## 8 · Close-out\none line.\n\n## Minimum path\n($minimum)\n"
 }
 
 # Fire the script over the book fixture.
-def fire [dir: path, projects: path, lines: int, words: int, json: bool]: nothing -> Run {
-    let args: list<string> = [$dir --projects $projects --home $projects --max-lines ($lines | into string) --max-words ($words | into string)]
-    let full: list<string> = (if $json { $args | append '--json' } else { $args })
+def fire [dir: DirPath, projects: ProjectsPath, lines: LineCount, words: WordCount, json: Flag]: nothing -> Run {
+    let args: Args = [$dir --projects $projects --home $projects --max-lines ($lines | into string) --max-words ($words | into string)]
+    let full: Args = (if $json { $args | append '--json' } else { $args })
     do { ^$nu.current-exe $SCRIPT ...$full } | complete
 }
 
 # The findings of a run, as "card: problem" lines.
-def findings [out: Run]: nothing -> list<string> {
-    $out.stdout | from json | each {|f| $"($f.card): ($f.problem)" }
+def findings [out: Run]: nothing -> FindingLines {
+    let rows: FindingRows = ($out.stdout | from json)
+    $rows | each {|f| $"($f.card): ($f.problem)" }
 }
 
-let root: path = (mktemp -d -t 'book-check.XXXXXX')
-let book: path = ($root | path join 'book')
-let projects: path = ($root | path join 'projects')
-let goodQuestions: string = "1. a\n2. b\n3. c"
-let goodMinimum: string = 'the aha, the signature, the checkpoint'
+type FixtureRoot = path
+
+let root: FixtureRoot = (mktemp -d -t 'book-check.XXXXXX')
+let book: BookPath = ($root | path join 'book')
+let projects: ProjectsPath = ($root | path join 'projects')
+let goodQuestions: Questions = "1. a\n2. b\n3. c"
+let goodMinimum: Minimum = 'the aha, the signature, the checkpoint'
 put ($projects | path join 'thing' 'file.txt') 'x'
 put ($book | path join '_CARD_TEMPLATE.md') $TEMPLATE
 put ($book | path join '00-route-sheet.md') $SHEET

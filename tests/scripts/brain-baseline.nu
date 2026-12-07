@@ -3,74 +3,104 @@
 # legs print what the fixtures put in. The three sources ride flags, so the
 # test builds its own and nothing touches ~/.zcode.
 # covers: /Users/lattenero/Scripts/scripts/brain-baseline.nu
+# kind: e2e
 use std/assert
 use /Users/lattenero/Scripts/nushell-fp/mods/proc.nu fold-stderr
 
-const SELF: path = (path self)
-const ESC: string = (char --integer 27)
+type SelfPath = path
+type HubPath = path
+type TmpDir = path
+type DbPath = path
+type LogPath = path
+type LedgerPath = path
+type ScriptPath = path
+type Text = string
+type LineText = string
+type SqlText = string
+type TableName = string
+type IdText = string
+type MidText = string
+type Sid = string
+type EpochMs = int
+type Count = int
+type WeekLabel = string
+type IsoStamp = string
+type Reason = string
+type CellRow = record<week: string, monday: string, writes: string, runs: string, fails: string, denials: string, per: string, lang: string>
+type CellRows = list<CellRow>
+type ParseRow = record<week: string, monday: string, writes: string, runs: string, fails: string, denials: string, per: string>
+type ParseRows = list<ParseRow>
+type MaybeCell = oneof<CellRow, nothing>
+type ShellRun = record<exit_code: int, stdout: string, stderr: string>
 
-let HUB: path = ($SELF | path expand | path dirname | path dirname | path dirname)
+# boundary: a fixture row is serialized with `to json` into the sqlite store; its shape varies by row kind.
+type JsonValue = any
+
+const SELF: SelfPath = (path self)
+const ESC: Text = (char --integer 27)
+
+let HUB: HubPath = ($SELF | path expand | path dirname | path dirname | path dirname)
 
 # A SQL string literal.
-def lit [s: string]: nothing -> string {
+def lit [s: Text]: nothing -> Text {
     "'" + ($s | str replace -a "'" "''") + "'"
 }
 
 # A row of the session store, as an INSERT (a message row carries no message_id).
-def row [table: string, id: string, mid: string, sid: string, t: int, data: record]: nothing -> string {
-    let partMid: string = (if ($mid | is-empty) { '' } else { ', message_id' })
-    let valMid: string = (if ($mid | is-empty) { '' } else { ', ' + (lit $mid) })
-    let head: string = ('insert into ' + $table + ' (id, session_id, time_created, data' + $partMid + ') values (')
+def row [table: TableName, id: IdText, mid: MidText, sid: Sid, t: EpochMs, data: JsonValue]: nothing -> SqlText {
+    let partMid: Text = (if ($mid | is-empty) { '' } else { ', message_id' })
+    let valMid: Text = (if ($mid | is-empty) { '' } else { ', ' + (lit $mid) })
+    let head: Text = ('insert into ' + $table + ' (id, session_id, time_created, data' + $partMid + ') values (')
     $head + (lit $id) + ', ' + (lit $sid) + ', ' + ($t | into string) + ', ' + (lit ($data | to json -r)) + $valMid + ');'
 }
 
 # A tool part, as the CLI persists it.
-def tool [id: string, sid: string, t: int, name: string, status: string, input: record, output: string, err: string]: nothing -> string {
+def tool [id: IdText, sid: Sid, t: EpochMs, name: Text, status: Text, input: JsonValue, output: Text, err: Text]: nothing -> SqlText {
     row 'part' $id 'm1' $sid $t {type: 'tool', tool: $name, state: {status: $status, input: $input, output: $output, error: $err}}
 }
 
 # The language curves as the script renders them: one record per table line,
 # the language taken from the curve's own title line above it.
-def cells [out: string]: nothing -> table {
-    let rows: table = ($out | lines | reduce --fold {lang: '', rows: []} {|line, acc|
-        let title: string = ($line | parse -r '^(?<lang>\w+) — files \[' | get -o 0.lang | default '')
-        let lang: string = (if ($title | is-empty) { $acc.lang } else { $title })
-        let hits: table = ($line | parse -r '\s*(?<week>\d{4}-W\d{2})\s*│\s*(?<monday>[\d-]+)\s*│\s*(?<writes>\d+)\s*│\s*(?<runs>\d+)\s*│\s*(?<fails>\d+)\s*│\s*(?<denials>\d+)\s*│\s*(?<per>[\d.]+)\s*$')
+def cells [out: Text]: nothing -> CellRows {
+    let rows: CellRows = ($out | lines | reduce --fold {lang: '', rows: []} {|line, acc|
+        let title: WeekLabel = ($line | parse -r '^(?<lang>\w+) — files \[' | get -o 0.lang | default '')
+        let lang: WeekLabel = (if ($title | is-empty) { $acc.lang } else { $title })
+        let hits: ParseRows = ($line | parse -r '\s*(?<week>\d{4}-W\d{2})\s*│\s*(?<monday>[\d-]+)\s*│\s*(?<writes>\d+)\s*│\s*(?<runs>\d+)\s*│\s*(?<fails>\d+)\s*│\s*(?<denials>\d+)\s*│\s*(?<per>[\d.]+)\s*$')
         {lang: $lang, rows: ($acc.rows | append ($hits | each {|h| $h | insert lang $lang }))}
     } | get rows)
     $rows
 }
 
 # One cell of the rendered grid, by week and language.
-def cell [out: string, week: string, lang: string]: nothing -> any {
+def cell [out: Text, week: WeekLabel, lang: WeekLabel]: nothing -> MaybeCell {
     cells $out | where {|c| ($c.week == $week) and ($c.lang == $lang) } | get 0
 }
 
 # The fixture lives in the current ISO week and the one before, in UTC.
-let nowMs: int = ((date now) | into int) // 1_000_000
-let weekday: int = ($nowMs * 1_000_000 | into datetime | format date '%u' | into int)
-let mondayMs: int = ($nowMs - ($nowMs mod 86400_000) - ($weekday - 1) * 86400_000)
-let cur: int = ($mondayMs + 36 * 3600_000)                 # Tuesday noon
-let prev: int = ($cur - 7 * 86400_000)
-let older: int = ($cur - 14 * 86400_000)
-def week-label [tMs: int]: nothing -> string {
+let nowMs: EpochMs = ((date now) | into int) // 1_000_000
+let weekday: Count = ($nowMs * 1_000_000 | into datetime | format date '%u' | into int)
+let mondayMs: EpochMs = ($nowMs - ($nowMs mod 86400_000) - ($weekday - 1) * 86400_000)
+let cur: EpochMs = ($mondayMs + 36 * 3600_000)                 # Tuesday noon
+let prev: EpochMs = ($cur - 7 * 86400_000)
+let older: EpochMs = ($cur - 14 * 86400_000)
+def week-label [tMs: EpochMs]: nothing -> WeekLabel {
     $tMs * 1_000_000 | into datetime | format date '%G-W%V'
 }
-def iso [tMs: int]: nothing -> string {
+def iso [tMs: EpochMs]: nothing -> IsoStamp {
     $tMs * 1_000_000 | into datetime | format date '%FT%T%.3fZ'
 }
 
 # A `live view sealed` line of the daemon log, as the bot writes it.
-def seal-line [tMs: int, reason: string]: nothing -> string {
+def seal-line [tMs: EpochMs, reason: Reason]: nothing -> Text {
     (iso $tMs) + ' INFO  d.l.b.c.LivePublisher [] live view sealed: taskId=sess_r reason=' + $reason + ' thought=1 tools=2 answer=1 chars'
 }
 
-const TYPING: string = 'PreToolUse:Edit hook error: [command hidden]: ⛔ Typing law — params WITHOUT a type: x'
-const RETIRED: string = '⛔ Nushell law (AGENTS.md): every shell command goes through Nushell.'
-const BLIND: string = ('PreToolUse:Bash hook error: [command hidden]: ⛔ Reactive law: blind sl' + 'eep 30 is FORBIDDEN')
-const NU_ERROR: string = ('before ' + $ESC + '[31mError:' + $ESC + '[0m nu::parser::parse_mismatch' + ' after')
-let seal: int = ($cur + 6 * 3600_000)                     # the rumbo fixture: a sealed, cancelled turn
-let statements: string = ([
+const TYPING: Text = 'PreToolUse:Edit hook error: [command hidden]: ⛔ Typing law — params WITHOUT a type: x'
+const RETIRED: Text = '⛔ Nushell law (AGENTS.md): every shell command goes through Nushell.'
+const BLIND: Text = ('PreToolUse:Bash hook error: [command hidden]: ⛔ Reactive law: blind sl' + 'eep 30 is FORBIDDEN')
+const NU_ERROR: Text = ('before ' + $ESC + '[31mError:' + $ESC + '[0m nu::parser::parse_mismatch' + ' after')
+let seal: EpochMs = ($cur + 6 * 3600_000)                     # the rumbo fixture: a sealed, cancelled turn
+let statements: SqlText = ([
     'create table part (id text primary key, message_id text not null, session_id text not null, time_created integer not null, data text not null);'
     'create table message (id text primary key, session_id text not null, time_created integer not null, data text not null);'
     # the current week
@@ -98,14 +128,14 @@ let statements: string = ([
     (row 'message' 'm1' '' 'sess_r' ($seal - 60000) {role: 'user'})
     (row 'part' 't1' 'm1' 'sess_r' ($seal - 60000) {type: 'text', text: 'do the thing'})
 ] | str join (char nl))
-let sql: string = ($statements + (char nl))
+let sql: SqlText = ($statements + (char nl))
 
-let tmp: path = ($"($env.TMPDIR? | default /tmp)/brain-baseline-(random uuid)")
+let tmp: TmpDir = ($"($env.TMPDIR? | default /tmp)/brain-baseline-(random uuid)")
 mkdir $tmp
-let db: path = ($tmp | path join 'db.sqlite')
-let logPath: path = ($tmp | path join 'launchd.out.log')
-let ledgerPath: path = ($tmp | path join 'denials.tsv')
-let script: path = ($HUB | path join 'scripts' 'brain-baseline.nu')
+let db: DbPath = ($tmp | path join 'db.sqlite')
+let logPath: LogPath = ($tmp | path join 'launchd.out.log')
+let ledgerPath: LedgerPath = ($tmp | path join 'denials.tsv')
+let script: ScriptPath = ($HUB | path join 'scripts' 'brain-baseline.nu')
 
 $sql | ^sqlite3 $db
 # the ledger opens two hours into the current week: from then on it is the authority
@@ -118,18 +148,18 @@ $sql | ^sqlite3 $db
     (seal-line ($seal + 1800_000) 'success')
 ] | str join (char nl)) | save --force $logPath
 
-let res: record = (do { ^$nu.current-exe $script --db $db --log $logPath --denials $ledgerPath --weeks 3 --zone '+00:00' } | complete)
+let res: ShellRun = (do { ^$nu.current-exe $script --db $db --log $logPath --denials $ledgerPath --weeks 3 --zone '+00:00' } | complete)
 rm -rf $tmp
 assert equal $res.exit_code 0 (fold-stderr $res)
 assert equal (fold-stderr $res | str trim) '' "the script is silent on stderr"
-let out: string = $res.stdout
+let out: Text = $res.stdout
 
 # 1. the language leg: every cell the fixtures put in, zeros where they did not.
 assert str contains $out '== 1. LANGUAGE — 3 ISO weeks · 15 tool parts · 2 ledger lines =='
 assert equal ((cells $out) | length) 12 "3 weeks x 4 languages"
-let wCur: string = (week-label $cur)
-let wPrev: string = (week-label $prev)
-let wOlder: string = (week-label $older)
+let wCur: WeekLabel = (week-label $cur)
+let wPrev: WeekLabel = (week-label $prev)
+let wOlder: WeekLabel = (week-label $older)
 assert equal (cell $out $wCur 'nu' | select writes runs fails denials per) {writes: '1', runs: '1', fails: '0', denials: '3', per: '3000.00'}
 assert equal (cell $out $wCur 'kt' | select writes runs fails denials) {writes: '1', runs: '1', fails: '1', denials: '0'}
 assert equal (cell $out $wCur 'ts' | select writes runs fails denials per) {writes: '0', runs: '0', fails: '0', denials: '0', per: '0.00'}
@@ -154,7 +184,7 @@ assert str contains $out 'min=? · sess_r' "a turn with no duration says so inst
 
 # 4. read-only by construction: the one sqlite call is the readonly one, and
 #    nothing in the script writes, moves or removes a file.
-let src: string = (open --raw $script)
+let src: Text = (open --raw $script)
 assert equal ($src | split row '^sqlite3' | length) 2 "exactly one sqlite call"
 assert str contains $src '^sqlite3 -readonly -json'
 assert equal ($src | lines | where {|l| ($l =~ '\| save') or ($l =~ '\| rm\b') or ($l =~ '\bmkdir\b') or ($l =~ '\bcp\b') or ($l =~ '\bmv\b') } | length) 0

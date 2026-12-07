@@ -5,16 +5,21 @@
 # covers: /Users/lattenero/.zcode/hooks/*.nu
 # covers: /Users/lattenero/Scripts/scripts/hooks/*.nu
 # covers: /Users/lattenero/.agents/skills/*/scripts/*.nu
+# kind: e2e
 use std/assert
 use ../../lib/structural.nu *
 
-let hooks: list<string> = (glob '/Users/lattenero/.zcode/hooks/*.nu')
-let skills: list<string> = (glob '/Users/lattenero/.agents/skills/*/scripts/*.nu')
-let files: list<string> = ($hooks | append $skills)
+type ScriptPath = string
+type ScriptPaths = list<ScriptPath>
+type Findings = list<Finding>
+
+let hooks: ScriptPaths = (glob '/Users/lattenero/.zcode/hooks/*.nu')
+let skills: ScriptPaths = (glob '/Users/lattenero/.agents/skills/*/scripts/*.nu')
+let files: ScriptPaths = ($hooks | append $skills)
 assert greater ($hooks | length) 10 "the hook family must be seen"
 assert greater ($skills | length) 0 "the skill family must be seen"
 
-let found: list<Finding> = (findings $files)
+let found: Findings = (findings $files)
 assert equal $found [] ($found | to json)
 
 print $"machine scripts structural ok — ($hooks | length) hooks, ($skills | length) skill scripts"

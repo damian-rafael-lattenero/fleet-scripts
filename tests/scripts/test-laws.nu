@@ -1,22 +1,29 @@
 # test-laws script — a fixture tree proves the report: an executable with a
 # unit-only test is missing e2e, a pure module with unit coverage is clean,
 # and adding the e2e declaration turns `--check` green.
+# kind: e2e
 use std/assert
 
-const SELF: path = (path self)
-const SCRIPT: path = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'test-laws.nu')
+type SelfPath = path
+type ScriptPath = path
+type RootPath = string
+type Args = list<string>
+
+const SELF: SelfPath = (path self)
+const SCRIPT: ScriptPath = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'test-laws.nu')
 
 type Fired = record<exit_code: int, stdout: string, stderr: string>
+# boundary: test-laws --json stdout is untrusted process output; parsed into GapRows immediately.
 type GapRow = record<path: string, missing: string, tests: list<string>>
 type GapRows = list<GapRow>
 
-def fire [root: string, args: list<string>]: nothing -> Fired {
+def fire [root: RootPath, args: Args]: nothing -> Fired {
     let answer: Fired = (do { ^$nu.current-exe $SCRIPT ...$args $root } | complete)
     {exit_code: $answer.exit_code, stdout: $answer.stdout, stderr: $answer.stderr}
 }
 
 def main []: nothing -> nothing {
-    let root: string = (mktemp -d)
+    let root: RootPath = (mktemp -d)
     mkdir ($root | path join 'scripts') ($root | path join 'tests' 'scripts') ($root | path join 'lib') ($root | path join 'tests' 'lib')
 
     'def main []: nothing -> nothing { }' | save -f ($root | path join 'scripts' 'app.nu')
