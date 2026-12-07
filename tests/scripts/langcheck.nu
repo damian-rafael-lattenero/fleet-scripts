@@ -4,24 +4,38 @@
 # a Spanish basename is a name finding, a pragma and an allowlisted prefix are
 # skipped with their reason, and the exit flips 1 -> 0 when the fixture is
 # cleaned. Nothing touches a real repo.
+# kind: e2e
 use std/assert
 
-const SELF: path = (path self)
-const SCRIPT: path = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'langcheck.nu')
-
+type SelfPath = path
+type ScriptPath = path
+type FilePath = path
+type RootPath = path
+type AllowPath = path
+type Mode = string
+type Text = string
+type NameText = string
 type Run = record<exit_code: int, stdout: string, stderr: string>
 
-def put [path: path, text: string]: nothing -> nothing {
+type FindingRow = record<path: string, kind: string>
+type FindingRows = list<FindingRow>
+type FindingLine = string
+type FindingLines = list<FindingLine>
+
+const SELF: SelfPath = (path self)
+const SCRIPT: ScriptPath = ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'langcheck.nu')
+
+def put [path: FilePath, text: Text]: nothing -> nothing {
     mkdir ($path | path dirname)
     $text | save --force $path
 }
 
-def fire [root: path, allow: path, mode: string]: nothing -> Run {
+def fire [root: RootPath, allow: AllowPath, mode: Mode]: nothing -> Run {
     do { ^$nu.current-exe $SCRIPT $root --allow $allow --json --mode $mode } | complete
 }
 
-let root: path = (mktemp -d -t 'langcheck.XXXXXX')
-let allow: path = ($root | path join 'allow.tsv')
+let root: RootPath = (mktemp -d -t 'langcheck.XXXXXX')
+let allow: AllowPath = ($root | path join 'allow.tsv')
 put ($root | path join 'clean.md') 'A pure function denotes a value.\n'
 put ($root | path join 'spanish.md') 'por que chat_timeout_s no funcionaba y quien cortaba antes\n'
 put ($root | path join 'accented.md') 'qué es una mónada y para qué sirve\n'
@@ -37,7 +51,8 @@ put $allow $"# path<TAB>reason\n($root | path join 'allowed')\tfixture: allowlis
 let out: Run = (fire $root $allow 'all')
 assert equal ($out.stderr | str trim) '' $"the gate must answer, never error: ($out.stderr)"
 assert equal $out.exit_code 1 'exit 1 on findings'
-let found: list<string> = ($out.stdout | from json | select path kind | each {|f| $"($f.path | path basename): ($f.kind)" } | sort)
+let outRows: FindingRows = ($out.stdout | from json)
+let found: FindingLines = ($outRows | select path kind | each {|f| $"($f.path | path basename): ($f.kind)" } | sort)
 assert equal $found [
     'accented.md: accent'
     'code.mjs: words'
@@ -49,17 +64,21 @@ assert equal $found [
 
 let named: Run = (fire $root $allow 'names')
 assert equal $named.exit_code 1 'names mode still fails'
-assert equal ($named.stdout | from json | get path | each {|p| $p | path basename }) ['hoja-de-ruta.md']
+let namedRows: FindingRows = ($named.stdout | from json)
+assert equal ($namedRows | get path | each {|p| $p | path basename }) ['hoja-de-ruta.md']
 
 let content: Run = (fire $root $allow 'files')
 assert equal $content.exit_code 1 'files mode still fails'
-assert equal ($content.stdout | from json | get kind | uniq | sort) ['accent' 'words']
+let contentRows: FindingRows = ($content.stdout | from json)
+assert equal ($contentRows | get kind | uniq | sort) ['accent' 'words']
 
 put ($root | path join '.worktrees' 'fake' 'repo' 'es.md') 'por que no funciona el correo\n'
 let outside: Run = (do { ^$nu.current-exe $SCRIPT $root --allow $allow --json --mode all } | complete)
-assert equal ($outside.stdout | from json | get -o path | default [] | any {|p| $p | str contains '.worktrees' }) false 'a worktree is skipped by default'
+let outsideRows: FindingRows = ($outside.stdout | from json)
+assert equal ($outsideRows | get -o path | default [] | any {|p| $p | str contains '.worktrees' }) false 'a worktree is skipped by default'
 let inside: Run = (do { ^$nu.current-exe $SCRIPT $root --allow $allow --json --mode all --include-worktrees } | complete)
-assert equal ($inside.stdout | from json | get -o path | default [] | any {|p| $p | str contains '.worktrees' }) true '--include-worktrees scans the branch'
+let insideRows: FindingRows = ($inside.stdout | from json)
+assert equal ($insideRows | get -o path | default [] | any {|p| $p | str contains '.worktrees' }) true '--include-worktrees scans the branch'
 
 rm ($root | path join 'spanish.md')
 rm ($root | path join 'accented.md')
