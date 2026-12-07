@@ -13,6 +13,7 @@
 
 export type RepoArg = string
 export type PatternArg = string
+export type OutputText = string
 export type PackageName = string
 export type PackageNames = list<PackageName>
 export type SplitCols = record<column0: string, column1: string, column2: string>
@@ -26,16 +27,10 @@ export type HitsRows = list<HitsRow>
 export type SurveyRow = record<repo: string, package: string, files: int, var: int, bang: int>
 export type SurveyRows = list<SurveyRow>
 
-# One signal over one repo: `rg -n` rows `path:line:content` → {package, hits}.
-def scan [
-  repo: RepoArg,
-  pattern: PatternArg,
-]: nothing -> HitsRows {
-    let res: RgRun = (do { ^rg -n --glob '*.kt' --no-heading -e $pattern $repo } | complete)
-    if ($res.exit_code != 0) and ($res.stdout | is-empty) {
-        return []
-    }
-    $res.stdout
+# The rg output parsed: `path:line:content` rows → one hit per package
+# directory. PURE: the parser is the half a unit test pins without rg.
+export def scan-rows [stdout: OutputText]: nothing -> HitsRows {
+    $stdout
     | lines
     | each {|row|
         let parts: SplitCols = ($row | split column --number 3 ':' | into record)
@@ -46,8 +41,20 @@ def scan [
     | sort-by package
 }
 
+# One signal over one repo: the rg run is the edge, scan-rows the core.
+def scan [
+  repo: RepoArg,
+  pattern: PatternArg,
+]: nothing -> HitsRows {
+    let res: RgRun = (do { ^rg -n --glob '*.kt' --no-heading -e $pattern $repo } | complete)
+    if ($res.exit_code != 0) and ($res.stdout | is-empty) {
+        return []
+    }
+    scan-rows $res.stdout
+}
+
 # Hits of a scan within one package (0 when the scan found nothing there).
-def hits-of [
+export def hits-of [
   rows: HitsRows,
   pkg: PackageName,
 ]: nothing -> HitsCount {
