@@ -15,6 +15,7 @@
 # 10/11 lesson (a null param is a PARSE error) and the silent-by-design law
 # ride that module. Imported here so `announce` keeps the same call.
 use /Users/lattenero/Scripts/nushell-fp/mods/telegram.nu send-telegram
+use ./log.nu [log-step]
 
 export type MessageText = string
 export type HtmlText = string
@@ -117,10 +118,23 @@ def bootstrap-once [dst: PlistPath]: nothing -> RunRecord {
     (do { ^launchctl bootstrap $"gui/(user-id)" $dst } | complete)
 }
 
+# The bounded retry after bootout. Each attempt IS the event: launchctl's exit
+# code says whether the teardown landed, so no duration is guessed — the old
+# 2 s sleep was a guess, and the hook law forbids it. Fifty immediate attempts
+# cost about the same as that sleep and fail loudly.
+def retry-bootstrap [dst: PlistPath, left: Count]: nothing -> nothing {
+    if $left <= 0 {
+        die $"launchctl bootstrap failed after 50 attempts: ($dst)"
+    }
+    let run: RunRecord = (bootstrap-once $dst)
+    if $run.exit_code == 0 { return }
+    retry-bootstrap $dst ($left - 1)
+}
+
 # Render the repo's <label>.plist (the __HOME__ placeholder) into
-# ~/Library/LaunchAgents and (re)bootstrap it. bootout's teardown races
-# the bootstrap (measured: error 5, "Input/output error"), so retry once
-# after a beat — the same fix the bash deploy earned the hard way.
+# ~/Library/LaunchAgents and (re)bootstrap it. bootout's teardown races the
+# bootstrap (measured: error 5, "Input/output error"): retry-bootstrap spends
+# the attempts, each one an event, never a sleep.
 export def bootstrap-agent [repo: RepoPath, label: LabelName]: nothing -> nothing {
     let home: HomePath = $nu.home-dir
     let src: PlistPath = ($repo | path join "scripts" $"($label).plist")
@@ -128,17 +142,12 @@ export def bootstrap-agent [repo: RepoPath, label: LabelName]: nothing -> nothin
     if not (($src | path type) == "file") {
         die $"missing plist: ($src)"
     }
+    log-step $"bootstrap ($label): rendering ($src)"
     let rendered: RenderedText = (open --raw $src | str replace --all "__HOME__" $home)
     $rendered | save -f $dst
     bootout-agent $label
     enable-agent $label
-    let first: RunRecord = (bootstrap-once $dst)
-    if $first.exit_code == 0 { return }
-    sleep 2sec
-    let second: RunRecord = (bootstrap-once $dst)
-    if $second.exit_code != 0 {
-        die $"launchctl bootstrap ($label) failed: ($second.stderr | str trim)"
-    }
+    retry-bootstrap $dst 50
 }
 
 # Wait until a path exists — event-driven (the waiting law): `watch` streams

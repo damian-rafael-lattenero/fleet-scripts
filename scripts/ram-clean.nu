@@ -360,7 +360,8 @@ def main [
     let crashpadKills: Pids = (kill-when $clean "logi_crashpad_handler — it respawns when a crash needs reporting" $crashpads)
 
     if $clean {
-        sleep 2sec
+        # The kill signal IS the event; the receipts pass re-reads ps at once.
+        # A process caught mid-exit reads SURVIVED, never a guessed quiet gap.
         receipts-pass $isleKills $buildKills $spellKills $crashpadKills $loginKills $liRss $droppedModels $freeBefore $swapUsed
     } else {
         emit "plan only — re-run with --clean to execute"

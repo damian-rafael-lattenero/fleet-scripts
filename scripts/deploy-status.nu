@@ -1,9 +1,10 @@
 #!/opt/homebrew/bin/nu
 # deploy-status.nu — liveness of the fleet's deploy jobs. READ-ONLY.
 # The law measured on 21/11: a log's mtime proves NOTHING during a build's
-# silent phases; %CPU of the job's pid (two samples) is the only progress
-# proof, and a job loaded+running at ~0% cpu is a STUCK suspect — exactly
-# how the 23:56 fork deploy died with neither error line nor notification.
+# silent phases; %CPU of the job's pid (one ps read of the average since
+# start) is the only progress proof, and a job loaded+running at ~0% cpu is a
+# STUCK suspect — exactly how the 23:56 fork deploy died with neither error
+# line nor notification.
 # Also reports how each job's LAST run ended: done / failed / unknown.
 # Every line goes to stdout AND ~/Library/Logs/deploy-status.log.
 #
@@ -85,14 +86,14 @@ def sample-cpu [pid: Pid]: nothing -> Ratio {
     (cpu-of-tree $rows $pid) + (cpu-of-pid $rows (daemon-of $rows $pid))
 }
 
-# The cpu verdict of a RUNNING job whose pid is known: two samples 2s apart;
-# a missing pid keeps the plain RUNNING (lib state-of true true).
+# The cpu verdict of a RUNNING job whose pid is known: ONE ps read answers the
+# average %cpu since start on macOS, which is enough against the 5% bar — no
+# interval, no sleep, the sample itself is the event. A missing pid keeps the
+# plain RUNNING (lib state-of true true).
 def sampled-state [pid: Pid]: nothing -> StateText {
     if $pid <= 0 { return 'RUNNING' }
-    let c1: Ratio = (sample-cpu $pid)
-    sleep 2sec
-    let c2: Ratio = (sample-cpu $pid)
-    cpu-verdict $c1 $c2
+    let c: Ratio = (sample-cpu $pid)
+    if $c > 5.0 { $"RUNNING alive cpu ($c)%" } else { $"STUCK SUSPECT cpu ($c)%" }
 }
 
 def log-tail [log: LogPath, n: TailCount]: nothing -> TailLines {
