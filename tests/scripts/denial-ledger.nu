@@ -100,7 +100,7 @@ def last-fields [log: LogPath]: nothing -> Fields {
 # The offending fragments, SPLIT so this test file never carries one whole
 # (the live hooks judge a .nu file like any other).
 let longZ: LongText = ('z' | fill --width 200 --character 'z')
-let longCommand: LongText = ('sl' + 'eep 30sec; print 1' + (char nl) + "\t" + $longZ)
+let longCommand: LongText = ('fleet deploy-brain ' + $longZ)
 
 let cases: Cases = [
     {
@@ -110,10 +110,10 @@ let cases: Cases = [
         says: 'hyphenated variables are INVALID'
     }
     {
-        name: 'typing: blind sleep', hook: 'nu-law.nu'
+        name: 'typing: any sleep', hook: 'nu-law.nu'
         payload: (write-payload 'Edit' ('sl' + 'eep 20sec'))
-        rule: 'blind-sleep', language: 'nu', target: $FILE
-        says: ('blind sl' + 'eep 20sec FORBIDDEN')
+        rule: 'any-sleep', language: 'nu', target: $FILE
+        says: 'sleep is FORBIDDEN'
     }
     {
         name: 'typing: def without IO signature', hook: 'nu-law.nu'
@@ -146,10 +146,10 @@ let cases: Cases = [
         says: 'paren-wrapped let'
     }
     {
-        name: 'law: blind sleep', hook: 'nushell-law.nu'
+        name: 'law: any sleep', hook: 'nushell-law.nu'
         payload: (bash-payload ('sl' + 'eep 15sec; print 1'))
-        rule: 'blind-sleep', language: 'shell', target: ('sl' + 'eep 15sec; print 1')
-        says: ('blind sl' + 'eep 15sec is FORBIDDEN')
+        rule: 'any-sleep', language: 'shell', target: ('sl' + 'eep 15sec; print 1')
+        says: 'sleep is FORBIDDEN'
     }
     {
         name: 'law: paren-wrapped let', hook: 'nushell-law.nu'
@@ -160,8 +160,8 @@ let cases: Cases = [
     {
         name: 'law: long command', hook: 'nushell-law.nu'
         payload: (bash-payload $longCommand)
-        rule: 'blind-sleep', language: 'shell', target: ''
-        says: ('blind sl' + 'eep 30sec is FORBIDDEN')
+        rule: 'long-command', language: 'shell', target: ''
+        says: '2-minute law'
     }
     {
         name: 'law: bash escape', hook: 'nushell-law.nu'
@@ -313,6 +313,42 @@ let cases: Cases = [
         rule: 'nested-record', language: 'nu', target: $FILE
         says: 'Nested record type'
     }
+    {
+        name: 'law: a one-second sleep denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('sl' + 'eep 1sec'))
+        rule: 'any-sleep', language: 'shell', target: ('sl' + 'eep 1sec')
+        says: 'sleep is FORBIDDEN'
+    }
+    {
+        name: 'law: a while loop denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('whi' + 'le ($x < 3) { print $x }'))
+        rule: 'while-loop', language: 'shell', target: ('whi' + 'le ($x < 3) { print $x }')
+        says: 'loop` are FORBIDDEN'
+    }
+    {
+        name: 'law: a loop block denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('lo' + 'op { print 1 }'))
+        rule: 'while-loop', language: 'shell', target: ('lo' + 'op { print 1 }')
+        says: 'loop` are FORBIDDEN'
+    }
+    {
+        name: 'nu file: a while loop denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('whi' + 'le ($x < 3) {' + (char nl) + '  print $x' + (char nl) + '}'))
+        rule: 'while-loop', language: 'nu', target: $FILE
+        says: 'while/loop is FORBIDDEN'
+    }
+    {
+        name: 'foreign: python sleep denies', hook: 'nu-law.nu'
+        payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.py', new_string: '', content: ('import time' + (char nl) + 'time.sleep(1)')}}
+        rule: 'any-sleep', language: 'py', target: '/tmp/ledger-case/sample.py'
+        says: 'sleep is FORBIDDEN in py'
+    }
+    {
+        name: 'foreign: kotlin sleep denies', hook: 'nu-law.nu'
+        payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/Sample.kt', new_string: '', content: 'fun f() { Thread.sleep(10) }'}}
+        rule: 'any-sleep', language: 'kt', target: '/tmp/ledger-case/Sample.kt'
+        says: 'sleep is FORBIDDEN in kt'
+    }
 ]
 
 let clean: Cleans = [
@@ -326,7 +362,8 @@ let clean: Cleans = [
     {name: 'law: a nu redirect is legal', hook: 'nushell-law.nu', payload: (bash-payload 'print hi e>| /dev/null')}
     {name: 'law: env interpolation is legal', hook: 'nushell-law.nu', payload: (bash-payload 'print $"($env.HOME)/x"')}
     {name: 'law: a dollar amount is legal', hook: 'nushell-law.nu', payload: (bash-payload 'print "costs $5"')}
-    {name: 'law: sleep with a real unit below 10s is legal', hook: 'nushell-law.nu', payload: (bash-payload ('sl' + 'eep 2sec'))}
+    {name: 'law: a quoted mention is legal', hook: 'nushell-law.nu', payload: (bash-payload ('print ''a sleep and a while ago'''))}
+    {name: 'habit: a clean python file', hook: 'nu-law.nu', payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.py', new_string: '', content: ('def f():' + (char nl) + '    return 1')}}}
     {name: 'law: the tab launch is the escape', hook: 'nushell-law.nu', payload: (bash-payload 'fleet tab deploy "fleet deploy-all"')}
     {name: 'law: a dry-run stays in-session', hook: 'nushell-law.nu', payload: (bash-payload 'fleet deploy-all --dry-run')}
     {name: 'law: naming a long script is not running it', hook: 'nushell-law.nu', payload: (bash-payload 'rg deploy-all.nu')}
@@ -358,7 +395,7 @@ for case in $cases {
     if ($case.target | is-empty) {
         # a long command is cut at 120 characters, and its tab and newline never break the row
         assert equal ($f | get 5 | str length) 120 $"($case.name): the target is cut at 120 characters"
-        assert ($f | get 5 | str starts-with ('sl' + 'eep 30sec; print 1')) $"($case.name): the target is the command's head"
+        assert ($f | get 5 | str starts-with 'fleet deploy-brain ') $"($case.name): the target is the command's head"
     } else {
         assert equal ($f | get 5) $case.target $"($case.name): the target is the file path, or the command"
     }
@@ -378,18 +415,9 @@ for case in $clean {
     assert equal ((ledger-lines $ledger | length)) $before $"($case.name): an allow writes no ledger line"
 }
 
-# The event-bound warn (owner law 28/11): sleep-as-synchronization teaches
-# without blocking; the bare <= 2 s race gap stays silent; a long sleep still
-# denies. Warns never touch the ledger.
-let sync: Fired = (fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec; print done')) $ledger)
-assert equal $sync.exit_code 0 'the sync-sleep warn must not block'
-assert ($sync.stderr | str contains 'event-bound') 'the warn must name the event-bound law'
-let gap: Fired = (fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec')) $ledger)
-assert equal $gap.exit_code 0 'the bare race gap must stay legal'
-assert equal ($gap.stderr | str trim) '' 'the bare race gap must stay silent'
-let ledgerBefore: Count = (ledger-lines $ledger | length)
-assert equal ((fire ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu') (bash-payload ('sl' + 'eep 2sec; print done')) $ledger | get exit_code)) 0 'warns never deny'
-assert equal ((ledger-lines $ledger | length)) $ledgerBefore 'a warn writes no ledger line'
+# The habit law (owner 2026-12-08) removed the warn class: every sleep and
+# every while/loop denies, at any duration, and the deny never depends on the
+# ledger — the blocked-ledger leg above proves it for every case.
 
 # The inline-transform law (29/11): the hook rewrites ONLY a command that is
 # exactly one double-quoted payload — a compound command passes through

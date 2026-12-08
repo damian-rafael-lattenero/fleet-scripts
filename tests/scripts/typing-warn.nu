@@ -1,10 +1,10 @@
 # typing-warn.nu — the .nu gate's ADVISORY path. A named alias never warns
 # (`type X = ...` and `export type X = ...` alike); the advisory shapes are an
-# untyped binding, prose parens in interpolation, and a repetition carrying a
-# sleep. The warn BUILDS: two prose parens inside its message once crashed the
-# hook. Anonymous records are now a DENY — the alias law, covered by
-# denial-ledger.nu. The hook runs for real — the payload on stdin — so
-# nothing touches ~/.zcode.
+# untyped binding and prose parens in interpolation. A sleep or a while/loop is
+# now a DENY — the habit law, covered by denial-ledger.nu. The warn BUILDS: two
+# prose parens inside its message once crashed the hook. Anonymous records are
+# a DENY too — the alias law, also in denial-ledger.nu. The hook runs for real
+# — the payload on stdin — so nothing touches ~/.zcode.
 # covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
 # kind: e2e
 use std/assert
@@ -45,7 +45,6 @@ let cases: Cases = [
     {name: 'an exported alias is the fix too', text: ($'export type Shape = ($deep)\nprint 1'), warns: false}
     {name: 'an untyped binding warns', text: 'let x = 1', warns: true}
     {name: 'prose parens in interpolation warn', text: ('$' + '"value (foo bar baz)"'), warns: true}
-    {name: 'a repetition carrying a sleep warns', text: ('whi' + 'le $true { sle' + 'ep 1sec }'), warns: true}
 ]
 
 for case in $cases {
@@ -59,4 +58,4 @@ for case in $cases {
     }
 }
 
-print $"scripts/typing-warn ok — ($cases | length) cases: aliases stay silent, the three advisory shapes warn and build"
+print $"scripts/typing-warn ok — ($cases | length) cases: aliases stay silent, the two advisory shapes warn and build"

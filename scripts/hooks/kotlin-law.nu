@@ -26,6 +26,11 @@
 #    17/11 audit's 7 laundering sites are all fixed; the rule keeps them from
 #    coming back. Pure parse conversions (runCatching { json.parse... }) are
 #    the honest shape and stay legal.
+# 6. THE HABIT LAW (owner 2026-12-08): Thread.sleep and `while` are FORBIDDEN
+#    in Kotlin sources — main and test alike. A wait binds to an event (Flow
+#    collect, Deferred.await under withTimeout, kap recover/Schedule); a
+#    repetition composes over a value (fold, map, any). No sleep, no predicate
+#    loop, no exception.
 #
 # Scope honesty: the gate judges what the edit ADDS (Write: whole content;
 # Edit: new_string). Legacy mapOf translation tables are parse tables, not
@@ -75,7 +80,7 @@ const NAME_RUNS: NameRuns = ['KINDS' 'VOCAB' 'STATES' 'TYPES']
 
 # The laws a TEST source still obeys: the immutability and CE laws are
 # exempt there (fixtures, lateinit and test-time catching live there).
-const TEST_SCOPE_RULES: RuleNames = ['closed-vocabulary' 'force-unwrap' 'silent-skip-test']
+const TEST_SCOPE_RULES: RuleNames = ['closed-vocabulary' 'force-unwrap' 'silent-skip-test' 'while-loop' 'blind-sleep']
 
 # The code face of an edit: triple-quoted strings, strings, block comments
 # and line comments removed, so prose bangs never trip the totality scan.
@@ -111,6 +116,13 @@ export def findings-of [content: ContentText]: nothing -> Findings {
     let vars: Findings = ($code
         | parse -r '\bvar\s+(?<name>[A-Za-z_]\w*)'
         | each {|row| {rule: 'var-in-main', name: $row.name, kind: 'var'}})
+    # The habit law: the code-only face, so prose and strings never trip it.
+    let loops: Findings = ($code
+        | parse -r '(?m)(?:^|[;{])\s*(?<name>while)\s*\('
+        | each {|row| {rule: 'while-loop', name: 'while', kind: 'loop'}})
+    let sleeps: Findings = ($code
+        | parse -r '(?<name>Thread\.sleep)\s*\('
+        | each {|row| {rule: 'blind-sleep', name: $row.name, kind: 'sleep'}})
     # The CE law: runCatching over a suspend-family call, or a wide catch arm
     # with no CancellationException arm anywhere in the fragment. The suspend
     # list is name-based and evidenced (the 17/11 audit's laundering shapes).
@@ -127,7 +139,7 @@ export def findings-of [content: ContentText]: nothing -> Findings {
             | each {|row| {rule: 'ce-laundering', name: 'catch Exception', kind: 'wide arm'}})
         [$wrapping $wide] | flatten
     })
-    [$vocab $bangs $skips $vars $laundering] | flatten
+    [$vocab $bangs $skips $vars $loops $sleeps $laundering] | flatten
 }
 
 # The denial ledger: same shape and same law as the nushell hooks' (the row is
@@ -172,6 +184,8 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
             'force-unwrap' => $"⛔ The totality law, plan U12: `!!` throws a bare NPE with no context — the failure says nothing about which row was null. Replace it: `?: return` at the edge, `requireNotNull x { message }` when the invariant is real, or `assertNotNull x` before the use in a test, so the failure NAMES its row. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section total-functions."
             'silent-skip-test' => $"⛔ The totality law, plan U12: ($hit.name) is an expression-bodied @Test without an explicit `: Unit` — the inferred tail type can be nullable, and a not-void JUnit method is SILENTLY SKIPPED, measured in U8: a guard law that never ran. Declare `fun ($hit.name): Unit = runBlocking { ... }` and end the block with an explicit Unit statement, or pin the type with `($hit.kind)<Unit> { ... }`."
             'var-in-main' => $"⛔ The immutability law, plan U13: ($hit.name) is a var declared in a MAIN source — mutable state is the bug budget. Bind `val` and produce a NEW value instead: a fold or reduce for accumulators, a persistent copy for updates, a holder class for late wiring. The fleet's own shape: state records snapshot without deep copies, so a new value costs nothing. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section immutable-data."
+            'while-loop' => $"⛔ Owner law since 2026-12-08: a while loop is FORBIDDEN in Kotlin — a predicate loop is a busy wait. Compose over the collection with fold, map or any, or subscribe to the event: Flow collect, Deferred.await under withTimeout, kap recover and Schedule. A wait always carries its deadline."
+            'blind-sleep' => $"⛔ Owner law since 2026-12-08: Thread.sleep is FORBIDDEN in Kotlin — the event is the only clock. Wait on the event: collect the Flow, await the Deferred under withTimeout, or use kap recover and Schedule; in a test use virtual time with runTest, never a real sleep."
             'ce-laundering' => $"⛔ The CE law, plan U15: ($hit.name) over suspend code launders CancellationException into a value — the rescue leg then runs after the caller cancelled, and structured scopes hang or lose work. The ladder: the CancellationException arm rethrown FIRST, then the narrow arm, then the edge conversion, kap catching or settled. Pure parse conversions stay legal — runCatching over json.parse is honest. Companion: ~/Projects/fp-kb/notes/kotlin-error-taxonomy.md. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section errors-as-values-in-coroutines."
             _ => ''
         })

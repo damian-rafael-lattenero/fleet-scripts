@@ -63,6 +63,26 @@ let recorded: Count = (open --raw $pid | str trim | into int)
 assert ($recorded > 0) 'run.pid names the runner process'
 let marker: Text = (open --raw $log)
 assert ($marker | str contains 'e2e-tab-marker') 'the child output was streamed to run.log'
+
+# The await verb: a finished run answers at once with its own exit code, the
+# state line is the human face and --json the record. A started run whose
+# status never lands spends its budget and fails with the deadline named.
+let tab: ScriptPath = ($HUB | path join 'scripts' 'tab.nu')
+let awaited: Run = (do { ^$nu.current-exe $tab await $LABEL --timeout 100ms --max 200ms } | complete)
+assert equal $awaited.exit_code 0 'a finished run answers 0 through await'
+assert (($awaited.stdout | str contains 'exited 0 in')) 'await prints the run state line'
+let asJson: Run = (do { ^$nu.current-exe $tab await $LABEL --json } | complete)
+assert equal (($asJson.stdout | from json) | get state) 'exited' 'await --json answers the tagged state'
+
+let hanging: RunDir = ($nu.home-dir | path join '.fleet' 'tabs' 'e2e-tab-await-test')
+rm -rf $hanging
+mkdir $hanging
+$nu.pid | into string | save --force ($hanging | path join 'run.pid')
+'started' | save --force ($hanging | path join 'run.started')
+let timedOut: Run = (do { ^$nu.current-exe $tab await 'e2e-tab-await-test' --timeout 100ms --max 150ms } | complete)
+assert equal $timedOut.exit_code 1 'a run that never writes a status exits 1'
+assert (($timedOut.stderr | str contains 'did not finish')) 'the deadline is named on stderr'
+rm -rf $hanging
 rm -rf $dir
 
 let bad: Run = (fire $BAD_LABEL)

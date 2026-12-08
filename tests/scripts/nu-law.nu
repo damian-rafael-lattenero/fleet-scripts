@@ -42,23 +42,25 @@ def core-suite []: nothing -> nothing {
     assert equal (strict-marker? "print '# aliases: loose'") true 'a quoted marker is not a line of its own'
     assert equal (strict-marker? '# aliases: strict') true 'the strict marker is strict'
 
-    # ── the sleep law: 10 s is the floor ────────────────────────────────
-    let short: FixtureBody = ('sl' + 'eep 9.9sec')
+    # ── the habit law: any sleep and any while/loop deny ────────────────
+    let short: FixtureBody = ('sl' + 'eep 2sec')
     let long: FixtureBody = ('sl' + 'eep 10sec')
-    let minutes: FixtureBody = ('sl' + 'eep 2min')
-    let hours: FixtureBody = ('sl' + 'eep 1h')
-    let bare: FixtureBody = ('sl' + 'eep 10')
-    assert equal (long-sleep $short) '' 'just under ten seconds stays legal'
-    assert equal (long-sleep $long) '10sec' 'ten seconds is the forbidden floor'
-    assert equal (long-sleep $minutes) '2min' 'minutes are scaled into seconds'
-    assert equal (long-sleep $hours) '1h' 'hours are scaled into seconds'
-    assert equal (long-sleep $bare) '10' 'a unitless sleep is seconds'
+    let dynamic: FixtureBody = ('sl' + 'eep ($gap * 1sec)')
+    assert equal (any-sleep $short) 'sleep 2sec' 'a short sleep is still the denial'
+    assert equal (any-sleep $long) 'sleep 10sec' 'a long sleep is the denial'
+    assert equal (any-sleep $dynamic) 'sleep ($gap * 1sec)' 'a dynamic sleep is caught too'
+    assert equal (any-sleep '# a comment about sleep stays legal') '' 'a comment is not a sleep statement'
+    let loop: FixtureBody = ('whi' + 'le $true { print 1 }')
+    let block: FixtureBody = ('lo' + 'op { print 1 }')
+    assert equal (while-loop $loop) 'while $true { print 1 }' 'a while loop denies'
+    assert equal (while-loop $block) 'loop { print 1 }' 'a loop block denies'
+    assert equal (while-loop '# a comment about a loop') '' 'a comment is not a loop'
 
     # ── typing-verdict: deny first, then warn on the soft debts ────────
     let hyphen: FixtureBody = 'let my-var = 1'
     assert equal (rule-of (typing-verdict '/tmp/x.nu' $hyphen)) 'hyphenated-variable' 'hyphens are not variable names'
     let sleepy: FixtureBody = ('sl' + 'eep 20sec')
-    assert equal (rule-of (typing-verdict '/tmp/x.nu' $sleepy)) 'blind-sleep' 'a blind long sleep denies the write'
+    assert equal (rule-of (typing-verdict '/tmp/x.nu' $sleepy)) 'any-sleep' 'any sleep denies the write'
     let bareDef: FixtureBody = ('de' + 'f g [] { 2 }')
     assert equal (rule-of (typing-verdict '/tmp/x.nu' $bareDef)) 'def-without-signature' 'a def without an IO signature denies'
     let untypedDef: FixtureBody = ('de' + 'f h [a b]: nothing -> nothing { }')

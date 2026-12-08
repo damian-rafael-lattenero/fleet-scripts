@@ -1,7 +1,7 @@
 # nushell-law unit: the Bash gate's priority table as data — each row fires on
 # its own bash habit, the first matching row wins, the tab/dry-run escapes and
-# a search-by-name stay legal, the warn table teaches without blocking, the
-# long-run detector covers scripts and foreign builds, and the inline
+# a search-by-name stay legal, the habit rows deny any sleep and any while/loop,
+# the long-run detector covers scripts and foreign builds, and the inline
 # transform refuses anything that is not exactly one quoted payload.
 #
 # aliases: strict
@@ -27,7 +27,6 @@ def first-hit [rules: RuleTable, cmd: Cmd]: nothing -> Hit {
 def core-suite []: nothing -> nothing {
     source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'hooks' 'nushell-law.nu')
     let denies: RuleTable = (deny-rules)
-    let warns: RuleTable = (warn-rules)
 
     # ── the deny rows: one habit each, the message names the nu form ────
     assert equal (first-hit $denies 'bash -c "echo hi"') 'bash-escape' 'a bash escape is the first row'
@@ -37,8 +36,8 @@ def core-suite []: nothing -> nothing {
     let longSleep: Cmd = ('sl' + 'eep 15sec')
     let shortSleep: Cmd = ('sl' + 'eep 9sec')
     assert equal (first-hit $denies $badUnit) 'bad-sleep-unit' 'a bare s is not a duration unit'
-    assert equal (first-hit $denies $longSleep) 'blind-sleep' 'a real long sleep is the reactive-law denial'
-    assert equal (first-hit $denies $shortSleep) '' 'a short measured sleep stays legal'
+    assert equal (first-hit $denies $longSleep) 'any-sleep' 'any real sleep is the habit-law denial'
+    assert equal (first-hit $denies $shortSleep) 'any-sleep' 'a short sleep denies too — no race-gap exception'
     let escapedSleep: Cmd = ('bash -c "' + 'sl' + 'eep 15sec"')
     assert equal (first-hit $denies $escapedSleep) 'bash-escape' 'the first row outranks the sleep row'
     assert equal (first-hit $denies 'gradle build') 'long-command' 'a foreign long build leaves the tool'
@@ -66,24 +65,12 @@ def core-suite []: nothing -> nothing {
     assert equal (first-hit $denies '^git status') '' 'the caret marks an external'
     assert equal (first-hit $denies 'print "clean"') '' 'plain nu passes every row'
 
-    # ── the warn row: a sleep followed by work teaches, never blocks ────
-    let syncSleep: Cmd = ('sl' + 'eep 2sec; print done')
-    let gapSleep: Cmd = ('sl' + 'eep 2sec')
-    let newlineSleep: Cmd = (('sl' + 'eep 2sec') + (char nl) + 'print done')
-    assert equal (first-hit $warns $syncSleep) 'sleep-sync' 'a sleep followed by work is a busy-wait'
-    assert equal (first-hit $warns $gapSleep) '' 'a bare short sleep is the legal race gap'
-    assert equal (first-hit $warns $newlineSleep) 'sleep-sync' 'a newline does not hide the busy-wait'
-    assert equal (first-hit $warns 'print done') '' 'work without a sleep is silent'
-
-    # ── long-sleep: the 10 s floor, scaled units ───────────────────────
-    let underTen: Cmd = ('sl' + 'eep 9.5sec')
-    let ten: Cmd = ('sl' + 'eep 10sec')
-    let twoMin: Cmd = ('sl' + 'eep 2min')
-    let oneHour: Cmd = ('sl' + 'eep 1h')
-    assert equal (long-sleep $underTen) '' 'under ten seconds is legal'
-    assert equal (long-sleep $ten) '10sec' 'ten seconds is the floor'
-    assert equal (long-sleep $twoMin) '2min' 'minutes are scaled'
-    assert equal (long-sleep $oneHour) '1h' 'hours are scaled'
+    # ── the habit rows: every sleep and every while/loop denies ────────
+    assert equal (first-hit $denies ('sl' + 'eep 1sec')) 'any-sleep' 'a one-second sleep denies'
+    assert equal (first-hit $denies ('sl' + 'eep 9.5sec')) 'any-sleep' 'a sub-ten sleep denies too'
+    assert equal (first-hit $denies ('whi' + 'le ($x < 3) { print $x }')) 'while-loop' 'a while loop denies'
+    assert equal (first-hit $denies ('lo' + 'op { print 1 }')) 'while-loop' 'a loop block denies'
+    assert equal (first-hit $denies 'print "a sleep and a while ago"') '' 'a quoted mention is legal'
 
     # ── long-reason: foreign builds and declared scripts ───────────────
     assert ((long-reason 'gradle build') | is-not-empty) 'a gradle build is declared long by pattern'
@@ -106,4 +93,4 @@ def core-suite []: nothing -> nothing {
 }
 
 core-suite
-print 'nushell-law core ok — deny rows, warn row, long-run reason and the inline transform hold'
+print 'nushell-law core ok — deny rows, habit rows, long-run reason and the inline transform hold'

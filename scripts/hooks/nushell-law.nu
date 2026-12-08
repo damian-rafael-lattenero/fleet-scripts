@@ -9,10 +9,12 @@
 # nushell-kb/notes/bash-tool-laws.md — that note is their home.
 #
 # Rows (2026-11-27, owner order: prevent bash in all its forms, keep the good
-# habits, teach at the moment of the mistake):
+# habits, teach at the moment of the mistake; 2026-12-08, owner order: sleep and
+# while are FORBIDDEN in every language, no exception, no race gap):
 #   bash-escape      — bash/zsh -c anywhere (sh -c mid-command is a container's business)
-#   blind-sleep      — a blind sleep >= 10s (jobs + mailboxes instead)
 #   bad-sleep-unit   — a bare s is not a duration unit: it is 5sec
+#   any-sleep        — ANY sleep is forbidden: the event is the only clock
+#   while-loop       — while/loop is a busy wait: compose over values, or watch
 #   paren-let        — a paren-wrapped let is ALWAYS a parse error
 #   two-lets         — a second inline binding means STOP: write a .nu file
 #   bash-redirect    — 2>/dev/null, 2>&1: the nu forms are out+err>, e>|, complete
@@ -28,11 +30,6 @@
 #   long-command     — the 2-minute law: a command DECLARED long (the script's
 #                      own `# long:` header, or a known-long external) runs in
 #                      `fleet tab`, never in the tool
-#
-# WARN rows (teach, never block): sleep-sync — a sleep under 10 s followed by
-# more statements is the busy-wait shape; the event-bound law (fp-kb
-# event-bound-waits.md) wants job recv --timeout / watch / complete, and
-# the one exception is the <= 2 s mechanical race gap.
 #
 # Never silent on deny: stderr = the reason the model reads. The ledger gets
 # ONE line per deny; a failed ledger write never moves the verdict.
@@ -111,38 +108,8 @@ def log-denial [log: LogPath, sid: SessionId, hook: HookName, rule: RuleName, la
   } catch { }
 }
 
-# REACTIVE LAW: blind sleep >= 10s is forbidden (poll-less: job spawn/send/recv --timeout, or watch).
-# Short sleeps (< 10s) stay legal as measured retry-gaps (e.g. the launchd bootout->bootstrap 2s race gap).
-# pure
-export def long-sleep [cmd: CommandText]: nothing -> Offender {
-  let matches: SleepMatches = ($cmd | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b')
-  let offender: Offender = ($matches
-    | where {|mm|
-        let f: Factor = (match $mm.u {
-          null => 1.0
-          's' => 1.0
-          'sec' => 1.0
-          'secs' => 1.0
-          'second' => 1.0
-          'seconds' => 1.0
-          'm' => 60.0
-          'min' => 60.0
-          'mins' => 60.0
-          'minute' => 60.0
-          'minutes' => 60.0
-          'h' => 3600.0
-          'hr' => 3600.0
-          'hrs' => 3600.0
-          'hour' => 3600.0
-          'hours' => 3600.0
-        })
-        (($mm.n | into float) * $f) >= 10.0
-      }
-    | each {|mm| $"($mm.n)($mm.u | default '')" }
-    | first
-    | default '')
-  $offender
-}
+# The owner's 2026-12-08 law made the sleep threshold moot: any-sleep denies
+# every duration, so the old long-sleep classifier is gone with its exception.
 
 # ── the 2-minute law: a run DECLARED long leaves the tool ───────────────
 const SCRIPTS_DIR: ScriptsDir = '/Users/lattenero/Scripts/scripts'
@@ -203,11 +170,14 @@ export def deny-rules []: nothing -> DenyRules {
      when: {|c: string| $c =~ '\b(bash|zsh)\s+-c\b' or $c =~ '(^|[;&|])\s*\^?sh\s+-c\b' }
      says: "⛔ The nu-only law (owner 26/11): NEVER bash or zsh, not even the caret-escaped form. A POSIX tool is a DIRECT external (caret git, caret rg, caret python3 -c, caret psql); a block that grows becomes a .nu or .py FILE that nu runs. Retry in nushell."}
     {name: 'bad-sleep-unit'
-     when: {|c: string| $c =~ '\bsleep\s+\d+s\b' }
-     says: "⛔ A bare `s` is NOT a duration unit — that sleep is a parse error. The unit is `sec` (ns, us, ms, sec, min, hr, day, wk): sleep 2sec."}
-    {name: 'blind-sleep'
-     when: {|c: string| (long-sleep $c) | is-not-empty }
-     says: "⛔ Reactive law: blind sleep is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` (the timeout raises; wrap in try/catch) or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."}
+     when: {|c: string| $c =~ '(?i)(^|[;]\s*)sleep\s+\d+s\b' }
+     says: "⛔ A bare `s` is NOT a duration unit — that sleep is a parse error. And sleep itself is FORBIDDEN (owner 2026-12-08, every language): the unit lesson does not make it legal. Replace the wait with `cmd | complete`, `job spawn` + `job recv --timeout`, `watch`, or `fleet tab await <label>`."}
+    {name: 'any-sleep'
+     when: {|c: string| $c =~ '(?i)(^|[;]\s*)sleep\b' }
+     says: "⛔ Owner law (2026-12-08): sleep is FORBIDDEN, every language, every duration — the event is the only clock. Wait on the completion instead: `cmd | complete` (a child's exit), `job spawn` + `job recv --timeout` (the timeout raises → try/catch is the error branch), `watch <dir>` + `first` (a file event), or `fleet tab await <label> [--timeout 30sec] [--max 10min]` (run.status as the completion event, exponential budgets, no sleep)."}
+    {name: 'while-loop'
+     when: {|c: string| ($c =~ '(?i)(^|[;{]\s*)while\b') or ($c =~ '(?i)(^|[;{]\s*)loop\s*\{') }
+     says: "⛔ Owner law (2026-12-08): `while`/`loop` are FORBIDDEN — a predicate loop is a busy wait with the sleep removed. Compose over the value instead: `each`/`reduce`/`any`/`fold` (early exit is `any`), a stream with `first`/`take`, or an event subscription: `watch … | first` inside `job spawn` with `job recv --timeout` as the deadline."}
     {name: 'long-command'
      when: {|c: string|
         let head: HeadText = ($c | str trim)
@@ -254,22 +224,9 @@ export def deny-rules []: nothing -> DenyRules {
   ]
 }
 
-# The warn table: the busy-wait shapes the deny table cannot name without
-# breaking the measured <= 2 s race-gap exception. A sleep UNDER 10 s that is
-# NOT the last statement is synchronization by duration — warn with the
-# event-bound recipe.
-# pure
-export def warn-rules []: nothing -> WarnRules {
-  [
-    {name: 'sleep-sync'
-     when: {|c: string|
-        let hit: HitFlag = ($c =~ '(?i)\bsleep\s+[\d.]+\s*(?:seconds?|secs?|sec|m|minutes?|min|h|hrs?|hours?)\b')
-        let rest: RestText = ($c | parse -r '(?is)\bsleep\s+[\d.]+\s*[a-z]*\s*(?:;|\n)\s*(?<rest>.+)' | get -o 0.rest | default '' | str trim)
-        $hit and (not ($rest | is-empty))
-     }
-     says: "⚠️ Event-bound waits (owner law 28/11): a sleep followed by work is busy-waiting — time is never the synchronization mechanism. Subscribe instead: `job spawn` + `job recv --timeout` (onFinish = the value arrives; onError = the timeout raises, wrap in try/catch), `watch` for changes, `cmd | complete` for process exit. The one exception is a <= 2 s mechanical race gap as the LAST statement. Law: fp-kb/notes/event-bound-waits.md."}
-  ]
-}
+# The warn table is gone with the exception it protected: the owner's
+# 2026-12-08 law denies every sleep, so there is no sub-10 s shape left to warn
+# about — `any-sleep` denies it and names the event-bound replacement.
 
 # double-quoted payload WITHOUT double backslash (unescape order is untractable; that case fails loud and gets fixed by hand)
 # effect: filesystem — writes the payload to a unique temp script
@@ -308,24 +265,13 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
   if not ($hits | is-empty) {
     let hit: DenyRule = ($hits | first)
     log-denial $log $sid 'nushell-law' $hit.name 'shell' $cmd
-    let sl: Offender = (long-sleep $cmd)
     let msg: MessageText = (match $hit.name {
       'long-command' => ("⛔ Declared long: " + (long-reason $cmd) + (char nl) + $hit.says)
-      'blind-sleep' => $"⛔ Reactive law: blind sleep ($sl) is FORBIDDEN — be event-driven instead: `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises an error, wrap it in try/catch — or `watch` as an event stream. Full recipe: KB notes/reactive-jobs.md. Short sleeps below 10s remain legal as measured retry-gaps."
       _ => $hit.says
     })
     trace-event $sid 'nushell-law' 'deny' $cmd --tool $tool --failed --text $msg
     print -e $msg
     exit 2
-  }
-
-  # The warn table speaks (stderr) but never blocks: the deny table had no
-  # hit, so this is an allow that teaches.
-  let warns: WarnRules = (warn-rules | where {|r| try { do $r.when $cmd } catch { false } })
-  if not ($warns | is-empty) {
-    let warning: MessageText = ($warns | first | get says)
-    trace-event $sid 'nushell-law' 'warn' $cmd --tool $tool --chars ($warning | str length) --text $warning
-    print -e $warning
   }
 
   let t: Transform = (transform-inline $cmd)

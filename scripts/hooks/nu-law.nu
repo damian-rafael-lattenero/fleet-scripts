@@ -8,8 +8,10 @@
 # laws» — a deny carrying one law citation, or a merged advisory block.
 #
 # LAWS:
-#  · TYPING: hyphenated variables, blind sleeps >= 10s, defs without an IO
-#    signature, params without a type.
+#  · TYPING: hyphenated variables, defs without an IO signature, params
+#    without a type.
+#  · HABITS: sleep and while/loop are FORBIDDEN (owner 2026-12-08, every
+#    language): a wait binds to an event, a repetition composes over values.
 #  · NO WEAK TYPES: `any` and a bare `list` are denied in every annotation.
 #    `record`/`table` may never appear inline or unshaped: declare
 #    `type FuncResult = record<value1: string, value2: int>` and bind
@@ -47,6 +49,11 @@ type RuleId = string
 type Severity = string
 type Pattern = string
 type Message = string
+type LangList = list<string>
+type HabitRow = record<langs: LangList, sleep: Pattern, loop: Pattern, recipe: Message>
+type HabitRows = list<HabitRow>
+type HabitVerdict = record<when: Flag, rule: RuleId, says: Message>
+type HabitVerdicts = list<HabitVerdict>
 type Target = string
 type ToolName = string
 type Language = string
@@ -179,42 +186,53 @@ def prose-in-interpolation [src: SourceText]: nothing -> Lines {
     | each {|l| $l | str substring 0..120 }
 }
 
-# REACTIVE LAW: a blind sleep of 10s or more is forbidden.
-export def long-sleep [src: SourceText]: nothing -> Message {
-    let matches: SleepRows = ($src
-    | parse -r '(?i)\bsleep\s+(?<n>\d+(?:\.\d+)?)\s*(?<u>seconds?|secs?|min(?:ute)?s?|m|hours?|hr|h)?\b'
-    | each {|r| {n: ($r.n? | default '' | into string), u: ($r.u? | default '' | into string)} })
-    let offender: Message = ($matches
-    | where {|mm|
-        let f: Ratio = (match $mm.u {
-            '' => 1.0
-            's' => 1.0
-            'sec' => 1.0
-            'secs' => 1.0
-            'second' => 1.0
-            'seconds' => 1.0
-            'm' => 60.0
-            'min' => 60.0
-            'mins' => 60.0
-            'minute' => 60.0
-            'minutes' => 60.0
-            'h' => 3600.0
-            'hr' => 3600.0
-            'hrs' => 3600.0
-            'hour' => 3600.0
-            'hours' => 3600.0
-            _ => 1.0
-        })
-        (($mm.n | into float) * $f) >= 10.0
-    }
-    | each {|mm| $"($mm.n)($mm.u)" }
-    | first
-    | default '')
-    $offender
+# HABIT LAW (owner 2026-12-08): a wait binds to an event, so ANY sleep in a
+# .nu source denies. The pattern anchors at a statement start, so comments,
+# strings and command names that merely say the word never trip it. The empty
+# string means clean.
+export def any-sleep [src: SourceText]: nothing -> Message {
+    let hits: Lines = ($src | parse -r '(?im)(?:^|[;])\s*(?<h>sleep\b[^\n]*)$' | get -o h | default [])
+    ($hits | first | default '')
 }
 
-def sleep-in-loop [src: SourceText]: nothing -> Flag {
-    ($src =~ '(?i)(while|loop)[^\n]{0,80}\bsleep\b') or ($src =~ '(?i)^\s*(while|loop)\s*\{[^}]*\bsleep\b')
+# A predicate loop is a busy wait with the sleep removed: while/loop deny at
+# statement start, and the same anchoring keeps prose and file names legal.
+export def while-loop [src: SourceText]: nothing -> Message {
+    let hits: Lines = ($src | parse -r '(?im)(?:^|[;{])\s*(?<h>(?:while\b|loop\s*\{)[^\n]*)$' | get -o h | default [])
+    ($hits | first | default '')
+}
+
+# The language map for the habit law: one row per language family, each naming
+# its sleep call and its loop keyword. Only languages the fleet writes; a file
+# outside the map is out of this law's jurisdiction, never silently clean.
+def habit-rows []: nothing -> HabitRows {
+    [
+        {langs: ['kt' 'kts' 'java' 'scala'] sleep: 'Thread\.sleep\s*\(' loop: '(?m)(^|[;{])\s*while\s*\(' recipe: 'coroutines: collect the Flow, await the Deferred under withTimeout, kap recover — never Thread.sleep'}
+        {langs: ['py'] sleep: '\btime\.sleep\s*\(' loop: '(?m)(^|[;])\s*while\b' recipe: 'asyncio: await the task or Future under asyncio.wait_for — never time.sleep'}
+        {langs: ['ts' 'tsx' 'js' 'jsx'] sleep: '\bsleep\s*\(' loop: '(?m)(^|[;{])\s*while\s*\(' recipe: 'await the Promise under an AbortSignal timeout — never a sleep helper'}
+        {langs: ['go'] sleep: '\btime\.Sleep\s*\(' loop: '(?m)(^|[;{])\s*for\s*\{' recipe: 'channels with select and time.After — never time.Sleep'}
+        {langs: ['rs'] sleep: '\bthread::sleep\s*\(' loop: '(?m)(^|[;{])\s*while\b' recipe: 'await the future under tokio::time::timeout — never thread::sleep'}
+        {langs: ['hs'] sleep: '\bthreadDelay\b' loop: 'a^' recipe: 'async and STM: await the Async or TVar under race with a timer — never threadDelay'}
+    ]
+}
+
+# The habit verdict for a foreign-language edit: judged on the ADDED fragment
+# only, because a legacy file is not re-judged by the law of a new touch. A
+# table of rows keeps this a value, not a chain of else-if.
+export def habits-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
+    let lang: Language = ($file | path parse | get extension | default '' | str lowercase)
+    let rows: HabitRows = (habit-rows | where {|r| $lang in $r.langs })
+    if ($rows | is-empty) { return (empty-verdict) }
+    let row: HabitRow = ($rows | first)
+    let slept: Flag = ($body =~ $row.sleep)
+    let looped: Flag = ($body =~ $row.loop)
+    let verdicts: HabitVerdicts = [
+        {when: $slept rule: 'any-sleep' says: $"⛔ Owner law since 2026-12-08 — sleep is FORBIDDEN in ($lang): the event is the only clock. ($row.recipe)."}
+        {when: $looped rule: 'while-loop' says: $"⛔ Owner law since 2026-12-08 — while/loop is FORBIDDEN in ($lang): a predicate loop is a busy wait. Compose over values with fold, map or any, or subscribe to the event. ($row.recipe)."}
+    ]
+    let hit: HabitVerdict = ($verdicts | where when | first | default {when: false, rule: '', says: ''})
+    if not $hit.when { return (empty-verdict) }
+    {deny: true, rule: $hit.rule, message: $hit.says, warnings: []}
 }
 
 # The def-shape half of the typing law, extracted so no if nests in another.
@@ -246,10 +264,15 @@ export def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
         return {deny: true, rule: 'hyphenated-variable', message: $text, warnings: []}
     }
 
-    let sl: Message = (long-sleep $body)
+    let sl: Message = (any-sleep $body)
     if not ($sl | is-empty) {
-        let text: Message = $"⛔ Reactive law — blind sleep ($sl) FORBIDDEN: be event-driven with `job spawn` + `job send 0` + `job recv --timeout` — the timeout raises and goes in try/catch — or `watch` as a stream. Recipe: KB notes/reactive-jobs.md. Sleeps <10s as measured retry-gaps are fine."
-        return {deny: true, rule: 'blind-sleep', message: $text, warnings: []}
+        let text: Message = $"⛔ Owner law since 2026-12-08 — sleep is FORBIDDEN: ($sl). The event is the only clock. Replace it with `cmd | complete` for a child's exit, `job spawn` + `job recv --timeout` — the timeout raises, try/catch is the error branch —, `watch` + `first` for a file event, or `fleet tab await <label>` with exponential budgets and no sleep."
+        return {deny: true, rule: 'any-sleep', message: $text, warnings: []}
+    }
+    let wl: Message = (while-loop $body)
+    if not ($wl | is-empty) {
+        let text: Message = $"⛔ Owner law since 2026-12-08 — while/loop is FORBIDDEN: ($wl). A predicate loop is a busy wait with the sleep removed. Compose over the value: each, reduce, any and fold — early exit is any —, a stream with first/take, or an event subscription with `job recv --timeout` as the deadline."
+        return {deny: true, rule: 'while-loop', message: $text, warnings: []}
     }
 
     let shape: GateVerdict = (shape-verdict $body)
@@ -257,14 +280,12 @@ export def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
 
     let looseBindings: ParamNames = (untyped-bindings $body)
     let proseLines: Lines = (prose-in-interpolation $body)
-    let inLoop: Flag = (sleep-in-loop $body)
     # The parts are computed OUTSIDE the branch: an if-expression is legal at
     # depth 0, and the owner's law forbids an if inside an if.
     let part1: Message = (if ($looseBindings | is-empty) { '' } else { $"untyped bindings: ($looseBindings | first 4 | str join ', ') — annotate as `let n: int = ...` unless the type is evident on the line. " })
     let part2: Message = (if ($proseLines | is-empty) { '' } else { $"possible LITERAL PARENS in interpolation — they are command calls: ($proseLines | str join ' ⏎ ') — escape them or drop the prose parens. " })
-    let part3: Message = (if $inLoop { 'polling shape detected — a repetition carrying a sleep: replace it with `job recv --timeout` or `watch` (reactive, zero busy-wait).' } else { '' })
-    let ctx: Message = $"⚖️ Nushell law on ($file | path basename): ($part1)($part2)($part3)"
-    if (not ($looseBindings | is-empty)) or (not ($proseLines | is-empty)) or $inLoop {
+    let ctx: Message = $"⚖️ Nushell law on ($file | path basename): ($part1)($part2)"
+    if (not ($looseBindings | is-empty)) or (not ($proseLines | is-empty)) {
         return {deny: false, rule: '', message: '', warnings: [$ctx]}
     }
     empty-verdict
@@ -713,6 +734,9 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
 
     let typing: GateVerdict = (if $isNu { typing-verdict $file $checkBody } else { empty-verdict })
     if $typing.deny { deny-and-stop $typing $file $lang $tool $sid $log }
+
+    let habits: GateVerdict = (if $isNu { empty-verdict } else { habits-verdict $file $fragment })
+    if $habits.deny { deny-and-stop $habits $file $lang $tool $sid $log }
 
     let aliases: GateVerdict = (if $isNu { alias-verdict $checkBody } else { empty-verdict })
     if $aliases.deny { deny-and-stop $aliases $file $lang $tool $sid $log }
