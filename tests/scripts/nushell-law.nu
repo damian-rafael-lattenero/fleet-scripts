@@ -74,6 +74,11 @@ def core-suite []: nothing -> nothing {
 
     # ── long-reason: foreign builds and declared scripts ───────────────
     assert ((long-reason 'gradle build') | is-not-empty) 'a gradle build is declared long by pattern'
+    assert ((long-reason './gradlew :kap-kotest:compileTestKotlin --rerun-tasks') | is-not-empty) 'a module-scoped compile task is declared long (the 23-minute case)'
+    assert ((long-reason './gradlew --rerun-tasks :app:test') | is-not-empty) 'a flag before the task does not hide it'
+    assert equal (long-reason './gradlew --version') '' 'a version probe stays in-session'
+    assert equal (long-reason 'git commit -m "gradle build"') '' 'a quoted mention is a message, not a run'
+    assert ((long-reason 'cd /tmp; ./gradlew build') | is-not-empty) 'a run after a separator is still a head'
     assert ((long-reason 'docker compose up') | is-not-empty) 'a compose up is declared long by pattern'
     assert equal (long-reason 'rg deploy-all.nu') '' 'a search by name is not a run'
     assert equal (long-reason 'print 1') '' 'an ordinary command has no reason'

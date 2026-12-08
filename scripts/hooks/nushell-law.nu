@@ -148,16 +148,21 @@ export def long-reason [cmd: CommandText]: nothing -> ScriptText {
   if ($script | str ends-with '.nu') and (long-declared ($script | str replace --regex '^~' $env.HOME | path expand)) {
     return $script
   }
+  # A foreign long run stands at a command head, never in a quoted mention:
+  # `git commit -m "gradle build"` is a message, not a run. Segments split on
+  # the shell separators, and each pattern is anchored at its segment start.
+  let segments: Words = ($head | split row --regex '[\n;]|&&|\|\||\|' | each {|s| $s | str trim })
   let foreign: ForeignPatterns = [
-    '\bgradlew?\s+(?:\S+\s+)*(?:build|test|assemble|installDist|shadowJar|clean)\b'
-    '\bpnpm\s+(?:install|i|add|build)\b'
-    '\bdocker\s+(?:compose\s+)?(?:build|up)\b'
-    '\bgit\s+clone\b'
-    '\bbrew\s+(?:upgrade|update)\b'
-    '\bollama\s+pull\b'
-    '\bagent-brain\s+(?:index|index-repos)\b'
+    '^(?:\S*/)?gradlew?\s+(?:-\S+\s+)*[^-\s]'
+    '^pnpm\s+(?:install|i|add|build)\b'
+    '^docker\s+(?:compose\s+)?(?:build|up)\b'
+    '^git\s+clone\b'
+    '^brew\s+(?:upgrade|update)\b'
+    '^ollama\s+pull\b'
+    '^agent-brain\s+(?:index|index-repos)\b'
   ]
-  ($foreign | where {|r| $head =~ $r } | first | default '')
+  if ($segments | any {|s| $foreign | any {|r| $s =~ $r } }) { return 'foreign long run' }
+  ''
 }
 
 # The deny table, row order = precedence: bash escapes first, then the laws
