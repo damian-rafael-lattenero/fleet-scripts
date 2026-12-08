@@ -63,7 +63,6 @@ export const ROOTS: RootPaths = [
     '/Users/lattenero/Projects/kap'
     '/Users/lattenero/Projects/cv'
     '/Users/lattenero/Projects/nushell-kb'
-    '/Users/lattenero/Projects/bot'
     '/Users/lattenero/Projects/pg-base'
     '/Users/lattenero/.zcode/hooks'
     '/Users/lattenero/.agents'

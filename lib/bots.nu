@@ -33,8 +33,8 @@ export type Repair = record<action: string, why: string>
 #     30 min, so 60 min of silence = two missed passes.
 #   · bot-healer / bot-recorder / bot-comparator: periodic jobs, no beat; the
 #     honest signal is the last exit code launchd recorded.
-# The retired Python watchers (telegram-cmds/telegram-watch, Disabled=true) are
-# NOT bots to check: they are intentionally off.
+# The Python bot was ERASED on 2026-12-08 (repo archived on GitHub, plists and
+# runtime deleted): no telegram-cmds/telegram-watch leg exists or is expected.
 export const CENSUS: list<BotRow> = [
     {name: "bot-telegram", label: "com.zcode.bot-daemon", kind: "daemon", beat: "/Users/lattenero/.zcode/bot-kotlin/state/hb-channel", beat_max_s: 300, loops: "/Users/lattenero/.zcode/bot-kotlin/state/hb-*", deploy: "com.zcode.bot-deploy"}
     {name: "bot-whatsapp", label: "com.lattenero.whatsdigestkt.daemon", kind: "daemon", beat: "/Users/lattenero/.zcode/whatsdigest-kt/state/poller-beat", beat_max_s: 300, loops: "", deploy: "com.zcode.wd-deploy"}
@@ -44,15 +44,21 @@ export const CENSUS: list<BotRow> = [
     {name: "bot-comparator", label: "com.zcode.bot-comparator", kind: "periodic", beat: "", beat_max_s: 0, loops: "", deploy: ""}
 ]
 
+type Seconds = int
+type AgeWords = string
+type LegState = string
+type LegDetail = string
+type InFlight = bool
+
 # Seconds in the owner's reading units: the table column is narrow and "7 min"
 # says more than "421".
-export def age-words [seconds: int]: nothing -> string {
+export def age-words [seconds: Seconds]: nothing -> AgeWords {
     if $seconds < 120 { return $"($seconds)s" }
     if $seconds < 7200 { return $"($seconds / 60 | math floor) min" }
     $"($seconds / 3600 | math floor) h"
 }
 
-def leg-row [row: BotRow, state: string, detail: string]: nothing -> Leg {
+def leg-row [row: BotRow, state: LegState, detail: LegDetail]: nothing -> Leg {
     {leg: $row.name, state: $state, detail: $detail}
 }
 
@@ -85,7 +91,7 @@ export def verdict [row: BotRow, probe: BotProbe]: nothing -> Leg {
 # kickstart vs bootstrap; a missing plist is hands-work (never invented); and a
 # deploy in flight silences every repair: the bot is down ON PURPOSE while its
 # deploy job swaps it.
-export def repair [row: BotRow, probe: BotProbe, deploy_in_flight: bool]: nothing -> Repair {
+export def repair [row: BotRow, probe: BotProbe, deploy_in_flight: InFlight]: nothing -> Repair {
     if not $probe.loaded and not $probe.plist {
         return {action: "missing-plist", why: $"no plist for ($row.label) — hands needed"}
     }
