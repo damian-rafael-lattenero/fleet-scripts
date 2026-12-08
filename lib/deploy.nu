@@ -16,6 +16,7 @@
 # ride that module. Imported here so `announce` keeps the same call.
 use /Users/lattenero/Scripts/nushell-fp/mods/telegram.nu send-telegram
 use ./log.nu [log-step]
+use ./retry.nu [retry-probe]
 
 export type MessageText = string
 export type HtmlText = string
@@ -34,6 +35,7 @@ export type SinceMs = int
 export type ModifiedNs = int
 export type Deadline = duration
 export type Count = int
+export type BudgetSeconds = int
 export type LineText = string
 export type Lines = list<LineText>
 export type OkFlag = bool
@@ -118,23 +120,33 @@ def bootstrap-once [dst: PlistPath]: nothing -> RunRecord {
     (do { ^launchctl bootstrap $"gui/(user-id)" $dst } | complete)
 }
 
-# The bounded retry after bootout. Each attempt IS the event: launchctl's exit
-# code says whether the teardown landed, so no duration is guessed — the old
-# 2 s sleep was a guess, and the hook law forbids it. Fifty immediate attempts
-# cost about the same as that sleep and fail loudly.
-def retry-bootstrap [dst: PlistPath, left: Count]: nothing -> nothing {
-    if $left <= 0 {
-        die $"launchctl bootstrap failed after 50 attempts: ($dst)"
-    }
+# The teardown event: launchd no longer knows the job. `bootout` returns while
+# the teardown is still settling, and the next bootstrap answers error 5
+# ("Input/output error") — measured 08/12: the old 50-frame recursion hit
+# nushell's own recursion limit first, so launchctl's words never printed.
+# Each probe IS the event; retry-probe's budget is the deadline (no sleep).
+def wait-booted-out [label: LabelName, budget_s: BudgetSeconds]: nothing -> OkFlag {
+    retry-probe $budget_s { not (agent-loaded $label) }
+}
+
+# Bounded bootstrap attempts. A failed attempt SURFACES launchctl's stderr,
+# waits for the teardown event, then retries — depth stays far under the
+# 50-frame limit, and the last failure dies with the real reason.
+def retry-bootstrap [dst: PlistPath, label: LabelName, left: Count]: nothing -> nothing {
     let run: RunRecord = (bootstrap-once $dst)
     if $run.exit_code == 0 { return }
-    retry-bootstrap $dst ($left - 1)
+    if $left <= 0 {
+        die $"launchctl bootstrap failed: ($run.stderr | str trim) — ($dst)"
+    }
+    print -e $"⚠ bootstrap attempt failed: ($run.stderr | str trim) — waiting for the teardown, then retrying"
+    wait-booted-out $label 5 | ignore
+    retry-bootstrap $dst $label ($left - 1)
 }
 
 # Render the repo's <label>.plist (the __HOME__ placeholder) into
 # ~/Library/LaunchAgents and (re)bootstrap it. bootout's teardown races the
-# bootstrap (measured: error 5, "Input/output error"): retry-bootstrap spends
-# the attempts, each one an event, never a sleep.
+# bootstrap (measured: error 5): the wait is the "job is gone" probe, and
+# retry-bootstrap spends at most ten attempts, each one an event, never a sleep.
 export def bootstrap-agent [repo: RepoPath, label: LabelName]: nothing -> nothing {
     let home: HomePath = $nu.home-dir
     let src: PlistPath = ($repo | path join "scripts" $"($label).plist")
@@ -147,7 +159,8 @@ export def bootstrap-agent [repo: RepoPath, label: LabelName]: nothing -> nothin
     $rendered | save -f $dst
     bootout-agent $label
     enable-agent $label
-    retry-bootstrap $dst 50
+    wait-booted-out $label 5 | ignore
+    retry-bootstrap $dst $label 10
 }
 
 # Wait until a path exists — event-driven (the waiting law): `watch` streams
