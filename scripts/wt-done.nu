@@ -26,12 +26,17 @@ use ../lib/worktree.nu *
 
 # The repo's main line from the fleet's one order (lib MAIN_CANDIDATES — the
 # fork's main line IS damian; probing only master/main refused its merged
-# branches forever).
+# branches forever). A repo whose main line is none of those names (rxjava's
+# develop) declares it with origin/HEAD: that answer is the repo's own word.
 def main-branch [repo: RepoDir]: nothing -> BranchName {
     let present: BranchNames = ($MAIN_CANDIDATES | where {|b|
         ((do { ^git -C $repo rev-parse --verify $b } | complete).exit_code == 0)
     })
-    pick-branch-of $MAIN_CANDIDATES $present
+    let picked: BranchName = (pick-branch-of $MAIN_CANDIDATES $present)
+    if not ($picked | is-empty) { return $picked }
+    let head: ShellRun = (do { ^git -C $repo symbolic-ref --short refs/remotes/origin/HEAD } | complete)
+    if $head.exit_code != 0 { return '' }
+    (($head.stdout | str trim) | str replace 'origin/' '')
 }
 
 def main [
