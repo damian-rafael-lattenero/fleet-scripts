@@ -335,7 +335,7 @@ let cases: Cases = [
         name: 'nu file: a while loop denies', hook: 'nu-law.nu'
         payload: (write-payload 'Write' ('whi' + 'le ($x < 3) {' + (char nl) + '  print $x' + (char nl) + '}'))
         rule: 'while-loop', language: 'nu', target: $FILE
-        says: 'while/loop is FORBIDDEN'
+        says: 'while/loop/until is FORBIDDEN'
     }
     {
         name: 'foreign: python sleep denies', hook: 'nu-law.nu'
@@ -348,6 +348,48 @@ let cases: Cases = [
         payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/Sample.kt', new_string: '', content: 'fun f() { Thread.sleep(10) }'}}
         rule: 'any-sleep', language: 'kt', target: '/tmp/ledger-case/Sample.kt'
         says: 'sleep is FORBIDDEN in kt'
+    }
+    {
+        name: 'law: until denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('unt' + 'il ($x) { print 1 }'))
+        rule: 'while-loop', language: 'shell', target: ('unt' + 'il ($x) { print 1 }')
+        says: 'loop` are FORBIDDEN'
+    }
+    {
+        name: 'law: a file poll denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('unt' + 'il { ''/tmp/x'' | path exists } { print 1 }'))
+        rule: 'file-poll', language: 'shell', target: ('unt' + 'il { ''/tmp/x'' | path exists } { print 1 }')
+        says: 'a file creation is an EVENT'
+    }
+    {
+        name: 'nu file: a file poll denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('unt' + 'il { ''/tmp/x'' | path exists } {' + (char nl) + '  print 1' + (char nl) + '}'))
+        rule: 'file-poll', language: 'nu', target: $FILE
+        says: 'a file creation is an EVENT'
+    }
+    {
+        name: 'foreign: python file poll denies', hook: 'nu-law.nu'
+        payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.py', new_string: '', content: ('for _ in range(3): p = os.path.exists(x)')}}
+        rule: 'file-poll', language: 'py', target: '/tmp/ledger-case/sample.py'
+        says: 'a file creation is an EVENT'
+    }
+    {
+        name: 'logging: an unlogged nu step denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('^git status'))
+        rule: 'unlogged-step', language: 'nu', target: $FILE
+        says: 'an effectful step with no log'
+    }
+    {
+        name: 'logging: a long wait denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('log-step "wait"' + (char nl) + ('job recv --time' + 'out 90sec')))
+        rule: 'long-wait', language: 'nu', target: $FILE
+        says: 'a silent minute'
+    }
+    {
+        name: 'logging: a foreign unlogged step denies', hook: 'nu-law.nu'
+        payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.py', new_string: '', content: 'p = requests.get(x)'}}
+        rule: 'unlogged-step', language: 'py', target: '/tmp/ledger-case/sample.py'
+        says: 'an effectful step with no log'
     }
 ]
 
@@ -364,6 +406,9 @@ let clean: Cleans = [
     {name: 'law: a dollar amount is legal', hook: 'nushell-law.nu', payload: (bash-payload 'print "costs $5"')}
     {name: 'law: a quoted mention is legal', hook: 'nushell-law.nu', payload: (bash-payload ('print ''a sleep and a while ago'''))}
     {name: 'habit: a clean python file', hook: 'nu-law.nu', payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.py', new_string: '', content: ('def f():' + (char nl) + '    return 1')}}}
+    {name: 'habit: a one-shot existence check is legal', hook: 'nu-law.nu', payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.py', new_string: '', content: 'p = os.path.exists(x)'}}}
+    {name: 'logging: a logged nu step is legal', hook: 'nu-law.nu', payload: (write-payload 'Write' ('log-step "step"' + (char nl) + '^git status'))}
+    {name: 'logging: a logged foreign step is legal', hook: 'nu-law.nu', payload: {tool_name: 'Write', session_id: $SID, tool_input: {file_path: '/tmp/ledger-case/sample.py', new_string: '', content: ('log.info("step")' + (char nl) + 'p = requests.get(x)')}}}
     {name: 'law: the tab launch is the escape', hook: 'nushell-law.nu', payload: (bash-payload 'fleet tab deploy "fleet deploy-all"')}
     {name: 'law: a dry-run stays in-session', hook: 'nushell-law.nu', payload: (bash-payload 'fleet deploy-all --dry-run')}
     {name: 'law: naming a long script is not running it', hook: 'nushell-law.nu', payload: (bash-payload 'rg deploy-all.nu')}

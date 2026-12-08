@@ -50,10 +50,13 @@ type Severity = string
 type Pattern = string
 type Message = string
 type LangList = list<string>
-type HabitRow = record<langs: LangList, sleep: Pattern, loop: Pattern, recipe: Message>
+type HabitRow = record<langs: LangList, sleep: Pattern, loop: Pattern, poll: Pattern, recipe: Message>
 type HabitRows = list<HabitRow>
 type HabitVerdict = record<when: Flag, rule: RuleId, says: Message>
 type HabitVerdicts = list<HabitVerdict>
+type StepRow = record<langs: LangList, effect: Pattern, log: Pattern>
+type StepRows = list<StepRow>
+type LineNumbers = list<int>
 type Target = string
 type ToolName = string
 type Language = string
@@ -198,7 +201,15 @@ export def any-sleep [src: SourceText]: nothing -> Message {
 # A predicate loop is a busy wait with the sleep removed: while/loop deny at
 # statement start, and the same anchoring keeps prose and file names legal.
 export def while-loop [src: SourceText]: nothing -> Message {
-    let hits: Lines = ($src | parse -r '(?im)(?:^|[;{])\s*(?<h>(?:while\b|loop\s*\{)[^\n]*)$' | get -o h | default [])
+    let hits: Lines = ($src | parse -r '(?im)(?:^|[;{])\s*(?<h>(?:(?:while|until)\b|loop\s*\{)[^\n]*)$' | get -o h | default [])
+    ($hits | first | default '')
+}
+
+# A repetition carrying an existence check is a poll of the creation event.
+# Specific beats general: this verdict sits before while-loop, so an `until`
+# that waits on a file teaches the subscription, not just the loop ban.
+export def file-poll [src: SourceText]: nothing -> Message {
+    let hits: Lines = ($src | parse -r '(?im)(?:^|[;{])\s*(?<h>(?:until|for)\b[^\n]*(?:path\s+exists|path\s+type)[^\n]*)$' | get -o h | default [])
     ($hits | first | default '')
 }
 
@@ -207,12 +218,12 @@ export def while-loop [src: SourceText]: nothing -> Message {
 # outside the map is out of this law's jurisdiction, never silently clean.
 def habit-rows []: nothing -> HabitRows {
     [
-        {langs: ['kt' 'kts' 'java' 'scala'] sleep: 'Thread\.sleep\s*\(' loop: '(?m)(^|[;{])\s*while\s*\(' recipe: 'coroutines: collect the Flow, await the Deferred under withTimeout, kap recover — never Thread.sleep'}
-        {langs: ['py'] sleep: '\btime\.sleep\s*\(' loop: '(?m)(^|[;])\s*while\b' recipe: 'asyncio: await the task or Future under asyncio.wait_for — never time.sleep'}
-        {langs: ['ts' 'tsx' 'js' 'jsx'] sleep: '\bsleep\s*\(' loop: '(?m)(^|[;{])\s*while\s*\(' recipe: 'await the Promise under an AbortSignal timeout — never a sleep helper'}
-        {langs: ['go'] sleep: '\btime\.Sleep\s*\(' loop: '(?m)(^|[;{])\s*for\s*\{' recipe: 'channels with select and time.After — never time.Sleep'}
-        {langs: ['rs'] sleep: '\bthread::sleep\s*\(' loop: '(?m)(^|[;{])\s*while\b' recipe: 'await the future under tokio::time::timeout — never thread::sleep'}
-        {langs: ['hs'] sleep: '\bthreadDelay\b' loop: 'a^' recipe: 'async and STM: await the Async or TVar under race with a timer — never threadDelay'}
+        {langs: ['kt' 'kts' 'java' 'scala'] sleep: 'Thread\.sleep\s*\(' loop: '(?m)(^|[;{])\s*while\s*\(' poll: '(?m)for\s*\([^\n]*(File\(|exists\()' recipe: 'coroutines: collect the Flow, await the Deferred under withTimeout, kap recover — never Thread.sleep'}
+        {langs: ['py'] sleep: '\btime\.sleep\s*\(' loop: '(?m)(^|[;])\s*while\b' poll: '(?m)for\b[^\n]*(os\.path\.exists|isfile|isdir)' recipe: 'asyncio: await the task or Future under asyncio.wait_for — never time.sleep'}
+        {langs: ['ts' 'tsx' 'js' 'jsx'] sleep: '\bsleep\s*\(' loop: '(?m)(^|[;{])\s*while\s*\(' poll: '(?m)for\b[^\n]*(existsSync|accessSync)' recipe: 'await the Promise under an AbortSignal timeout — never a sleep helper'}
+        {langs: ['go'] sleep: '\btime\.Sleep\s*\(' loop: '(?m)(^|[;{])\s*for\s*\{' poll: '(?m)for\b[^\n]*(os\.Stat|os\.IsNotExist)' recipe: 'channels with select and time.After — never time.Sleep'}
+        {langs: ['rs'] sleep: '\bthread::sleep\s*\(' loop: '(?m)(^|[;{])\s*while\b' poll: '(?m)(for|while)\b[^\n]*exists\(' recipe: 'await the future under tokio::time::timeout — never thread::sleep'}
+        {langs: ['hs'] sleep: '\bthreadDelay\b' loop: 'a^' poll: '(?m)(forever|forM_)[^\n]*doesFileExist' recipe: 'async and STM: await the Async or TVar under race with a timer — never threadDelay'}
     ]
 }
 
@@ -226,13 +237,81 @@ export def habits-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
     let row: HabitRow = ($rows | first)
     let slept: Flag = ($body =~ $row.sleep)
     let looped: Flag = ($body =~ $row.loop)
+    let polled: Flag = ($body =~ $row.poll)
     let verdicts: HabitVerdicts = [
         {when: $slept rule: 'any-sleep' says: $"⛔ Owner law since 2026-12-08 — sleep is FORBIDDEN in ($lang): the event is the only clock. ($row.recipe)."}
         {when: $looped rule: 'while-loop' says: $"⛔ Owner law since 2026-12-08 — while/loop is FORBIDDEN in ($lang): a predicate loop is a busy wait. Compose over values with fold, map or any, or subscribe to the event. ($row.recipe)."}
+        {when: $polled rule: 'file-poll' says: $"⛔ Reactive subscription law since 2026-12-08 — a file creation is an EVENT, and a run of existence checks is a poll in ($lang): subscribe with `await-created <path> <budget>`, `await-created-by-backoff`, `watch | first` in a job, or `fleet tab await <label>`. ($row.recipe)."}
     ]
     let hit: HabitVerdict = ($verdicts | where when | first | default {when: false, rule: '', says: ''})
     if not $hit.when { return (empty-verdict) }
     {deny: true, rule: $hit.rule, message: $hit.says, warnings: []}
+}
+
+# The logging law's row table: what counts as an effectful step, and what
+# counts as its log call, per language family. A language outside the map is
+# out of this law's jurisdiction, never silently clean.
+def step-rows []: nothing -> StepRows {
+    [
+        {langs: ['nu'] effect: '(?m)(^|[|;]\s*)(\^[A-Za-z]|save\b|rm\b|mv\b|http\s+(get|post)|job\s+spawn|watch\b|await-created|fleet\s)' log: '\blog-step\b'}
+        {langs: ['kt' 'kts' 'java' 'scala'] effect: '\b(File\(|\.execute\(|client\.|http\.)' log: '\b(log\.(info|debug|warn|error)|Log\.[diew])\b'}
+        {langs: ['py'] effect: '\b(open\(|requests\.|subprocess\.)' log: '\b(log(ger)?\.(info|debug|warning|error))\b'}
+        {langs: ['ts' 'tsx' 'js' 'jsx'] effect: '\b(fetch\(|fs\.)' log: '\b(console\.log|log\.(info|debug|warn|error))\b'}
+        {langs: ['go'] effect: '\b(os\.|http\.)' log: '\blog\.'}
+        {langs: ['rs'] effect: '(std::fs|reqwest)' log: '(log::|tracing::)'}
+    ]
+}
+
+# The offender of the logging law: an effectful step with no log on it or in
+# the three lines before it (nushell), or a fragment whose effects carry no
+# log call at all (a foreign step's granularity is the fragment). Empty means
+# clean.
+export def unlogged-step [file: FilePath, body: Body]: nothing -> Message {
+    let lang: Language = ($file | path parse | get extension | default '' | str lowercase)
+    let rows: StepRows = (step-rows | where {|r| $lang in $r.langs })
+    if ($rows | is-empty) { return '' }
+    let row: StepRow = ($rows | first)
+    let lines: Lines = ($body | lines)
+    let steps: NumberedLines = ($lines | enumerate | where {|l| $l.item =~ $row.effect } | each {|l| {line: $l.item, n: ($l.index + 1)}})
+    if ($steps | is-empty) { return '' }
+    let logs: LineNumbers = ($lines | enumerate | where {|l| $l.item =~ $row.log } | each {|l| ($l.index + 1)})
+    let foreign: NumberedLines = (if ($logs | is-empty) { $steps } else { [] })
+    let offenders: NumberedLines = (if $lang == 'nu' {
+        $steps | where {|s| not ($logs | any {|n| ($n >= ($s.n - 3)) and ($n <= $s.n) })}
+    } else {
+        $foreign
+    })
+    if ($offenders | is-empty) { return '' }
+    ($offenders | first | get line | str trim | str substring 0..100)
+}
+
+# A literal wait budget over a minute is a silent minute: the attempt ceiling
+# is 60 s, and the overall deadline belongs in --max.
+export def long-wait [body: Body]: nothing -> Message {
+    let over: Lines = ($body
+    | parse -r '(?i)(?:job\s+recv[^\n]*--timeout|await-created(?!-)[^\n]*?)\s(?<n>\d+)\s*(?<u>sec|secs|second|seconds|min|mins|minute|minutes)\b'
+    | where {|r|
+        let n: Count = ($r.n | into int)
+        let minutes: Flag = (($r.u | str lowercase) | str starts-with 'min')
+        (if $minutes { $n >= 2 } else { $n > 60 })
+    }
+    | each {|r| $'"($r.n)($r.u)"'})
+    ($over | first | default '')
+}
+
+# The logging law's one verdict: the 60 s ceiling first, then the missing log.
+export def logging-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
+    let waited: Message = (long-wait $body)
+    if not ($waited | is-empty) {
+        let text: Message = $"⛔ Logging law since 2026-12-08 — a wait budget over a minute is a silent minute: ($waited). Cap the attempt at 60sec — the backoff schedule already does — log each attempt, and keep the overall deadline in --max."
+        return {deny: true, rule: 'long-wait', message: $text, warnings: []}
+    }
+    let offender: Message = (unlogged-step $file $body)
+    if not ($offender | is-empty) {
+        let text: Message = $"⛔ Logging law since 2026-12-08 — an effectful step with no log: ($offender). Put log-step on the step or within the three lines before it: every step logs, in every language, and in nushell no more than a minute passes silent."
+        return {deny: true, rule: 'unlogged-step', message: $text, warnings: []}
+    }
+    empty-verdict
 }
 
 # The def-shape half of the typing law, extracted so no if nests in another.
@@ -269,9 +348,14 @@ export def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
         let text: Message = $"⛔ Owner law since 2026-12-08 — sleep is FORBIDDEN: ($sl). The event is the only clock. Replace it with `cmd | complete` for a child's exit, `job spawn` + `job recv --timeout` — the timeout raises, try/catch is the error branch —, `watch` + `first` for a file event, or `fleet tab await <label>` with exponential budgets and no sleep."
         return {deny: true, rule: 'any-sleep', message: $text, warnings: []}
     }
+    let polled: Message = (file-poll $body)
+    if not ($polled | is-empty) {
+        let text: Message = $"⛔ Reactive subscription law since 2026-12-08 — a file creation is an EVENT, and a repetition carrying an existence check is a poll: ($polled). Subscribe instead: `await-created <path> <budget>` — watch + job recv --timeout, the deadline is the failure branch —, `watch <dir> | first` inside `job spawn`, or `fleet tab await <label>`. `path exists` stays legal as a one-shot precondition, never as a wait."
+        return {deny: true, rule: 'file-poll', message: $text, warnings: []}
+    }
     let wl: Message = (while-loop $body)
     if not ($wl | is-empty) {
-        let text: Message = $"⛔ Owner law since 2026-12-08 — while/loop is FORBIDDEN: ($wl). A predicate loop is a busy wait with the sleep removed. Compose over the value: each, reduce, any and fold — early exit is any —, a stream with first/take, or an event subscription with `job recv --timeout` as the deadline."
+        let text: Message = $"⛔ Owner law since 2026-12-08 — while/loop/until is FORBIDDEN: ($wl). A predicate loop is a busy wait with the sleep removed. Compose over the value: each, reduce, any and fold — early exit is any —, a stream with first/take, or an event subscription with `job recv --timeout` as the deadline."
         return {deny: true, rule: 'while-loop', message: $text, warnings: []}
     }
 
@@ -737,6 +821,9 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
 
     let habits: GateVerdict = (if $isNu { empty-verdict } else { habits-verdict $file $fragment })
     if $habits.deny { deny-and-stop $habits $file $lang $tool $sid $log }
+
+    let logs: GateVerdict = (logging-verdict $file $fragment)
+    if $logs.deny { deny-and-stop $logs $file $lang $tool $sid $log }
 
     let aliases: GateVerdict = (if $isNu { alias-verdict $checkBody } else { empty-verdict })
     if $aliases.deny { deny-and-stop $aliases $file $lang $tool $sid $log }

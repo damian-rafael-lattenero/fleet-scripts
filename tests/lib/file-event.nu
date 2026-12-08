@@ -37,9 +37,9 @@ assert (not (await-created '/tmp/definitely-no-such-dir-xyz/started' 300ms)) 'a 
 # 4. the backoff schedule is a pure value: it doubles, and the last step is
 # the remainder, so the sum is the cap exactly.
 let steps: Budgets = (backoff-steps 30sec 10min)
-assert equal ($steps | each {|d| $d | into int }) [30000000000 60000000000 120000000000 240000000000 150000000000] '30s, 60s, 120s, 240s and the remainder to the cap'
+assert equal ($steps | each {|d| $d | into int }) [30000000000 60000000000 60000000000 60000000000 60000000000 60000000000 60000000000 60000000000 60000000000 60000000000 30000000000] '30s then the 60s ceiling, remainder last'
 assert equal ($steps | reduce --fold 0sec {|d, acc| $acc + $d }) 10min 'the schedule never exceeds the cap'
-assert equal ((backoff-steps 30sec 20min) | length) 6 'a larger cap only extends the schedule'
+assert equal ((backoff-steps 30sec 20min) | length) 21 'a larger cap only extends the schedule'
 
 # 5. the backoff wait answers on the first attempt when the marker exists,
 # and false when the cap expires with no event.

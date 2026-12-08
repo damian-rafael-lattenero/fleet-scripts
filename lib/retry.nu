@@ -7,6 +7,8 @@
 #
 # aliases: strict
 
+use ./log.nu [log-step]
+
 export type Deadline = datetime
 export type DelaySeconds = int
 export type BudgetSeconds = int
@@ -29,6 +31,7 @@ def retry-inner [end: Deadline, delay_seconds: DelaySeconds, probe: Probe]: noth
     let ok: OkFlag = (try { do $probe | into bool } catch {|_e| false })
     if $ok { return true }
     if (date now) >= $end { return false }
+    log-step $"probe failed, next attempt in ($delay_seconds)s"
     await-gap $delay_seconds
     retry-inner $end ([($delay_seconds * 2) 8] | math min) $probe
 }

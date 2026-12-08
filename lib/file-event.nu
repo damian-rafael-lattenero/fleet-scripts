@@ -5,6 +5,8 @@
 #
 # aliases: strict
 
+use ./log.nu [log-step]
+
 export type TargetPath = path
 export type NameText = string
 export type Budget = duration
@@ -36,22 +38,28 @@ export def await-created [target: TargetPath, budget: Budget]: nothing -> EventF
 }
 
 # The exponential schedule as a pure value: attempt budgets double from the
-# base until their sum reaches the cap, and the last attempt carries only the
-# remainder, so the total never exceeds the deadline. Every attempt is an
-# event subscription; the growing budget is how long one subscription holds.
+# base to the 60 s ceiling — the logging law makes a silent minute impossible,
+# so no attempt holds longer — and the last attempt carries the remainder, so
+# the total never exceeds the cap.
 # pure
 export def backoff-steps [base: Budget, cap: Budget]: nothing -> Budgets {
     def go [step: Budget, total: Budget, acc: Budgets]: nothing -> Budgets {
         if ($total >= $cap) or ($step <= 0sec) { return $acc }
-        let next: Budget = (if ($step < ($cap - $total)) { $step } else { $cap - $total })
+        let wanted: Budget = (if $step < 60sec { $step } else { 60sec })
+        let next: Budget = (if $wanted < ($cap - $total) { $wanted } else { $cap - $total })
         go ($step * 2) ($total + $next) ($acc | append $next)
     }
     go $base 0sec []
 }
 
 # effect: filesystem + job — the backoff schedule spent on one marker: `any`
-# short-circuits at the first attempt that sees the event, and every attempt
-# is still watch + job recv --timeout, never a sleep.
+# short-circuits at the first attempt that sees the event, every attempt is
+# watch + job recv --timeout (never a sleep), and every attempt logs its start,
+# so a wait never runs a minute silent.
 export def await-created-by-backoff [target: TargetPath, base: Budget, cap: Budget]: nothing -> EventFlag {
-    (backoff-steps $base $cap) | any {|step| await-created $target $step }
+    let name: NameText = ($target | path basename)
+    (backoff-steps $base $cap) | enumerate | any {|row|
+        log-step $"wait for ($name), attempt (($row.index + 1)), budget (($row.item | into string))"
+        await-created $target $row.item
+    }
 }

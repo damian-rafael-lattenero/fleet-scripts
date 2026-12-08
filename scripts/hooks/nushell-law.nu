@@ -175,9 +175,12 @@ export def deny-rules []: nothing -> DenyRules {
     {name: 'any-sleep'
      when: {|c: string| $c =~ '(?i)(^|[;]\s*)sleep\b' }
      says: "⛔ Owner law (2026-12-08): sleep is FORBIDDEN, every language, every duration — the event is the only clock. Wait on the completion instead: `cmd | complete` (a child's exit), `job spawn` + `job recv --timeout` (the timeout raises → try/catch is the error branch), `watch <dir>` + `first` (a file event), or `fleet tab await <label> [--timeout 30sec] [--max 10min]` (run.status as the completion event, exponential budgets, no sleep)."}
+    {name: 'file-poll'
+     when: {|c: string| $c =~ '(?i)(^|[;{]\s*)(until|for)\b[^\n]*(path\s+(exists|type))' }
+     says: "⛔ Reactive subscription law (owner 2026-12-08): a file creation is an EVENT — re-checking existence in a repetition is a poll. Subscribe instead: `await-created <path> <budget>` (watch + job recv --timeout, the deadline is the failure branch), `watch <dir> | first` inside `job spawn`, `wait-for-path` for sockets, or `fleet tab await <label>`. `path exists` stays legal as a one-shot precondition, never as a wait."}
     {name: 'while-loop'
-     when: {|c: string| ($c =~ '(?i)(^|[;{]\s*)while\b') or ($c =~ '(?i)(^|[;{]\s*)loop\s*\{') }
-     says: "⛔ Owner law (2026-12-08): `while`/`loop` are FORBIDDEN — a predicate loop is a busy wait with the sleep removed. Compose over the value instead: `each`/`reduce`/`any`/`fold` (early exit is `any`), a stream with `first`/`take`, or an event subscription: `watch … | first` inside `job spawn` with `job recv --timeout` as the deadline."}
+     when: {|c: string| ($c =~ '(?i)(^|[;{]\s*)(while|until)\b') or ($c =~ '(?i)(^|[;{]\s*)loop\s*\{') }
+     says: "⛔ Owner law (2026-12-08): `while`/`until`/`loop` are FORBIDDEN — a predicate loop is a busy wait with the sleep removed. Compose over the value instead: `each`/`reduce`/`any`/`fold` (early exit is `any`), a stream with `first`/`take`, or an event subscription: `watch … | first` inside `job spawn` with `job recv --timeout` as the deadline."}
     {name: 'long-command'
      when: {|c: string|
         let head: HeadText = ($c | str trim)

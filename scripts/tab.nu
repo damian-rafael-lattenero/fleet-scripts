@@ -25,6 +25,7 @@
 
 use ../lib/tab.nu *
 use ../lib/file-event.nu *
+use ../lib/log.nu [log-step]
 
 # complete's answer: stdout, stderr and the exit code as one concrete row.
 type OsascriptRun = record<exit_code: int, stdout: string, stderr: string>
@@ -128,6 +129,7 @@ def "main await" [label: LabelText, --timeout: Budget = 30sec, --max: Budget = 1
         print -e $"⛔ no run titled ($label)"
         exit 1
     }
+    log-step $"await ($label): base ($timeout), cap ($max)"
     let done: EventFlag = (if $now.state == 'exited' { true } else { await-created-by-backoff $p.status $timeout $max })
     if not $done {
         print -e $"⛔ ($label) did not finish: no run.status after a ($timeout) first budget, ($max) cap — `fleet tab status ($label)`"
