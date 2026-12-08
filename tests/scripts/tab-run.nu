@@ -6,6 +6,8 @@
 # aliases: strict
 # kind: e2e
 use std/assert
+use ../../lib/file-event.nu *
+use ../../lib/log.nu [log-step]
 
 type SelfPath = path
 type ScriptPath = path
@@ -42,7 +44,10 @@ mkdir $dir
 $command | save --force ($dir | path join 'command.txt')
 
 let run: Run = (fire $LABEL)
-assert equal ($run.stderr | str trim) '' $"the runner must answer, never error: ($run.stderr)"
+# The runner logs its steps (owner law, 2026-12-08): [log] lines on stderr are
+# the durable trace, not an error. Any other stderr line still fails the run.
+let noise: Lines = ($run.stderr | lines | where {|l| not ($l | str starts-with '[log]')} | where {|l| not ($l | is-empty)})
+assert equal ($noise | str join (char nl)) '' $"the runner must answer, never error: ($run.stderr)"
 assert equal $run.exit_code 0 'a successful child exits 0'
 let lines: Lines = ($run.stdout | lines)
 assert equal ($lines | first) $"== ($LABEL): ($command) =="
@@ -84,6 +89,39 @@ assert equal $timedOut.exit_code 1 'a run that never writes a status exits 1'
 assert (($timedOut.stderr | str contains 'did not finish')) 'the deadline is named on stderr'
 rm -rf $hanging
 rm -rf $dir
+
+# The live guarantee: run.log carries the child's output WHILE the child still
+# runs. The child prints, signals the test, then blocks opening a fifo; the
+# test waits on the signal event, reads the log mid-run, writes the fifo to
+# release the child, and only then awaits the runner's own completion message.
+const LIVE_LABEL: LabelText = 'e2e-tab-run-live'
+let liveDir: RunDir = ($nu.home-dir | path join '.fleet' 'tabs' $LIVE_LABEL)
+let signal: RunFile = ($liveDir | path join 'signal')
+let gate: RunFile = ($liveDir | path join 'gate')
+log-step 'tab-run e2e: preparing the live-run directory'
+rm -rf $liveDir
+mkdir $liveDir
+^/usr/bin/mkfifo $gate
+log-step 'tab-run e2e: planting the blocking command'
+$"print 'e2e-live-marker'; ^touch ($signal); ^cat ($gate); print 'e2e-live-done'" | save --force ($liveDir | path join 'command.txt')
+log-step 'tab-run e2e: launching the live runner as a job'
+job spawn --auto-kill {
+    fire $LIVE_LABEL | ignore
+    'runner-finished' | job send 0
+} | ignore
+assert (await-created $signal 10sec) 'the live child reached its signal'
+let midLog: Text = (open --raw ($liveDir | path join 'run.log'))
+assert ($midLog | str contains 'e2e-live-marker') 'run.log carries output WHILE the child is still running'
+assert (not (($liveDir | path join 'run.status') | path exists)) 'the status lands only after the child exits'
+log-step 'tab-run e2e: releasing the child through the fifo'
+'' | save --force $gate
+job recv --timeout 10sec | ignore
+let liveOutcome: StatusRecord = (status-of (open --raw ($liveDir | path join 'run.status')))
+assert equal $liveOutcome.code 0 'the released child exits 0'
+let endLog: Text = (open --raw ($liveDir | path join 'run.log'))
+assert ($endLog | str contains 'e2e-live-done') 'the rest of the stream reaches the log'
+log-step 'tab-run e2e: removing the live-run directory'
+rm -rf $liveDir
 
 let bad: Run = (fire $BAD_LABEL)
 assert equal $bad.exit_code 1 'a malformed label is refused'

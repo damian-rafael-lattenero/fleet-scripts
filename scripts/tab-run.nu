@@ -9,6 +9,7 @@
 #
 # aliases: strict
 use ../lib/tab.nu *
+use ../lib/log.nu [log-step]
 
 export type LabelArg = string
 export type CommandText = string
@@ -63,9 +64,15 @@ def main [--label: LabelArg = '']: nothing -> nothing {
     # a successful child does NOT overwrite the code, so it is reset first —
     # otherwise the env loader's last caught failure leaks into the verdict
     $env.LAST_EXIT_CODE = 0
+    # The log is truncated ONCE and every chunk APPENDS: `--force` inside the
+    # tee closure would rewrite the file per chunk and keep only the last one.
+    log-step $"run ($label): truncating the log, starting the child under a pty"
+    '' | save --raw --force $p.log
+    # `script` gives the child a pty: a piped child block-buffers its stdout,
+    # so a long step shows nothing for minutes; on a tty it flushes per line.
     # A non-zero child raises in the pipeline; the catch keeps the runner alive
     # so the status is ALWAYS written — the code is still in LAST_EXIT_CODE.
-    try { ^/Users/lattenero/.local/bin/nu-nightly -l -c $command o+e>| tee { save --raw --force $p.log } } catch { }
+    try { ^/usr/bin/script -q /dev/null /Users/lattenero/.local/bin/nu-nightly -l -c $command o+e>| tee { save --raw --append $p.log } } catch { }
     let code: ExitCode = ($env.LAST_EXIT_CODE? | default (-1))
     let secs: Seconds = ((((date now) - $t0) / 1sec) | into int)
     $"($code) ($secs)" | save --force $p.status
