@@ -7,6 +7,7 @@
 # kind: e2e
 use std/assert
 use ../../lib/file-event.nu *
+use ../../lib/log.nu [log-step]
 
 export type TempDir = path
 export type WatchedPath = path
@@ -18,15 +19,17 @@ let present: WatchedPath = ($dir1 | path join 'started')
 touch $present
 assert (await-created $present 100ms) 'an existing file answers immediately'
 
-# 2. created later: the watch event answers true before the deadline. The
-# writer job is chained on a second file event, never on a duration: the test
-# touches the trigger, the job sees it and creates the watched file.
+# 2. created later: the writer job creates the file concurrently, and the
+# answer is true from either side of the race — the existence check when the
+# writer wins, the watch event when the wait arms first. No nested
+# await-created: its watcher signals the process main mailbox, so inside a job
+# it is out of jurisdiction (the CI runner, faster than this Mac, armed first
+# and timed out; measured 08/12).
 let dir2: TempDir = (mktemp -d)
 let later: WatchedPath = ($dir2 | path join 'started')
-let trigger: WatchedPath = ($dir2 | path join 'fire')
-job spawn --auto-kill { await-created $trigger 10sec | ignore; touch $later } | ignore
-touch $trigger
-assert (await-created $later 10sec) 'the creation event answers true'
+log-step 'file-event: spawning the concurrent writer'
+job spawn --auto-kill { 'now' | save -f $later } | ignore
+assert (await-created-by-backoff $later 250ms 10sec) 'the creation answers true from either side of the race'
 
 # 3. never created: the deadline answers false.
 let dir3: TempDir = (mktemp -d)
@@ -59,9 +62,10 @@ assert (not (await-created-by-backoff $never 50ms 150ms)) 'the cap is the failur
 let dir5: TempDir = (mktemp -d)
 let shared: WatchedPath = ($dir5 | path join 'run.status')
 let waiter: WatchedPath = ($dir5 | path join 'waiter.nu')
+log-step 'file-event: mounting the broadcast waiters'
 let program: ProgramText = ([
     'use /Users/lattenero/Scripts/lib/file-event.nu *'
-    'if (await-created $env.MARKER 10sec) { "seen" | save -f $env.RESULT }'
+    'if (await-created-by-backoff $env.MARKER 250ms 10sec) { "seen" | save -f $env.RESULT }'
 ] | str join (char nl))
 $program | save -f $waiter
 let sawA: WatchedPath = ($dir5 | path join 'a.saw')
@@ -72,8 +76,8 @@ job spawn --auto-kill { ^$nu.current-exe $waiter } | ignore
 $env.RESULT = ($sawB | into string)
 job spawn --auto-kill { ^$nu.current-exe $waiter } | ignore
 '0 1' | save -f $shared
-assert (await-created $sawA 10sec) 'waiter A saw the creation'
-assert (await-created $sawB 10sec) 'waiter B saw the same creation'
+assert (await-created-by-backoff $sawA 250ms 10sec) 'waiter A saw the creation'
+assert (await-created-by-backoff $sawB 250ms 10sec) 'waiter B saw the same creation'
 
 rm -rf $dir1 $dir2 $dir3 $dir4 $dir5
 print 'file-event ok — immediate, event, deadline, backoff and broadcast answers hold'

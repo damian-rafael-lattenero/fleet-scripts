@@ -31,7 +31,12 @@ export def await-created [target: TargetPath, budget: Budget]: nothing -> EventF
         try {
             job recv --timeout $budget | ignore
             true
-        } catch { false }
+        } catch {
+            # the lost-wakeup re-check: a creation landing between the last
+            # existence check and the OS subscription arming is not delivered
+            # as an event — the file itself is the durable truth.
+            ($target | path exists)
+        }
     })
     try { job kill $watcher } catch { }
     $answered
