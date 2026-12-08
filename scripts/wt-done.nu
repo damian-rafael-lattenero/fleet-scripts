@@ -16,6 +16,7 @@ export type TargetFragment = string
 export type Targets = list<string>
 export type DirtyText = string
 export type MergedBranches = list<string>
+export type Lines = list<string>
 export type Flag = bool
 export type ShellRun = record<exit_code: int, stdout: string, stderr: string>
 export type BranchRow = record<branch: BranchName>
@@ -37,6 +38,19 @@ def main-branch [repo: RepoDir]: nothing -> BranchName {
     let head: ShellRun = (do { ^git -C $repo symbolic-ref --short refs/remotes/origin/HEAD } | complete)
     if $head.exit_code != 0 { return '' }
     (($head.stdout | str trim) | str replace 'origin/' '')
+}
+
+# A SQUASH-merged branch is not an ancestor of the main line: its commit was
+# replayed under a new sha. `git cherry <main> <branch>` marks a
+# patch-equivalent commit with `-`, so an all-`-` answer (or no unique commit
+# at all) proves nothing is unmerged — the honest gate for GitHub's squash
+# merges, measured 08/12 (the PR merge left the branch "unmerged" forever).
+def squash-merged [repo: RepoDir, main: BranchName, branch: BranchName]: nothing -> Flag {
+    let out: ShellRun = (do { ^git -C $repo cherry $main $branch } | complete)
+    if $out.exit_code != 0 { return false }
+    let rows: Lines = ($out.stdout | lines | where {|l| not ($l | is-empty) })
+    if ($rows | is-empty) { return true }
+    ($rows | all {|l| $l | str starts-with '-' })
 }
 
 def main [
@@ -70,6 +84,13 @@ def main [
     let common: TargetPath = (do { ^git -C $path rev-parse --git-common-dir } | complete | get stdout | str trim)
     let repo: RepoDir = ($common | path dirname)
     let main: BranchName = (main-branch $repo)
+    # The main line the audit trusts is the REMOTE one: a squash merge lands
+    # there, and the local branch may lag behind it (a live session owns that
+    # checkout — wt-done never moves it). A failed fetch falls back to local.
+    do { ^git -C $repo fetch --quiet --prune origin } | complete
+    let remoteMain: BranchName = $"origin/($main)"
+    let remoteThere: Flag = (((do { ^git -C $repo rev-parse --verify --quiet $remoteMain } | complete).exit_code) == 0)
+    let line: BranchName = (if $remoteThere { $remoteMain } else { $main })
 
     print $"== wt-done ($path | path basename) — branch ($branch), repo ($repo | path basename) =="
 
@@ -84,10 +105,12 @@ def main [
     # (the `+` prefix marks a branch checked out in a worktree — strip it
     # together with the `*` current-branch marker, or the gate refuses a
     # merged branch forever)
-    let merged: MergedBranches = ((do { ^git -C $repo branch --merged $main } | complete).stdout | ansi strip | lines
+    let merged: MergedBranches = ((do { ^git -C $repo branch --merged $line } | complete).stdout | ansi strip | lines
         | each {|l| strip-branch-markers $l }
         | where {|l| $l | is-not-empty })
-    if not ($branch in $merged) {
+    let byAncestry: Flag = ($branch in $merged)
+    let bySquash: Flag = (if $byAncestry { true } else { squash-merged $repo $line $branch })
+    if not $bySquash {
         print $"✗ ($branch) is not merged into ($main) — merge it first; wt-done refuses forever"
         exit 1
     }
