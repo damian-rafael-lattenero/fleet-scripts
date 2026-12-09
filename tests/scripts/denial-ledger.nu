@@ -464,16 +464,17 @@ for case in $clean {
 # every while/loop denies, at any duration, and the deny never depends on the
 # ledger — the blocked-ledger leg above proves it for every case.
 
-# The inline-transform and background-default laws: the hook rewrites ONLY a
-# command that is exactly one double-quoted payload, and an omitted execution
-# mode becomes run_in_background=true. An explicit false preserves short
-# foreground execution; a declared-long run is denied even in the background.
+# The inline-transform and execution-policy laws: the hook rewrites ONLY a
+# command that is exactly one double-quoted payload. An omitted execution mode
+# starts foreground with a 10-second handoff, explicit false stays foreground,
+# explicit true detaches immediately, and a declared-long run is denied even in
+# the background.
 let hook: HookPath = ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu')
 let single: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
 assert equal $single.exit_code 0 'a single payload transforms under an allow'
 let out: AllowAnswer = ($single.stdout | from json)
 let cmd: CommandText = ($out | get hookSpecificOutput.updatedInput.command)
-assert equal ($out | get hookSpecificOutput.updatedInput.run_in_background) true 'the single payload also gets the background default'
+assert equal ($out | get hookSpecificOutput.updatedInput.run_in_background) false 'the single payload starts in the foreground with the 10-second handoff'
 let script: ScriptText = ($cmd | str substring 3..)
 assert (($script | path type) == 'file') 'the rewritten command points at a real script'
 assert ($script | str ends-with '.nu') 'the rewritten command runs a .nu script'
@@ -482,7 +483,7 @@ let compound: Fired = (fire $hook (bash-payload 'nu -c "print 1"; print "two"') 
 assert equal $compound.exit_code 0 'a compound command is allowed, not denied'
 let compoundOut: AllowAnswer = ($compound.stdout | from json)
 assert equal ($compoundOut | get hookSpecificOutput.updatedInput.command) 'nu -c "print 1"; print "two"' 'a compound command is NOT rewritten'
-assert equal ($compoundOut | get hookSpecificOutput.updatedInput.run_in_background) true 'a compound command still gets the background default'
+assert equal ($compoundOut | get hookSpecificOutput.updatedInput.run_in_background) false 'a compound command also starts with the 10-second handoff'
 let again: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
 let cmd2: CommandText = (($again.stdout | from json) | get hookSpecificOutput.updatedInput.command)
 assert ($cmd2 != $cmd) 'two calls never share one temp script'
@@ -490,8 +491,8 @@ assert ($cmd2 != $cmd) 'two calls never share one temp script'
 let shortDefault: Fired = (fire $hook (bash-payload 'print "short"') $ledger)
 assert equal $shortDefault.exit_code 0 'a short command with no mode is allowed'
 let defaultOut: AllowAnswer = ($shortDefault.stdout | from json)
-assert equal ($defaultOut | get hookSpecificOutput.updatedInput.run_in_background) true 'the default ALWAYS selects background'
-assert equal ($defaultOut | get -o hookSpecificOutput.updatedInput.timeout | default 'absent') 'absent' 'a background command carries no foreground timeout'
+assert equal ($defaultOut | get hookSpecificOutput.updatedInput.run_in_background) false 'the default starts in the foreground'
+assert equal ($defaultOut | get hookSpecificOutput.updatedInput.timeout) 10000 'the default auto-backgrounds after 10 seconds'
 let shortForeground: Fired = (fire $hook {tool_name: 'Bash', session_id: $SID, tool_input: {command: 'print "short"', run_in_background: false, timeout: 120000}} $ledger)
 assert equal $shortForeground.exit_code 0 'an explicitly foreground short command is allowed'
 let foregroundOut: AllowAnswer = ($shortForeground.stdout | from json)
@@ -504,4 +505,4 @@ let longBackground: Fired = (fire $hook {tool_name: 'Bash', session_id: $SID, to
 assert equal $longBackground.exit_code 2 'background never legalizes a declared-long in-session run'
 assert ($longBackground.stderr | str contains 'run.status') 'the detached retry names its completion file'
 
-print $"scripts/denial-ledger ok — ($cases | length) denials logged and still enforced, ($clean | length) allows unlogged; background default and explicit foreground hold"
+print $"scripts/denial-ledger ok — ($cases | length) denials logged and still enforced, ($clean | length) allows unlogged; the 10-second handoff and explicit modes hold"

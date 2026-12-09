@@ -27,6 +27,8 @@
 #   then-fi          — then/fi blocks : if (cond) { ... }
 #   test-bracket     — the bracket test : path exists
 #   caret-builtin    — the caret is for external binaries only
+#   execution-policy — default foreground holds 10 seconds, then auto-backgrounds;
+#                      explicit true detaches immediately; never poll its result
 #   long-command     — the 2-minute law: a command DECLARED long (the script's
 #                      own `# long:` header, or a known-long external) runs in
 #                      `fleet tab`, never in the tool
@@ -92,11 +94,12 @@ export type BackgroundInput = record<command: CommandText, run_in_background: Ba
 export type ForegroundInput = record<command: CommandText, run_in_background: BackgroundFlag, timeout: WaitBudgetMs>
 export type UpdatedInput = oneof<BackgroundInput, ForegroundInput>
 
-# Background is the default; only an explicit false selects a short foreground
-# run. The rewrite flag keeps an explicit choice untouched at the tool boundary.
+# Foreground is the default path: it holds the turn for at most 10 seconds and
+# then the live process moves to the background. Explicit true detaches now;
+# explicit false keeps the same 10-second foreground handoff.
 # pure
 export def background-plan [requested: BackgroundRequest]: nothing -> BackgroundPlan {
-  {background: ($requested | default true), rewrite: ($requested == null)}
+  {background: ($requested | default false), rewrite: ($requested == null)}
 }
 
 # A foreground command keeps the prompt for 10 seconds; the Bash lifecycle's
@@ -300,9 +303,9 @@ export def transform-reason [execution: BackgroundPlan, t: Transform]: nothing -
     {when: {|| not $execution.background}
      pick: {|| $"foreground execution is capped at ($FOREGROUND_WAIT_MS / 1000) seconds, then the live process moves to the background"}}
     {when: {|| $t.act}
-     pick: {|| $"double-quoted payload converted to a script; omitted mode rewritten to background: ($execution.rewrite)"}}
+     pick: {|| 'double-quoted payload converted to a script; explicit background stays detached'}}
     {when: {|| true}
-     pick: {|| 'omitted run_in_background rewritten to true; continue other work or end the turn for the task notification'}}
+     pick: {|| 'execution policy applied'}}
   ]
   $rows | where {|r| do $r.when } | first | get pick | do $in
 }
@@ -342,7 +345,7 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
     print ({ hookSpecificOutput: {
       hookEventName: 'PreToolUse'
       permissionDecision: 'allow'
-      permissionDecisionReason: 'Nushell execution policy applied: background by default; foreground waits at most 10 seconds'
+      permissionDecisionReason: 'Nushell execution policy applied: foreground waits at most 10 seconds, then the live process moves to the background'
       updatedInput: $updated
     } } | to json -r | print)
   }

@@ -28,13 +28,14 @@ def core-suite []: nothing -> nothing {
     source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'scripts' 'hooks' 'nushell-law.nu')
     let denies: RuleTable = (deny-rules)
 
-    # ── execution mode: background is the default, foreground is explicit ──
-    assert equal (background-plan null) {background: true, rewrite: true} 'an omitted mode is rewritten to background'
-    assert equal (background-plan true) {background: true, rewrite: false} 'an explicit background request stays untouched'
+    # ── execution mode: foreground for 10 s, then background is the default ──
+    assert equal (background-plan null) {background: false, rewrite: true} 'an omitted mode starts foreground for the 10-second handoff'
+    assert equal (background-plan true) {background: true, rewrite: false} 'an explicit background request stays detached immediately'
     assert equal (background-plan false) {background: false, rewrite: false} 'a short command may explicitly stay foreground'
     assert equal ((apply-policy {tool_input: {command: 'print "short"', run_in_background: false}} (background-plan false) {act: false, script: null} | get timeout)) 10000 'a foreground command may wait only 10 seconds'
     assert equal ((apply-policy {tool_input: {command: 'print "short"', run_in_background: false, timeout: 120000}} (background-plan false) {act: false, script: null} | get timeout)) 10000 'an explicit longer timeout is capped at 10 seconds'
-    assert equal ((apply-policy {tool_input: {command: 'print "short"'}} (background-plan null) {act: false, script: null} | get -o timeout | default 'absent')) 'absent' 'a background command carries no foreground timeout'
+    assert equal ((apply-policy {tool_input: {command: 'print "short"'}} (background-plan null) {act: false, script: null} | get run_in_background)) false 'the omitted mode starts in the foreground'
+    assert equal ((apply-policy {tool_input: {command: 'print "short"'}} (background-plan null) {act: false, script: null} | get timeout)) 10000 'the default mode auto-backgrounds after 10 seconds'
     assert ((($denies | where name == 'long-command' | first | get says) | str contains 'run.status')) 'the long-run denial names the file-creation event'
     assert ((($denies | where name == 'long-command' | first | get says) | str contains 'background `fleet tab await')) 'the long-run denial names the background subscription'
     assert ((($denies | where name == 'long-command' | first | get says) | str contains 'continue other work or end the turn')) 'the long-run denial frees the prompt instead of polling'
