@@ -83,7 +83,25 @@ export type CrossedFlag = bool
 export type TmpPath = path
 export type ActFlag = bool
 export type Transform = record<act: ActFlag, script: oneof<TmpPath, nothing>>
-export type UpdatedInput = record<command: CommandText>
+export type BackgroundRequest = oneof<bool, nothing>
+export type BackgroundFlag = bool
+export type RewriteFlag = bool
+export type BackgroundPlan = record<background: BackgroundFlag, rewrite: RewriteFlag>
+export type WaitBudgetMs = int
+export type BackgroundInput = record<command: CommandText, run_in_background: BackgroundFlag>
+export type ForegroundInput = record<command: CommandText, run_in_background: BackgroundFlag, timeout: WaitBudgetMs>
+export type UpdatedInput = oneof<BackgroundInput, ForegroundInput>
+
+# Background is the default; only an explicit false selects a short foreground
+# run. The rewrite flag keeps an explicit choice untouched at the tool boundary.
+# pure
+export def background-plan [requested: BackgroundRequest]: nothing -> BackgroundPlan {
+  {background: ($requested | default true), rewrite: ($requested == null)}
+}
+
+# A foreground command keeps the prompt for 10 seconds; the Bash lifecycle's
+# auto_on_timeout then moves the live process to the background.
+const FOREGROUND_WAIT_MS: WaitBudgetMs = 10_000
 
 # boundary: the harness's PreToolUse event is JSON on stdin; the record shape is checked before any field is read.
 export type HookPayload = any
@@ -192,7 +210,7 @@ export def deny-rules []: nothing -> DenyRules {
         let exempt: ExemptFlag = (($head =~ '^fleet\s+tab\b') or ($c =~ '--dry-run'))
         (not $exempt) and ((long-reason $c) | is-not-empty)
      }
-     says: "⛔ The 2-minute law (owner 2026-12-05): a run that may exceed the Bash tool's 120 s budget never runs in the tool — a ZCode hang or restart kills its child tree and the work is lost. Retry as `fleet tab <label> \"<the same command>\"`: the Ghostty tab owns the process, and `fleet tab status <label>` / `fleet tab read <label>` bring the outcome back. A `--dry-run` may stay in-session."}
+     says: "⛔ The 2-minute law (owner 2026-12-05): a run that may exceed the Bash tool's 120 s budget never runs in the tool — a ZCode hang or restart kills its child tree and the work is lost. Retry as `fleet tab <label> \"<the same command>\"` with `run_in_background=false` (the launcher returns in under a second); then subscribe with a background `fleet tab await <label>` call. Creation of `~/.fleet/tabs/<label>/run.status` is the completion event: continue other work or end the turn, and its task notification wakes you. Never poll status. A `--dry-run` may stay in-session."}
     {name: 'paren-let'
      when: {|c: string| $c =~ '(?m)\(\s*let\b' }
      says: ("⛔ Paren-wrapped `let` law: `let` is a statement in Nushell — (le" + "t x = ...) is ALWAYS a parse error. THE fix: keep `let` at top level; the moment a payload needs a second binding, STOP and write a .nu script file. Retry as a script.")}
@@ -258,6 +276,37 @@ export def transform-inline [cmd: CommandText]: nothing -> Transform {
   }
 }
 
+# Apply the execution policy and the independent inline rewrite without changing
+# an explicit mode: foreground is capped at 10 s, background keeps no cap.
+# pure
+export def apply-policy [raw: HookPayload, execution: BackgroundPlan, t: Transform]: nothing -> UpdatedInput {
+  let withMode: HookPayload = (if $execution.rewrite {
+    $raw | get tool_input | insert run_in_background $execution.background
+  } else {
+    $raw | get tool_input
+  })
+  let withBudget: HookPayload = (if ($execution.background == false) {
+    $withMode | upsert timeout $FOREGROUND_WAIT_MS
+  } else {
+    $withMode
+  })
+  if $t.act { $withBudget | update command $"nu ($t.script)" } else { $withBudget }
+}
+
+# The trace says exactly which policy fired; no output means no input changed.
+# pure
+export def transform-reason [execution: BackgroundPlan, t: Transform]: nothing -> MessageText {
+  let rows: WhenRows = [
+    {when: {|| not $execution.background}
+     pick: {|| $"foreground execution is capped at ($FOREGROUND_WAIT_MS / 1000) seconds, then the live process moves to the background"}}
+    {when: {|| $t.act}
+     pick: {|| $"double-quoted payload converted to a script; omitted mode rewritten to background: ($execution.rewrite)"}}
+    {when: {|| true}
+     pick: {|| 'omitted run_in_background rewritten to true; continue other work or end the turn for the task notification'}}
+  ]
+  $rows | where {|r| do $r.when } | first | get pick | do $in
+}
+
 # effect: stdin, filesystem, trace, stdout — the Bash-tool law gate
 def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
   let raw: HookPayload = (try { $in | from json } catch { null })
@@ -267,6 +316,9 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
   if ($cmd | is-empty) { exit 0 }
   let sid: SessionId = ($raw | get -o session_id | default '')
   let tool: ToolName = ($raw | get -o tool_name | default 'Bash')
+  let requestedValue: HookPayload = ($raw | get -o tool_input.run_in_background)
+  let requested: BackgroundRequest = (if (($requestedValue | describe) == 'bool') { $requestedValue } else { null })
+  let execution: BackgroundPlan = (background-plan $requested)
 
   # The table decides: the FIRST matching row denies, its message teaches.
   let hits: DenyRules = (deny-rules | where {|r| try { do $r.when $cmd } catch { false } })
@@ -283,13 +335,14 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
   }
 
   let t: Transform = (transform-inline $cmd)
-  if $t.act {
-    let updated: UpdatedInput = ($raw | get tool_input | update command $"nu ($t.script)")
-    trace-event $sid 'nushell-law' 'transform' $cmd --tool $tool --chars ($t.script | str length) --text $"double-quoted payload converted to a script without an extra shell layer: nu ($t.script)"
+  if ($execution.rewrite or $t.act or ($execution.background == false)) {
+    let updated: UpdatedInput = (apply-policy $raw $execution $t)
+    let traceText: MessageText = (transform-reason $execution $t)
+    trace-event $sid 'nushell-law' 'transform' $cmd --tool $tool --chars ($t.script | default '' | str length) --text $traceText
     print ({ hookSpecificOutput: {
       hookEventName: 'PreToolUse'
       permissionDecision: 'allow'
-      permissionDecisionReason: $"double-quoted payload converted to script without an extra shell layer: ($t.script)"
+      permissionDecisionReason: 'Nushell execution policy applied: background by default; foreground waits at most 10 seconds'
       updatedInput: $updated
     } } | to json -r | print)
   }

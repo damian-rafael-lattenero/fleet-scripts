@@ -464,25 +464,44 @@ for case in $clean {
 # every while/loop denies, at any duration, and the deny never depends on the
 # ledger — the blocked-ledger leg above proves it for every case.
 
-# The inline-transform law (29/11): the hook rewrites ONLY a command that is
-# exactly one double-quoted payload — a compound command passes through
-# untouched (the greedy slice used to cross the LAST quote and the gate then
-# ran a different program than the one issued), and two calls never share
-# one temp script.
+# The inline-transform and background-default laws: the hook rewrites ONLY a
+# command that is exactly one double-quoted payload, and an omitted execution
+# mode becomes run_in_background=true. An explicit false preserves short
+# foreground execution; a declared-long run is denied even in the background.
 let hook: HookPath = ($HUB | path join 'scripts' 'hooks' 'nushell-law.nu')
 let single: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
 assert equal $single.exit_code 0 'a single payload transforms under an allow'
 let out: AllowAnswer = ($single.stdout | from json)
 let cmd: CommandText = ($out | get hookSpecificOutput.updatedInput.command)
+assert equal ($out | get hookSpecificOutput.updatedInput.run_in_background) true 'the single payload also gets the background default'
 let script: ScriptText = ($cmd | str substring 3..)
 assert (($script | path type) == 'file') 'the rewritten command points at a real script'
 assert ($script | str ends-with '.nu') 'the rewritten command runs a .nu script'
 assert equal (open --raw $script) 'print (1 + 1)' 'the script IS the payload, nothing sliced away'
 let compound: Fired = (fire $hook (bash-payload 'nu -c "print 1"; print "two"') $ledger)
 assert equal $compound.exit_code 0 'a compound command is allowed, not denied'
-assert equal ($compound.stdout | str trim) '' 'a compound command is NOT rewritten'
+let compoundOut: AllowAnswer = ($compound.stdout | from json)
+assert equal ($compoundOut | get hookSpecificOutput.updatedInput.command) 'nu -c "print 1"; print "two"' 'a compound command is NOT rewritten'
+assert equal ($compoundOut | get hookSpecificOutput.updatedInput.run_in_background) true 'a compound command still gets the background default'
 let again: Fired = (fire $hook (bash-payload 'nu --commands "print (1 + 1)"') $ledger)
 let cmd2: CommandText = (($again.stdout | from json) | get hookSpecificOutput.updatedInput.command)
 assert ($cmd2 != $cmd) 'two calls never share one temp script'
 
-print $"scripts/denial-ledger ok — ($cases | length) denials logged and still enforced, ($clean | length) allows unlogged"
+let shortDefault: Fired = (fire $hook (bash-payload 'print "short"') $ledger)
+assert equal $shortDefault.exit_code 0 'a short command with no mode is allowed'
+let defaultOut: AllowAnswer = ($shortDefault.stdout | from json)
+assert equal ($defaultOut | get hookSpecificOutput.updatedInput.run_in_background) true 'the default ALWAYS selects background'
+assert equal ($defaultOut | get -o hookSpecificOutput.updatedInput.timeout | default 'absent') 'absent' 'a background command carries no foreground timeout'
+let shortForeground: Fired = (fire $hook {tool_name: 'Bash', session_id: $SID, tool_input: {command: 'print "short"', run_in_background: false, timeout: 120000}} $ledger)
+assert equal $shortForeground.exit_code 0 'an explicitly foreground short command is allowed'
+let foregroundOut: AllowAnswer = ($shortForeground.stdout | from json)
+assert equal ($foregroundOut | get hookSpecificOutput.updatedInput.run_in_background) false 'explicit foreground stays foreground'
+assert equal ($foregroundOut | get hookSpecificOutput.updatedInput.timeout) 10000 'foreground execution waits at most 10 seconds before background'
+let shortBackground: Fired = (fire $hook {tool_name: 'Bash', session_id: $SID, tool_input: {command: 'print "short"', run_in_background: true}} $ledger)
+assert equal $shortBackground.exit_code 0 'an explicitly background short command is allowed'
+assert equal ($shortBackground.stdout | str trim) '' 'explicit background needs no rewrite'
+let longBackground: Fired = (fire $hook {tool_name: 'Bash', session_id: $SID, tool_input: {command: 'gradle build', run_in_background: true}} $ledger)
+assert equal $longBackground.exit_code 2 'background never legalizes a declared-long in-session run'
+assert ($longBackground.stderr | str contains 'run.status') 'the detached retry names its completion file'
+
+print $"scripts/denial-ledger ok — ($cases | length) denials logged and still enforced, ($clean | length) allows unlogged; background default and explicit foreground hold"

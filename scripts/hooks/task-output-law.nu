@@ -1,12 +1,12 @@
 #!/opt/homebrew/bin/nu
 # PreToolUse(TaskOutput) — FETCH GUARD: the blocking fetch is forbidden.
 #
-# The event already exists. A foreground Bash is auto-backgrounded after 15 s
-# (the fork's ASSISTANT_BLOCKING_BUDGET_MS) and its answer says "you will be
-# notified when it completes": the <task-notification> re-invokes the session
-# when the task exits. A TaskOutput call with block=true (the schema default)
-# waits inside the turn instead: the prompt line freezes for the whole run and
-# the notification was already carrying the answer.
+# The event already exists. A foreground Bash starts immediately and may hold
+# the turn for at most 10 s; the Bash lifecycle then commits the live process to
+# the background and its <task-notification> re-invokes the session when it
+# exits. A TaskOutput call with block=true (the schema default) waits inside the
+# turn instead: the prompt line freezes for the whole run and the notification
+# was already carrying the answer.
 #
 # Measured 2026-12-08: one `./gradlew :kap-kotest:compileTestKotlin` fetch held
 # a session 23 minutes. A run that large is declared long and belongs in
