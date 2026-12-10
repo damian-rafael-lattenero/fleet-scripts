@@ -96,6 +96,7 @@ def code-only [content: ContentText]: nothing -> CodeText {
     | str replace -a -r '(?s)""".*?"""' ''
     | str replace -a -r '"(?:[^"\\]|\\.)*"' ''
     | str replace -a -r '(?s)/\*.*?\*/' ''
+    | str replace -a -r '(?m)^\s*\*[^\n]*' ''
     | str replace -a -r '(?m)//[^\n]*' ''
 }
 
@@ -202,7 +203,7 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
             'while-loop' => $"⛔ Owner law since 2026-12-08: a while loop is FORBIDDEN in Kotlin — a predicate loop is a busy wait. Compose over the collection with fold, map or any, or subscribe to the event: Flow collect, Deferred.await under withTimeout, kap recover and Schedule. A wait always carries its deadline."
             'blind-sleep' => $"⛔ Owner law since 2026-12-08: Thread.sleep is FORBIDDEN in Kotlin — the event is the only clock. Wait on the event: collect the Flow, await the Deferred under withTimeout, or use kap recover and Schedule; in a test use virtual time with runTest, never a real sleep."
             'ce-laundering' => $"⛔ The CE law, plan U15: ($hit.name) over suspend code launders CancellationException into a value — the rescue leg then runs after the caller cancelled, and structured scopes hang or lose work. The ladder: the CancellationException arm rethrown FIRST, then the narrow arm, then the edge conversion, kap catching or settled. Pure parse conversions stay legal — runCatching over json.parse is honest. Companion: ~/Projects/fp-kb/notes/kotlin-error-taxonomy.md. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section errors-as-values-in-coroutines."
-            'downcast' => '⛔ Owner law 2026-12-10: a cast is FORBIDDEN — never downcast. `as` throws a context-free ClassCastException and `as?` hides the failed invariant as null; upcasts need no syntax in Kotlin. Get the type safely: an `is` check with a smart cast (when (v) { is T -> ... }, if (v !is T) return), a typed parse at the boundary, or a sum type. Static twin: the NoDowncast detekt rule (kap-detekt-rules).'
+            'downcast' => '⛔ Owner law 2026-12-10: a cast is FORBIDDEN — never downcast. `as` throws a context-free ClassCastException and `as?` hides the failed invariant as null; upcasts need no syntax in Kotlin. Get the type safely: dispatch through the ADT (a sum type with an exhaustive when), a typed parse at the boundary, or a typed accessor for a foreign hierarchy (PsiTreeUtil.getParentOfType, the library''s own asT) — never a hand-written cast; an `is` narrowing is the last resort and needs a justification comment. Static twin: the NoDowncast detekt rule (kap-detekt-rules).'
             _ => ''
         })
         trace-event $sid 'kotlin-law' 'deny' $path --tool ($raw | get -o tool_name | default '') --failed --text $msg
