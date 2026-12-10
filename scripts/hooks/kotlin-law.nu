@@ -31,6 +31,12 @@
 #    collect, Deferred.await under withTimeout, kap recover/Schedule); a
 #    repetition composes over a value (fold, map, any). No sleep, no predicate
 #    loop, no exception.
+# 7. THE CAST LAW (owner 2026-12-10): `as` / `as?` is DENIED — main and test
+#    alike. A cast is a runtime assertion the compiler cannot check (`as`
+#    throws a context-free ClassCastException; `as?` hides the failed
+#    invariant as null), and upcasts need no syntax in Kotlin. Get the type
+#    safely: an `is` check with a smart cast, a typed parse at the boundary,
+#    or a sum type. Static twin: the NoDowncast detekt rule.
 #
 # Scope honesty: the gate judges what the edit ADDS (Write: whole content;
 # Edit: new_string). Legacy mapOf translation tables are parse tables, not
@@ -80,7 +86,7 @@ const NAME_RUNS: NameRuns = ['KINDS' 'VOCAB' 'STATES' 'TYPES']
 
 # The laws a TEST source still obeys: the immutability and CE laws are
 # exempt there (fixtures, lateinit and test-time catching live there).
-const TEST_SCOPE_RULES: RuleNames = ['closed-vocabulary' 'force-unwrap' 'silent-skip-test' 'while-loop' 'blind-sleep']
+const TEST_SCOPE_RULES: RuleNames = ['closed-vocabulary' 'force-unwrap' 'silent-skip-test' 'while-loop' 'blind-sleep' 'downcast']
 
 # The code face of an edit: triple-quoted strings, strings, block comments
 # and line comments removed, so prose bangs never trip the totality scan.
@@ -123,6 +129,15 @@ export def findings-of [content: ContentText]: nothing -> Findings {
     let sleeps: Findings = ($code
         | parse -r '(?<name>Thread\.sleep)\s*\('
         | each {|row| {rule: 'blind-sleep', name: $row.name, kind: 'sleep'}})
+    # The cast law: every `as`/`as?` operator. Import lines carry their own
+    # `as` (an alias, not a cast) and are removed before the scan.
+    let importFree: CodeText = ($code
+        | lines
+        | where {|line| not (($line | str trim) | str starts-with 'import ')}
+        | str join "\n")
+    let casts: Findings = ($importFree
+        | parse -r '\b(?<name>as\??)\s'
+        | each {|row| {rule: 'downcast', name: $row.name, kind: 'cast'}})
     # The CE law: runCatching over a suspend-family call, or a wide catch arm
     # with no CancellationException arm anywhere in the fragment. The suspend
     # list is name-based and evidenced (the 17/11 audit's laundering shapes).
@@ -139,7 +154,7 @@ export def findings-of [content: ContentText]: nothing -> Findings {
             | each {|row| {rule: 'ce-laundering', name: 'catch Exception', kind: 'wide arm'}})
         [$wrapping $wide] | flatten
     })
-    [$vocab $bangs $skips $vars $loops $sleeps $laundering] | flatten
+    [$vocab $bangs $skips $vars $loops $sleeps $casts $laundering] | flatten
 }
 
 # The denial ledger: same shape and same law as the nushell hooks' (the row is
@@ -187,6 +202,7 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
             'while-loop' => $"⛔ Owner law since 2026-12-08: a while loop is FORBIDDEN in Kotlin — a predicate loop is a busy wait. Compose over the collection with fold, map or any, or subscribe to the event: Flow collect, Deferred.await under withTimeout, kap recover and Schedule. A wait always carries its deadline."
             'blind-sleep' => $"⛔ Owner law since 2026-12-08: Thread.sleep is FORBIDDEN in Kotlin — the event is the only clock. Wait on the event: collect the Flow, await the Deferred under withTimeout, or use kap recover and Schedule; in a test use virtual time with runTest, never a real sleep."
             'ce-laundering' => $"⛔ The CE law, plan U15: ($hit.name) over suspend code launders CancellationException into a value — the rescue leg then runs after the caller cancelled, and structured scopes hang or lose work. The ladder: the CancellationException arm rethrown FIRST, then the narrow arm, then the edge conversion, kap catching or settled. Pure parse conversions stay legal — runCatching over json.parse is honest. Companion: ~/Projects/fp-kb/notes/kotlin-error-taxonomy.md. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section errors-as-values-in-coroutines."
+            'downcast' => '⛔ Owner law 2026-12-10: a cast is FORBIDDEN — never downcast. `as` throws a context-free ClassCastException and `as?` hides the failed invariant as null; upcasts need no syntax in Kotlin. Get the type safely: an `is` check with a smart cast (when (v) { is T -> ... }, if (v !is T) return), a typed parse at the boundary, or a sum type. Static twin: the NoDowncast detekt rule (kap-detekt-rules).'
             _ => ''
         })
         trace-event $sid 'kotlin-law' 'deny' $path --tool ($raw | get -o tool_name | default '') --failed --text $msg
