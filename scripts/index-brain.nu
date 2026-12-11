@@ -29,6 +29,7 @@
 # rag-nightly. This script rebuilds; it does not grade.
 #
 # Every run appends to ~/Library/Logs/index-brain.log (the fleet contract).
+# aliases: loose
 
 # long: 95 s warm (corpus 14 s + repos 68 s, measured 2026-12-05); a full re-embed is minutes
 const BIN: string = "/Users/lattenero/Projects/agent-brain/core/build/install/agent-brain/bin/agent-brain"
@@ -41,7 +42,6 @@ const EMBED_MODEL: string = "nomic-embed-text"
 const SERVE_READY: string = "http://127.0.0.1:8765/ready"
 const OLLAMA_TAGS: string = "http://127.0.0.1:11434/api/tags"
 const PG_CONTAINER: string = "agent-brain-pg"
-const PG_DB: string = "agent_brain"
 const PG_USER: string = "brain"
 const DOCKER_SOCKET: path = "/Users/lattenero/.colima/default/docker.sock"
 # the boot chain the health-check and stack-up already agree on
@@ -82,6 +82,15 @@ def cli [args: list<string>]: nothing -> ShellRun {
     with-env {OPENCODE_API_KEY: $key, GLM_API_KEY: $key} { run-external $BIN ...$args | complete }
 }
 
+# The database the brain ACTUALLY uses: config-overridable, and the legacy
+# `agent_brain` was abandoned for `agent_brain_go_qwen` — the receipts must
+# read the service's DB, never a hardcoded name (measured 10/12).
+def brain-db []: nothing -> string {
+    let r: ShellRun = (cli ["config"])
+    if $r.exit_code != 0 { return "" }
+    ($r.stdout | from json | get pg_url | split row '/' | last)
+}
+
 # ── the probes (pure reads: every external is parsed ONCE into a record) ──
 
 def missing-agents []: nothing -> list<string> {
@@ -116,7 +125,8 @@ def probe-containers []: nothing -> LayerProbe {
 }
 
 def probe-pgvector []: nothing -> LayerProbe {
-    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -t -A -c "select extversion from pg_extension where extname='vector';" | complete)
+    let db: string = (brain-db)
+    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -t -A -c "select extversion from pg_extension where extname='vector';" | complete)
     if $q.exit_code != 0 { return {ok: false, detail: "psql not answering"} }
     let v: string = ($q.stdout | lines | where {|l| ($l | str trim) != "" } | first | default "" | str trim)
     pgvector-verdict $v
@@ -179,7 +189,8 @@ def repair-containers []: nothing -> nothing {
 
 def repair-pgvector []: nothing -> nothing {
     # psql returns AFTER the extension exists: the command is the completion.
-    let r: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -c "create extension if not exists vector;" | complete)
+    let db: string = (brain-db)
+    let r: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -c "create extension if not exists vector;" | complete)
     emit $"   create extension vector: exit ($r.exit_code)"
 }
 
@@ -239,7 +250,8 @@ def ensure [layer: Layer, fix: bool]: nothing -> LayerProbe {
 # ── the index + the receipts ──
 
 def doc-stats []: nothing -> MaybeDocStats {
-    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $PG_DB -t -A -c "select count(*)::text || '|' || coalesce(to_char(max(updated_at), 'YYYY-MM-DD'), '-') from documents;" | complete)
+    let db: string = (brain-db)
+    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -t -A -c "select count(*)::text || '|' || coalesce(to_char(max(updated_at), 'YYYY-MM-DD'), '-') from documents;" | complete)
     if $q.exit_code != 0 { return null }
     # the count|freshest parse rides lib/index-brain.nu (doc-stats-parse)
     doc-stats-parse $q.stdout
