@@ -8,6 +8,7 @@
 # kind: e2e
 
 use std/assert
+use /Users/lattenero/Scripts/lib/log.nu log-step
 use /Users/lattenero/Scripts/scripts/hooks/kotlin-law.nu
 
 type FindingRow = record<rule: string, name: string>
@@ -78,7 +79,7 @@ def main []: nothing -> nothing {
     let b4: FindingRows = (kotlin-law findings-of '@Test fun h() = runTest { }')
     assert equal ($b4 | length) 1 "runTest bodies deny too"
 
-    let a6: FindingRows = (kotlin-law findings-of 'val s = "Hello!! world"')
+    let a6: FindingRows = (kotlin-law findings-of 'private val s = "Hello!! world"')
     assert equal ($a6 | length) 0 "a bang inside a string literal is never denied"
 
     let a7: FindingRows = (kotlin-law findings-of '// this!! stays a comment')
@@ -138,7 +139,7 @@ def main []: nothing -> nothing {
     assert equal ($l1 | length) 1 "a literal at a call site denies"
     assert equal ($l1 | get 0.rule) 'loose-string' "the loose finding names its rule"
 
-    let l2: FindingRows = (kotlin-law findings-of 'private const val MESSAGE = "named"')
+    let l2: FindingRows = (kotlin-law findings-of 'private const val EMPTY_HASH = "named"')
     assert equal ($l2 | length) 0 "a named const is the fix shape"
 
     let l3: FindingRows = (kotlin-law findings-of 'return ""')
@@ -165,6 +166,18 @@ def main []: nothing -> nothing {
     let l10: FindingRows = (kotlin-law findings-of '    GetDiff(ToolName("get_diff")),')
     assert equal ($l10 | length) 0 "an enum entry wrapping a named value is a home"
 
+    let l11: FindingRows = (kotlin-law findings-of 'private val ISO = Regex("""^(?<year>\d{4})$""")')
+    assert equal ($l11 | length) 0 "a raw string is an artifact whose declaration is its name"
+
+    let l12: FindingRows = (kotlin-law findings-of 'fun f() { val message = "a local alias"; require(true) { message } }')
+    assert equal ($l12 | length) 1 "a local val hoisted next to its use is still a loose string"
+
+    let l13: FindingRows = (kotlin-law findings-of 'private const val DECLARED_HOME = "a declared home"')
+    assert equal ($l13 | length) 0 "a property with a visibility modifier is a home"
+
+    let l14: FindingRows = (kotlin-law findings-of 'private const val SEPARATOR = " · "')
+    assert equal (by-rule $l14 'generic-const' | length) 1 "a generic marker const fragments the vocabulary"
+
     # ── the end-to-end deny: stdin payload -> exit 2 + ledger row ──
     let payload: Payload = {
         session_id: 'kotlin-law-test',
@@ -190,8 +203,33 @@ def main []: nothing -> nothing {
             content: "var fixtureState = 1\n",
         },
     }
+    log-step 'kotlin-law test: the test-exemption case'
     let resTest: ShellRun = (do { $testPayload | to json -r | ^nu --stdin /Users/lattenero/Scripts/scripts/hooks/kotlin-law.nu --log $log } | complete)
     assert equal $resTest.exit_code 0 "a var in a test source is exempt"
+
+    # ── one home per concept: the vocabulary file may declare the marker, a
+    #    file that merely needs it may not ──
+    let vocabPayload: Payload = {
+        session_id: 'kotlin-law-test',
+        tool_input: {
+            file_path: '/tmp/proj/RowMark.kt',
+            content: "private const val SEPARATOR = \" · \"\n",
+        },
+    }
+    log-step 'kotlin-law test: the vocabulary-file case'
+    let resVocab: ShellRun = (do { $vocabPayload | to json -r | ^nu --stdin /Users/lattenero/Scripts/scripts/hooks/kotlin-law.nu --log $log } | complete)
+    assert equal $resVocab.exit_code 0 "a vocabulary file may own the marker"
+
+    let randomPayload: Payload = {
+        session_id: 'kotlin-law-test',
+        tool_input: {
+            file_path: '/tmp/proj/Helpers.kt',
+            content: "private const val SEPARATOR = \" · \"\n",
+        },
+    }
+    log-step 'kotlin-law test: the random-file case'
+    let resRandom: ShellRun = (do { $randomPayload | to json -r | ^nu --stdin /Users/lattenero/Scripts/scripts/hooks/kotlin-law.nu --log $log } | complete)
+    assert equal $resRandom.exit_code 2 "another file that needs the marker must import the vocabulary"
 
     # ── the census ──
     let files: FilePaths = (do { ^rg --files --glob '*.kt' /Users/lattenero/Projects/agent-brain /Users/lattenero/Projects/zcode-bot-kotlin } | complete | get stdout | lines)
