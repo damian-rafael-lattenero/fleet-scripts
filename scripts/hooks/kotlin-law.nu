@@ -16,7 +16,10 @@
 # 4. THE IMMUTABILITY LAW (plan U13, rung 3): a `var` declaration added to a
 #    MAIN source is denied — bind `val` and produce a new value (a fold for
 #    accumulators, a persistent copy for updates, a holder for late wiring).
-#    TEST sources are exempt (fixtures and lateinit measured there).
+#    TEST sources are exempt (fixtures and lateinit measured there). The same
+#    law covers MUTABLE CONTAINERS (mutableMapOf/Set/List, MutableStateFlow):
+#    state is a value, replaced whole; a Channel is the one mutable primitive,
+#    and it lives at the concurrency edge, never in domain data.
 # 5. THE CE LAW (plan U15, rung 5): CancellationException is a channel, never
 #    a value. DENIED in main sources: runCatching (or a bare
 #    `catch (e: Exception|Throwable)`) whose added fragment carries no
@@ -123,6 +126,14 @@ export def findings-of [content: ContentText]: nothing -> Findings {
     let vars: Findings = ($code
         | parse -r '\bvar\s+(?<name>[A-Za-z_]\w*)'
         | each {|row| {rule: 'var-in-main', name: $row.name, kind: 'var'}})
+    # The pure-values law (owner 2026-12-10): a mutable container is state that
+    # changes under its readers. State is a VALUE — bind val, derive a new
+    # Set/List/Map with + or copy(), fold an accumulator; a Channel is the one
+    # mutable primitive, and it lives at the concurrency edge, never in domain
+    # data.
+    let mutables: Findings = ($code
+        | parse -r '\b(?<name>mutableMapOf|mutableSetOf|mutableListOf|MutableStateFlow|MutableSharedFlow|MutableList|MutableMap|MutableSet)\b'
+        | each {|row| {rule: 'mutable-container', name: $row.name, kind: 'mutable'}})
     # The habit law: the code-only face, so prose and strings never trip it.
     let loops: Findings = ($code
         | parse -r '(?m)(?:^|[;{])\s*(?<name>while)\s*\('
@@ -155,7 +166,7 @@ export def findings-of [content: ContentText]: nothing -> Findings {
             | each {|row| {rule: 'ce-laundering', name: 'catch Exception', kind: 'wide arm'}})
         [$wrapping $wide] | flatten
     })
-    [$vocab $bangs $skips $vars $loops $sleeps $casts $laundering] | flatten
+    [$vocab $bangs $skips $vars $mutables $loops $sleeps $casts $laundering] | flatten
 }
 
 # The denial ledger: same shape and same law as the nushell hooks' (the row is
@@ -200,6 +211,7 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
             'force-unwrap' => $"⛔ The totality law, plan U12: `!!` throws a bare NPE with no context — the failure says nothing about which row was null. Replace it: `?: return` at the edge, `requireNotNull x { message }` when the invariant is real, or `assertNotNull x` before the use in a test, so the failure NAMES its row. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section total-functions."
             'silent-skip-test' => $"⛔ The totality law, plan U12: ($hit.name) is an expression-bodied @Test without an explicit `: Unit` — the inferred tail type can be nullable, and a not-void JUnit method is SILENTLY SKIPPED, measured in U8: a guard law that never ran. Declare `fun ($hit.name): Unit = runBlocking { ... }` and end the block with an explicit Unit statement, or pin the type with `($hit.kind)<Unit> { ... }`."
             'var-in-main' => $"⛔ The immutability law, plan U13: ($hit.name) is a var declared in a MAIN source — mutable state is the bug budget. Bind `val` and produce a NEW value instead: a fold or reduce for accumulators, a persistent copy for updates, a holder class for late wiring. The fleet's own shape: state records snapshot without deep copies, so a new value costs nothing. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section immutable-data."
+            'mutable-container' => $"⛔ Owner law 2026-12-10: ($hit.name) is a mutable container — state that changes under its readers. Bind `val` and produce a NEW value instead: `set + element`, `map - key`, `list + item`, or `data.copy`; a fold for accumulators. The one mutable primitive allowed is a Channel at the concurrency edge, never domain data."
             'while-loop' => $"⛔ Owner law since 2026-12-08: a while loop is FORBIDDEN in Kotlin — a predicate loop is a busy wait. Compose over the collection with fold, map or any, or subscribe to the event: Flow collect, Deferred.await under withTimeout, kap recover and Schedule. A wait always carries its deadline."
             'blind-sleep' => $"⛔ Owner law since 2026-12-08: Thread.sleep is FORBIDDEN in Kotlin — the event is the only clock. Wait on the event: collect the Flow, await the Deferred under withTimeout, or use kap recover and Schedule; in a test use virtual time with runTest, never a real sleep."
             'ce-laundering' => $"⛔ The CE law, plan U15: ($hit.name) over suspend code launders CancellationException into a value — the rescue leg then runs after the caller cancelled, and structured scopes hang or lose work. The ladder: the CancellationException arm rethrown FIRST, then the narrow arm, then the edge conversion, kap catching or settled. Pure parse conversions stay legal — runCatching over json.parse is honest. Companion: ~/Projects/fp-kb/notes/kotlin-error-taxonomy.md. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section errors-as-values-in-coroutines."
