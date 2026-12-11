@@ -40,6 +40,18 @@
 #    invariant as null), and upcasts need no syntax in Kotlin. Get the type
 #    safely: an `is` check with a smart cast, a typed parse at the boundary,
 #    or a sum type. Static twin: the NoDowncast detekt rule.
+# 8. THE NO-LOOSE-STRING LAW (owner 2026-12-11): no string literal may appear
+#    loose in code. Every string is a NAMED value: an enum entry for a closed
+#    set, a value/sealed type for a structure or a choice, or a typed `val`
+#    alias for one case. The only legal homes are a declaration line — `val`/
+#    `const val`, an enum entry `Name("…")`, an expression-bodied String
+#    function (the phrase's own home), or an annotation argument. A literal at
+#    a call site, a branch arm, a `put(...)` key, a `return`, an `error(...)`
+#    or a concatenation is DENIED: declare the name once, refer to it. The
+#    EMPTY string is absence, not a value, and stays legal. Test sources and
+#    the black-box e2e harness are exempt (they pin exact strings on purpose);
+#    `js(...)` foreign code is stripped before the scan. Audit a whole tree
+#    with `--audit DIR`.
 #
 # Scope honesty: the gate judges what the edit ADDS (Write: whole content;
 # Edit: new_string). Legacy mapOf translation tables are parse tables, not
@@ -68,6 +80,10 @@ export type KindText = string
 export type NameRuns = list<NameText>
 export type RuleNames = list<RuleName>
 export type RowBool = bool
+export type HomeHits = list<bool>
+export type AuditRoot = string
+export type AuditRows = list<string>
+export type KotlinFiles = list<string>
 export type LiteralCount = int
 export type CeFlag = bool
 export type TestFlag = bool
@@ -101,6 +117,61 @@ def code-only [content: ContentText]: nothing -> CodeText {
     | str replace -a -r '(?s)/\*.*?\*/' ''
     | str replace -a -r '(?m)^\s*\*[^\n]*' ''
     | str replace -a -r '(?m)//[^\n]*' ''
+}
+
+# The comment face: comments removed, string literals KEPT — the loose-string
+# scan's input (code-only strips exactly the strings it looks for).
+# pure
+def comment-free [content: ContentText]: nothing -> CodeText {
+    $content
+    | str replace -a -r '(?s)/\*.*?\*/' ''
+    | str replace -a -r '(?m)^\s*\*[^\n]*' ''
+    | str replace -a -r '(?m)//[^\n]*' ''
+}
+
+# Foreign JavaScript inside js(...) is code, not an app string: removed before
+# the literal scan, both the quoted and the raw forms.
+# pure
+def js-free [content: CodeText]: nothing -> CodeText {
+    $content
+    | str replace -a -r '(?s)js\(\s*""".*?"""\s*\)' ''
+    | str replace -a -r '(?s)js\(\s*"(?:[^"\\]|\\.)*"\s*\)' ''
+}
+
+# A literal's line is a legal home only when it NAMES the value: val/const val,
+# an enum entry Name("…"), an expression-bodied String function (a phrase's own
+# home), or an annotation argument. The four predicates are a table, any wins.
+# pure
+def declared-line [line: Line]: nothing -> RowBool {
+    let homes: HomeHits = [
+        ($line =~ '^\s*(?:@\w+\s+)*(?:(?:public|private|internal|protected|override|const|lateinit|inline|actual|expect|suspend)\s+)*(?:const\s+)?val\s+[A-Za-z_]\w*(?:\s*:\s*[^=]+)?\s*=\s*"'),
+        ($line =~ '^\s*[A-Z][A-Za-z0-9_]*\("[^"]*"\),?\s*$'),
+        ($line =~ '^\s*[A-Z][A-Za-z0-9_]*\([A-Za-z][\w.]*\("[^"]*"\)\),?\s*$'),
+        ($line =~ '\bfun\s+[A-Za-z_]\w*\s*\([^)]*\)\s*(?::\s*[A-Za-z<>?]+)?\s*=\s*"'),
+        ($line =~ '^\s*@(?:\w+|file:\w+)\("')
+    ]
+    $homes | any {|hit| $hit }
+}
+
+# The empty string is absence, not a value: a line whose only literals are ""
+# asks for nothing to be named.
+# pure
+def names-only-empty [line: Line]: nothing -> RowBool {
+    let stripped: CodeText = ($line | str replace -a -r '""' '')
+    not ($stripped =~ '"')
+}
+
+# The loose-string findings: every line carrying a non-empty string literal
+# whose line does not declare it; the name carries the line, taught back.
+# pure
+def loose-strings [content: ContentText]: nothing -> Findings {
+    let face: CodeText = (js-free (comment-free $content))
+    $face
+    | lines
+    | where {|line| ($line =~ '"') and (not (declared-line $line)) and (not (names-only-empty $line))}
+    # The taught-back snippet carries single quotes: a double quote in the name
+    # would break the interpolated denial message.
+    | each {|line| {rule: 'loose-string', name: ($line | str replace -a '"' "'" | str trim | str substring 0..99), kind: 'literal'}}
 }
 
 # The law's one predicate. Returns one row per finding:
@@ -166,7 +237,9 @@ export def findings-of [content: ContentText]: nothing -> Findings {
             | each {|row| {rule: 'ce-laundering', name: 'catch Exception', kind: 'wide arm'}})
         [$wrapping $wide] | flatten
     })
-    [$vocab $bangs $skips $vars $mutables $loops $sleeps $casts $laundering] | flatten
+    # The no-loose-string law: literals whose line names no value.
+    let loose: Findings = (loose-strings $content)
+    [$vocab $bangs $skips $vars $mutables $loops $sleeps $casts $laundering $loose] | flatten
 }
 
 # The denial ledger: same shape and same law as the nushell hooks' (the row is
@@ -181,9 +254,32 @@ def log-denial [log: LogPath, sid: SessionId, hook: HookName, rule: RuleName, la
     } catch { }
 }
 
+# Whole-tree loose-string audit: main Kotlin files under a root, test dirs,
+# the black-box e2e harness and build output excluded. Prints one line per
+# finding and raises on any.
+# effect: filesystem, stdout
+def audit-tree [root: AuditRoot]: nothing -> nothing {
+    let files: KotlinFiles = (glob ($root + '/**/*.kt'))
+    let scoped: KotlinFiles = ($files | where {|file| not ($file =~ '/(?:commonTest|jsTest|jvmTest|androidTest|test|diff-ask-e2e|build)/')})
+    let rows: AuditRows = ($scoped | each {|file|
+        let hits: Findings = (loose-strings (open --raw $file))
+        $hits | each {|hit| $"($file): ($hit.name)"}
+    } | flatten)
+    if ($rows | is-empty) {
+        print $"loose-string audit: clean \(($scoped | length) main Kotlin files\)"
+    } else {
+        $rows | each {|row| print -e $row }
+        error make { msg: $"loose-string audit: ($rows | length) finding(s) across ($scoped | length) files" }
+    }
+}
+
 # effect: stdin, filesystem, trace, stdout — the Kotlin write gate
-def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
-    let raw: HookPayload = (try { $in | from json } catch { null })
+def main [--log: LogPath = $DENIALS, --audit: AuditRoot = '']: HookInput -> nothing {
+    if not ($audit | is-empty) { audit-tree $audit; exit 0 }
+    # $in is the main's input; capture it before try, whose block does not
+    # inherit the pipeline (a try { $in } reads the block's own empty input).
+    let payloadText: HookInput = $in
+    let raw: HookPayload = (try { $payloadText | from json } catch { null })
     let d: Description = ($raw | describe)
     if not ($d starts-with 'record') { exit 0 }
     let path: TargetText = ($raw | get -o tool_input.file_path | default '')
@@ -196,8 +292,10 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
 
     let hits: Findings = (findings-of $added)
     # The immutability + CE laws' jurisdiction: test sources are exempt —
-    # fixtures, lateinit and test-time catching live there.
-    let isTest: TestFlag = ($path | str contains '/src/test/')
+    # fixtures, lateinit and test-time catching live there. KMP lays its tests
+    # in commonTest/jsTest/jvmTest beside the main sources; the black-box e2e
+    # harness pins exact strings by nature and is exempt like a test.
+    let isTest: TestFlag = (($path =~ '/(?:commonTest|jsTest|jvmTest|androidTest|test)/') or ($path | str contains '/diff-ask-e2e/'))
     let relevant: Findings = (if $isTest {
         $hits | where rule in $TEST_SCOPE_RULES
     } else {
@@ -216,6 +314,7 @@ def main [--log: LogPath = $DENIALS]: HookInput -> nothing {
             'blind-sleep' => $"⛔ Owner law since 2026-12-08: Thread.sleep is FORBIDDEN in Kotlin — the event is the only clock. Wait on the event: collect the Flow, await the Deferred under withTimeout, or use kap recover and Schedule; in a test use virtual time with runTest, never a real sleep."
             'ce-laundering' => $"⛔ The CE law, plan U15: ($hit.name) over suspend code launders CancellationException into a value — the rescue leg then runs after the caller cancelled, and structured scopes hang or lose work. The ladder: the CancellationException arm rethrown FIRST, then the narrow arm, then the edge conversion, kap catching or settled. Pure parse conversions stay legal — runCatching over json.parse is honest. Companion: ~/Projects/fp-kb/notes/kotlin-error-taxonomy.md. Map: ~/Projects/kotlin-kb/notes/canon-map.md, section errors-as-values-in-coroutines."
             'downcast' => '⛔ Owner law 2026-12-10: a cast is FORBIDDEN — never downcast. `as` throws a context-free ClassCastException and `as?` hides the failed invariant as null; upcasts need no syntax in Kotlin. Get the type safely: dispatch through the ADT (a sum type with an exhaustive when), a typed parse at the boundary, or a typed accessor for a foreign hierarchy (PsiTreeUtil.getParentOfType, the library''s own asT) — never a hand-written cast; an `is` narrowing is the last resort and needs a justification comment. Static twin: the NoDowncast detekt rule (kap-detekt-rules).'
+            'loose-string' => $"⛔ Owner law 2026-12-11: a string literal is loose — ($hit.name) names no value. Every string in the app is a NAMED value: an enum entry for a closed set, a value or sealed type for a structure or choice, a typed const or val alias for one case. Declare it once and refer to it; a literal at a call site, a branch, a key, a return, an error call or a concatenation is the defect. See ~/Projects/kotlin-kb/notes/canon-map.md, section newtype, and the app's vocabulary homes."
             _ => ''
         })
         trace-event $sid 'kotlin-law' 'deny' $path --tool ($raw | get -o tool_name | default '') --failed --text $msg

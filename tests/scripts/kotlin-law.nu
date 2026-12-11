@@ -23,6 +23,13 @@ type LogPath = string
 type LogLines = list<string>
 type FilePaths = list<string>
 type Debt = record<bang: int, skips: int, vars: int, ce: int>
+type Rule = string
+
+# One rule's findings, so an overlapping rule (a literal list is also a loose
+# string) never breaks a case about another law.
+def by-rule [rows: FindingRows, rule: Rule]: nothing -> FindingRows {
+    $rows | where rule == $rule
+}
 
 # The end-to-end leg fires the real hook; keep its trace out of the live log.
 $env.ZCODE_TRACE = '0'
@@ -30,30 +37,31 @@ $env.ZCODE_TRACE = '0'
 def main []: nothing -> nothing {
     # ── rung 1: the closed vocabulary ──
     let deny1: FindingRows = (kotlin-law findings-of 'private val CORRECTION_KINDS = setOf("steer", "stop", "cancel", "explicit")')
-    assert equal ($deny1 | length) 1 "the real BusProducer offender denies"
+    assert equal (by-rule $deny1 'closed-vocabulary' | length) 1 "the real BusProducer offender denies"
     assert equal ($deny1 | get 0.rule) 'closed-vocabulary' "the finding names its rule"
     assert equal ($deny1 | get 0.name) 'CORRECTION_KINDS' "the finding names the constant"
 
     let deny2: FindingRows = (kotlin-law findings-of 'private val BREAKER_STATES = listOf("Closed", "Open", "HalfOpen")')
-    assert equal ($deny2 | length) 1 "the real MetricsInventory offender denies"
+    assert equal (by-rule $deny2 'closed-vocabulary' | length) 1 "the real MetricsInventory offender denies"
 
     let deny3: FindingRows = (kotlin-law findings-of 'const val MIME_VOCAB: Set<String> = setOf("a", "b")')
-    assert equal ($deny3 | length) 1 "const val with a type annotation denies"
+    assert equal (by-rule $deny3 'closed-vocabulary' | length) 1 "const val with a type annotation denies"
 
     let allow1: FindingRows = (kotlin-law findings-of 'val LEGACY_KINDS = mapOf("a" to "b")')
-    assert equal ($allow1 | length) 0 "a legacy mapOf parse table is allowed by design"
+    assert equal (by-rule $allow1 'closed-vocabulary' | length) 0 "a legacy mapOf parse table is allowed by design"
 
     let allow2: FindingRows = (kotlin-law findings-of 'val kinds = listOf("a", "b")')
-    assert equal ($allow2 | length) 0 "a lowercase local is not a taxonomy constant"
+    assert equal (by-rule $allow2 'closed-vocabulary' | length) 0 "a lowercase local is not a taxonomy constant"
 
     let allow3: FindingRows = (kotlin-law findings-of 'val KINDS = entries.associateBy { it.wire }')
-    assert equal ($allow3 | length) 0 "a derived set with no literals is allowed"
+    assert equal (by-rule $allow3 'closed-vocabulary' | length) 0 "a derived set with no literals is allowed"
 
     let allow4: FindingRows = (kotlin-law findings-of 'val DEFAULT_PATHS = listOf("/a", "/b")')
-    assert equal ($allow4 | length) 0 "a name without a vocabulary run is allowed"
+    assert equal (by-rule $allow4 'closed-vocabulary' | length) 0 "a name without a vocabulary run is allowed"
+    assert equal (by-rule $allow4 'loose-string' | length) 1 "but the loose law still denies its literals"
 
     let allow5: FindingRows = (kotlin-law findings-of 'val SINGLE_KINDS = setOf("only")')
-    assert equal ($allow5 | length) 0 "a single literal sits below the >=2 threshold"
+    assert equal (by-rule $allow5 'closed-vocabulary' | length) 0 "a single literal sits below the >=2 threshold"
 
     # ── rung 2: force-unwrap + silent-skip ──
     let b1: FindingRows = (kotlin-law findings-of 'val x = row.file!!')
@@ -101,20 +109,20 @@ def main []: nothing -> nothing {
 
     # ── rung 5: the CE law ──
     let c1: FindingRows = (kotlin-law findings-of "suspend fun go() { runCatching { client.query() }.getOrNull() }")
-    assert equal ($c1 | length) 1 "runCatching over a suspend call denies"
+    assert equal (by-rule $c1 'ce-laundering' | length) 1 "runCatching over a suspend call denies"
     assert equal ($c1 | get 0.rule) 'ce-laundering' "the laundering finding names its rule"
 
     let c2: FindingRows = (kotlin-law findings-of "runCatching { mutex.withLock { send() } }")
-    assert equal ($c2 | length) 1 "runCatching over withLock denies"
+    assert equal (by-rule $c2 'ce-laundering' | length) 1 "runCatching over withLock denies"
 
     let c3: FindingRows = (kotlin-law findings-of "try { go() } catch (e: Exception) { log.warn(\"x\", e) }")
-    assert equal ($c3 | length) 1 "a wide Exception arm with no CE arm denies"
+    assert equal (by-rule $c3 'ce-laundering' | length) 1 "a wide Exception arm with no CE arm denies"
 
     let c4: FindingRows = (kotlin-law findings-of "try { go() } catch (t: Throwable) { log.warn(\"x\", t) }")
-    assert equal ($c4 | length) 1 "a wide Throwable arm denies too"
+    assert equal (by-rule $c4 'ce-laundering' | length) 1 "a wide Throwable arm denies too"
 
     let a12: FindingRows = (kotlin-law findings-of "catch (ce: CancellationException) throw ce\ntry { go() } catch (e: Exception) { log.warn(\"x\", e) }")
-    assert equal ($a12 | length) 0 "a fragment carrying the CE arm first is the fix shape"
+    assert equal (by-rule $a12 'ce-laundering' | length) 0 "a fragment carrying the CE arm first is the fix shape"
 
     let a13: FindingRows = (kotlin-law findings-of 'runCatching { Json.parseToJsonElement(raw) }.getOrNull()')
     assert equal ($a13 | length) 0 "a pure parse conversion stays legal"
@@ -124,6 +132,38 @@ def main []: nothing -> nothing {
 
     let a15: FindingRows = (kotlin-law findings-of '// catch (e: Exception) { } in a comment stays prose')
     assert equal ($a15 | length) 0 "a catch in a comment is never denied"
+
+    # ── rung 8: no loose strings (owner 2026-12-11) ──
+    let l1: FindingRows = (kotlin-law findings-of 'require(x > 0) { "loose message" }')
+    assert equal ($l1 | length) 1 "a literal at a call site denies"
+    assert equal ($l1 | get 0.rule) 'loose-string' "the loose finding names its rule"
+
+    let l2: FindingRows = (kotlin-law findings-of 'private const val MESSAGE = "named"')
+    assert equal ($l2 | length) 0 "a named const is the fix shape"
+
+    let l3: FindingRows = (kotlin-law findings-of 'return ""')
+    assert equal ($l3 | length) 0 "the empty string is absence, not a value"
+
+    let l4: FindingRows = (kotlin-law findings-of '@Suppress("SwallowedException")')
+    assert equal ($l4 | length) 0 "an annotation argument is a home"
+
+    let l5: FindingRows = (kotlin-law findings-of 'val entry = Some(name = "x", kind = "k")')
+    assert equal ($l5 | length) 1 "a construction with literals denies"
+
+    let l6: FindingRows = (kotlin-law findings-of 'val spec = LanguageSpec("Kotlin", null)')
+    assert equal ($l6 | length) 1 "a factory call with a literal denies"
+
+    let l7: FindingRows = (kotlin-law findings-of 'override fun render(): String = "Turns deleted."')
+    assert equal ($l7 | length) 0 "an expression-bodied phrase is its own home"
+
+    let l8: FindingRows = (kotlin-law findings-of 'js("return {ok: true}")')
+    assert equal ($l8 | length) 0 "foreign js code is stripped from the scan"
+
+    let l9: FindingRows = (kotlin-law findings-of '"wire" -> handle(wire)')
+    assert equal ($l9 | length) 1 "a branch arm carrying a literal denies"
+
+    let l10: FindingRows = (kotlin-law findings-of '    GetDiff(ToolName("get_diff")),')
+    assert equal ($l10 | length) 0 "an enum entry wrapping a named value is a home"
 
     # ── the end-to-end deny: stdin payload -> exit 2 + ledger row ──
     let payload: Payload = {
@@ -172,5 +212,5 @@ def main []: nothing -> nothing {
     }
     print $"kotlin-law census: vocabulary sites 3 of 3 pinned; live debt: ($debt.bang) force-unwraps, ($debt.skips) silent-skip tests, ($debt.vars) var in main sources, ($debt.ce) ce-laundering sites — rerun prints the trend"
 
-    print "kotlin-law test: 29 cases + end-to-end + census green"
+    print "kotlin-law test: all laws + end-to-end + census green"
 }
