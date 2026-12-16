@@ -6,7 +6,8 @@
 # The denotation: a tab is idle when every terminal in it has the parked
 # interactive shell in the foreground — Ghostty's own shell-integration marker
 # on the foreground process (`--execute use ghostty`). Anything else is work
-# in progress.
+# in progress. The reset opens one fresh clean tab (home) and closes every
+# idle tab — the selected one included; busy tabs stay open.
 #
 # aliases: strict
 # purity: strict
@@ -15,6 +16,7 @@ use ./tab.nu [apple-quote]
 
 export type TabId = string
 export type TabIds = list<TabId>
+export type WindowId = string
 export type TabName = string
 export type TabIndex = int
 export type Pid = int
@@ -102,10 +104,11 @@ export def parse-procs [output: ProcText]: nothing -> Procs {
     | compact
 }
 
-# One verdict per tab, by a priority table with thunk payloads: the selected
-# tab is `current` (never closed); an id that cannot enter the AppleScript, a
-# tab with no terminal, or a tab with any terminal whose foreground process is
-# not the parked shell is `busy`; the rest are `idle`.
+# One verdict per tab, by a priority table with thunk payloads: an id that
+# cannot enter the AppleScript, a tab with no terminal, or a tab with any
+# terminal whose foreground process is not the parked shell is `busy`; the
+# rest are `idle`. The selected tab gets no special verdict: it is replaced by
+# the fresh tab the reset opens.
 # pure
 export def classify-tabs [tabs: Tabs, procs: Procs]: nothing -> TabVerdicts {
     $tabs | each {|tab|
@@ -117,7 +120,6 @@ export def classify-tabs [tabs: Tabs, procs: Procs]: nothing -> TabVerdicts {
             }
         }
         let rows: TabRules = [
-            {when: {|| $tab.selected}, keep: {|| 'current'}}
             {when: {|| not (safe-id? $tab.id)}, keep: {|| 'busy'}}
             {when: {|| ($pids | is-empty)}, keep: {|| 'busy'}}
             {when: $parked, keep: {|| 'idle'}}
@@ -134,25 +136,42 @@ export def idle-ids [verdicts: TabVerdicts]: nothing -> TabIds {
     $verdicts | where {|v| $v.state == 'idle'} | each {|v| $v.id}
 }
 
-# Close the given tabs, addressed by scripting id: the hit list is collected
-# FIRST, because closing while iterating shifts the collection under the loop.
+# The window reset script: open one fresh clean tab (home as its working
+# directory) in the named window FIRST, then close the given tabs by scripting
+# id. Each id is resolved against the live tab list just before its own close:
+# a tab reference collected up front is positional, so after one close the
+# next would hit the wrong tab.
 # pure
-export def close-script [ids: TabIds]: nothing -> ScriptText {
+export def reset-script [window: WindowId, ids: TabIds, home: CwdText]: nothing -> ScriptText {
     let quoted: QuotedIds = ($ids | each {|id| '"' + (apple-quote $id) + '"' })
+    let win: WindowId = (apple-quote $window)
+    let dir: CwdText = (apple-quote $home)
     let lines: Lines = [
         'tell application "Ghostty"'
+        ('  set w to first window whose id is "' + $win + '"')
+        '  set cfg to new surface configuration'
+        ('  set initial working directory of cfg to "' + $dir + '"')
+        '  set t to new tab in w with configuration cfg'
         ('  set targets to {' + ($quoted | str join ', ') + '}')
-        '  set hits to {}'
-        '  repeat with w in windows'
-        '    repeat with t in (tabs of w)'
-        '      if (id of t) is in targets then set end of hits to t'
+        '  set closed to 0'
+        '  repeat with tid in targets'
+        '    set tidText to (tid as text)'
+        '    set done to false'
+        '    repeat with ww in windows'
+        '      if not done then'
+        '        repeat with tt in (tabs of ww)'
+        '          if not done then'
+        '            if (id of tt) is tidText then'
+        '              close tab tt'
+        '              set closed to closed + 1'
+        '              set done to true'
+        '            end if'
+        '          end if'
+        '        end repeat'
+        '      end if'
         '    end repeat'
         '  end repeat'
-        '  set n to (count of hits)'
-        '  repeat with t in hits'
-        '    close tab t'
-        '  end repeat'
-        '  return n'
+        '  return closed'
         'end tell'
     ]
     ($lines | str join (char nl))

@@ -1,12 +1,12 @@
 #!/opt/homebrew/bin/nu
-# close-inactive.nu — close every Ghostty tab in the front window whose shell
-# is parked at its prompt, keeping the current tab and every tab that is
-# running something. The verdict is the foreground process Ghostty reports:
-# a shell carrying the shell-integration marker is idle; a command, a TUI or
-# a script runner is work and stays open.
+# close-inactive.nu — reset the front Ghostty window: close every tab whose
+# shell is parked at its prompt (the current one included) and open one fresh
+# clean tab at home. The verdict is the foreground process Ghostty reports: a
+# shell carrying the shell-integration marker is idle; a command, a TUI or a
+# script runner is work and stays open.
 #
-#   fleet close-inactive            # close the idle tabs
-#   fleet close-inactive --dry-run  # print the verdicts, close nothing
+#   fleet close-inactive            # reset: idle tabs close, one clean tab opens
+#   fleet close-inactive --dry-run  # print the verdicts, touch nothing
 #
 # aliases: strict
 use ../lib/close-inactive.nu *
@@ -51,36 +51,40 @@ def procs-of [snap: Snapshot]: nothing -> Procs {
     parse-procs $r.stdout
 }
 
-# Close the idle tabs in the front window; --dry-run prints the verdicts and
-# closes nothing.
+# Reset the front window: close every idle tab and open one fresh clean tab;
+# --dry-run prints the verdicts and touches nothing.
 def main [--dry-run]: nothing -> nothing {
     let snap: Snapshot = (snapshot)
     if ($snap.tabs | is-empty) {
         print 'no Ghostty window or tabs'
         return
     }
+    if not (safe-id? $snap.window) {
+        print -e '⛔ the window id cannot enter the AppleScript'
+        exit 1
+    }
     let procs: Procs = (procs-of $snap)
     let verdicts: TabVerdicts = (classify-tabs $snap.tabs $procs)
     let idle: TabIds = (idle-ids $verdicts)
     let n: Count = ($idle | length)
     let running: Count = ($verdicts | where {|v| $v.state == 'busy'} | length)
-    let current: Count = ($verdicts | where {|v| $v.state == 'current'} | length)
     if $dry_run {
         $env.config.table.mode = 'thin'
         print ($verdicts | select index name state | table)
-        print $"dry run: ($n) idle to close · ($running) running kept · ($current) current kept"
+        print $"dry run: ($n) idle to close · ($running) running kept · one clean tab will open"
         return
     }
     if $n == 0 {
-        print $"no inactive tabs — ($running) running kept · ($current) current kept"
+        print $"no inactive tabs — ($running) running kept · nothing done"
         return
     }
-    let script: ScriptText = (close-script $idle)
+    let home: CwdText = ($env.HOME? | default $nu.home-dir)
+    let script: ScriptText = (reset-script $snap.window $idle $home)
     let r: OsascriptRun = (^/usr/bin/osascript -e $script | complete)
     if $r.exit_code != 0 {
-        print -e $"⛔ close failed: ($r.stderr | str trim)"
+        print -e $"⛔ reset failed: ($r.stderr | str trim)"
         exit 1
     }
     let closed: ClosedText = ($r.stdout | str trim)
-    print $"closed ($closed) inactive tabs — ($running) running kept · ($current) current kept"
+    print $"opened one clean tab and closed ($closed) idle tabs — ($running) running kept"
 }
