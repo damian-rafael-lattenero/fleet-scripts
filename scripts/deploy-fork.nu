@@ -8,9 +8,9 @@
 # (pnpm → bundle → build ready → close → Fork installed). Honest warning:
 # the close kills the open ZCode sessions — save anything mid-flight.
 #
-#   fleet deploy-fork --fast   # local fast path: skip the unchanged agent
-#                              # prepare, build the .app only (no dmg/zip)
-#   fleet deploy-fork          # full build with the dmg/zip artifacts
+#   fleet deploy-fork            # fast by default: skips the unchanged agent
+#                                # prepare, builds the .app only (no dmg/zip)
+#   fleet deploy-fork --complete # the complete build with the dmg/zip artifacts
 #
 # Golden rule: ONE deploy per change. If only a bot changed, it is enough
 # with deploy-bot (the ZCode mirror bot) or deploy-whatsapp (the WhatsApp
@@ -28,10 +28,10 @@
 #     (The "packageManager not detected" one WAS fixed at the source: the
 #     packageManager field in packages/desktop/package.json, damian cde054a8.)
 
-# long: ~2 min --fast, ~6-20 min full — the 2-minute law
+# long: ~2 min fast (default), ~6-20 min --complete — the 2-minute law
 export type NuBin = string
 export type ForkScript = string
-export type FastFlag = bool
+export type CompleteFlag = bool
 export type BuildFlags = list<string>
 export type ModeText = string
 
@@ -40,18 +40,18 @@ const FORK_SCRIPT: ForkScript = "/Users/lattenero/Projects/ZCode/scripts/build-i
 
 # The child's arguments: the spread of a VARIABLE list is the one form that
 # reaches build-install as separate args (see the note in main).
-export def flags-of [fast: FastFlag]: nothing -> BuildFlags {
-    if $fast { ["--quit" "--fast"] } else { ["--quit"] }
+export def flags-of [complete: CompleteFlag]: nothing -> BuildFlags {
+    if $complete { ["--quit" "--complete"] } else { ["--quit"] }
 }
 
 # The banner suffix, so the print names the same mode the flags select.
-export def mode-of [fast: FastFlag]: nothing -> ModeText {
-    if $fast { " --fast" } else { "" }
+export def mode-of [complete: CompleteFlag]: nothing -> ModeText {
+    if $complete { " --complete (full dmg+zip)" } else { " --fast (default, app dir only)" }
 }
 
-def main [--fast]: nothing -> nothing {
-    let flags: BuildFlags = (flags-of $fast)
-    let mode: ModeText = (mode-of $fast)
+def main [--complete]: nothing -> nothing {
+    let flags: BuildFlags = (flags-of $complete)
+    let mode: ModeText = (mode-of $complete)
     print $"🚀 (ansi cyan)fork: build-install --quit($mode)(ansi reset) \(build → closes ZCode → swap → reopens\)"
     try {
         # The flags must ride as their OWN arguments. 0.116.2-nightly does NOT
@@ -60,9 +60,8 @@ def main [--fast]: nothing -> nothing {
         # build never starts, measured 17/11) and it REJECTS a bare quoted flag
         # (`"--quit"` → rc 1). The spread of a VARIABLE list is the form that works
         # (verified live: `...$flags` reaches the child as separate args).
-        # --fast: local deploy — skip the agent prepare when its inputs are
-        # unchanged and build the .app only (no dmg/zip round trip). Measured
-        # 2026-12-02: ~6 min full, ~2 min fast.
+        # Fast is build-install's default; --complete asks for the full
+        # dmg+zip build. Measured 2026-12-02: ~6 min complete, ~2 min fast.
         run-external $NU $FORK_SCRIPT ...$flags
         print "✅ fork deployed — the app reopened; verify with /status (channel UP)"
     } catch { |err|

@@ -6,23 +6,24 @@
 use std/assert
 use ../../scripts/deploy-fork.nu [flags-of mode-of]
 
-type FastFlag = bool
+type CompleteFlag = bool
 type BuildFlags = list<string>
 type ModeText = string
 
-# 1. a full deploy passes --quit only; --fast adds --fast AFTER it, so the
-# build still closes the app in both modes.
-let full: BuildFlags = (flags-of false)
-assert equal $full ['--quit']
-let fast: BuildFlags = (flags-of true)
-assert equal $fast ['--quit' '--fast'] 'quit comes first, fast second'
-assert equal ($fast | length) 2 'each flag is its own argument, never one joined string'
-assert equal ($fast | all {|f| not ($f | str contains ' ') }) true 'no flag carries a space'
+# 1. the default deploy passes --quit only (build-install is fast by default);
+#    --complete adds --complete AFTER it, so the build still closes the app in
+#    both modes.
+let fast: BuildFlags = (flags-of false)
+assert equal $fast ['--quit'] 'the default keeps the fast build'
+let complete: BuildFlags = (flags-of true)
+assert equal $complete ['--quit' '--complete'] 'quit comes first, complete second'
+assert equal ($complete | length) 2 'each flag is its own argument, never one joined string'
+assert equal ($complete | all {|f| not ($f | str contains ' ') }) true 'no flag carries a space'
 
 # 2. the banner names the same mode the flags select.
-let fullMode: ModeText = (mode-of false)
-let fastMode: ModeText = (mode-of true)
-assert equal $fullMode '' 'the full deploy says nothing extra'
-assert equal $fastMode ' --fast' 'the fast banner carries the flag, leading space included'
+let fastMode: ModeText = (mode-of false)
+let completeMode: ModeText = (mode-of true)
+assert equal $fastMode ' --fast (default, app dir only)' 'the default banner names the fast path'
+assert equal $completeMode ' --complete (full dmg+zip)' 'the complete banner carries the flag'
 
 print 'scripts/deploy-fork ok — the flag list and the banner mode'

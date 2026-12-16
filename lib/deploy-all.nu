@@ -29,7 +29,7 @@ export type Code = int
 export type Secs = int
 export type MarkText = string
 export type ExitNote = string
-export type FastFlag = bool
+export type CompleteFlag = bool
 export type StatusText = string
 export type VerdictLine = string
 
@@ -101,12 +101,13 @@ export def wave-body [legs: DeployWave, logdir: LogDir, nu_bin: NuBin, log_file:
     $parts | flatten | str join (char nl)
 }
 
-# The fork-only --fast flag as a pure plan transform: the other legs have no
-# such concept, so exactly the fork row changes; the plan order stays.
+# The fork-only --complete flag as a pure plan transform: fast is the
+# default, so the other legs have no such concept and exactly the fork row
+# changes; the plan order stays.
 # pure
-export def with-fast [legs: DeployWave, fast: FastFlag]: nothing -> DeployWave {
-    if not $fast { return $legs }
-    $legs | each {|leg| if $leg.name == "fork" { $leg | update args ["--quit" "--fast"] } else { $leg } }
+export def with-complete [legs: DeployWave, complete: CompleteFlag]: nothing -> DeployWave {
+    if not $complete { return $legs }
+    $legs | each {|leg| if $leg.name == "fork" { $leg | update args ["--quit" "--complete"] } else { $leg } }
 }
 
 # The status file's own format (code + secs): a named parse; anything

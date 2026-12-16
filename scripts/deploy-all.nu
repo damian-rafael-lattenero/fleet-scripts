@@ -30,7 +30,7 @@
 #
 # The canonical scripts live in their repos; this file only ORCHESTRATES
 # (zero duplicated logic); the wave accumulates EVERY failure before speaking.
-#   1/4 fork:     ~/Projects/ZCode/scripts/build-install.nu --quit [--fast]
+#   1/4 fork:     ~/Projects/ZCode/scripts/build-install.nu --quit [--complete]
 #   2/4 brain:    ~/Projects/agent-brain/scripts/deploy-brain.nu
 #   3/4 bot:      ~/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu
 #   4/4 whatsapp: ~/Projects/whatsdigest-kt/scripts/deploy-daemon.nu
@@ -43,8 +43,8 @@
 #
 # Usage:
 #   fleet deploy-all --dry-run    # the wave plan; no leg runs (verification)
-#   fleet deploy-all --fast       # same wave, the fork leg builds the .app only
-#   fleet deploy-all              # the real wave (owner's call, from Ghostty)
+#   fleet deploy-all              # the real wave (owner's call, from Ghostty); fork is fast by default
+#   fleet deploy-all --complete   # the fork leg builds the COMPLETE dmg+zip artifacts
 #
 # aliases: strict
 
@@ -118,10 +118,11 @@ export def wave [legs: DeployWave, logdir: LogDir, nu_bin: NuBin]: nothing -> Le
     }
 }
 
-def main [--dry-run --fast]: nothing -> nothing {
-    # --fast is the FORK leg's flag: the other three legs have no such concept,
-    # so it changes exactly one row of the plan (build-install.nu --quit --fast).
-    let legs: DeployWave = (with-fast $LEGS $fast)
+def main [--dry-run --complete]: nothing -> nothing {
+    # --complete is the FORK leg's flag: the other three legs have no such
+    # concept, and fast is the default, so it changes exactly one row of the
+    # plan (build-install.nu --quit --complete).
+    let legs: DeployWave = (with-complete $LEGS $complete)
     if $dry_run {
         emit $"🧪 dry-run — the wave plan, nothing runs:"
         for leg in $legs {
@@ -132,7 +133,7 @@ def main [--dry-run --fast]: nothing -> nothing {
         emit $"  tracks: pnpm runs ALONE — gradle chains inside one track, the journal lock serializes them"
         return
     }
-    let fork_mode: ModeText = (if $fast { " — fork --fast (app dir only)" } else { "" })
+    let fork_mode: ModeText = (if $complete { " — fork --complete (full dmg+zip)" } else { " — fork fast (app dir only, default)" })
     emit $"🚀 the parallel wave — 4 legs, live output \(fork + brain + bot + whatsapp; the cost is the MAX, not the sum\)($fork_mode)"
     emit $"   logs: ($LOGDIR)/<leg>.log — every line below is prefixed with its leg; the run log is ($LOG_FILE)"
     let t0: StartInstant = (date now)
