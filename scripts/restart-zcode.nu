@@ -27,7 +27,7 @@
 #   2. SIGKILL them (main, helpers and CLIs in one pass);
 #   3. census again; a survivor gets ONE more KILL pass, then the script
 #      refuses to reopen — an honest failure beats a half restart;
-#   4. /usr/bin/open -a ZCode.
+#   4. /usr/bin/open /Applications/ZCode.app (explicit path, never -a).
 # The fresh pid and the bot's channel reconnect are the daemon's receipt
 # (RestartSpawn), not this script's guess.
 #
@@ -35,6 +35,8 @@
 #   fleet restart-zcode --dry-run   the census only: no kill, no open
 #
 # aliases: strict
+
+use ../lib/log.nu [log-step]
 
 export type Pid = int
 export type Comm = string
@@ -61,6 +63,7 @@ const PS: ExePath = "/bin/ps"
 const KILL: ExePath = "/bin/kill"
 const OPEN: ExePath = "/usr/bin/open"
 const APP: AppName = "ZCode"
+const APP_PATH: AppName = "/Applications/ZCode.app"
 const APP_BUNDLE: BundlePrefix = "/Applications/ZCode.app/"
 const CLI_COMMS: CommList = ["zcode-cli", "zcode-node-repl-mcp"]
 
@@ -142,12 +145,15 @@ export def close-all []: nothing -> CloseOutcome {
     {ok: ($left | is-empty), lines: ($killed ++ $rekilled ++ (survivor-lines $left)), survivors: $left}
 }
 
-# `open -a ZCode` — LaunchServices starts the app fresh (the new pid is the
-# caller's receipt).
+# `open /Applications/ZCode.app` — the EXPLICIT path, never `-a ZCode`:
+# LaunchServices may know other copies of the same bundle id (a mounted
+# official volume, the backup stash), and the name lookup could launch one of
+# them instead of the fork installed here. The new pid is the receipt.
 export def open-app []: nothing -> Flag {
-    let run: ShellRun = (do { ^$OPEN -a $APP } | complete)
+    log-step $"restart-zcode: opening ($APP_PATH)"
+    let run: ShellRun = (do { ^$OPEN $APP_PATH } | complete)
     if $run.exit_code != 0 {
-        print -e $"⛔ open -a ($APP) failed: ($run.stderr | str trim)"
+        print -e $"⛔ open ($APP_PATH) failed: ($run.stderr | str trim)"
         return false
     }
     true
@@ -156,7 +162,7 @@ export def open-app []: nothing -> Flag {
 # The empty-census leg: a dry run only says it, a live run opens.
 def open-when-live [dry_run: Flag]: nothing -> nothing {
     if $dry_run { return }
-    print "open -a ZCode — the app starts fresh"
+    print "open /Applications/ZCode.app — the app starts fresh"
     open-app | ignore
 }
 
@@ -182,5 +188,5 @@ def main [--dry-run]: nothing -> nothing {
     for line in $closed.lines { print $line }
     if not $closed.ok { exit 1 }
     if not (open-app) { exit 1 }
-    print "✓ ZCode is gone; open -a ZCode accepted — the app starts fresh"
+    print "✓ ZCode is gone; open /Applications/ZCode.app accepted — the app starts fresh"
 }
