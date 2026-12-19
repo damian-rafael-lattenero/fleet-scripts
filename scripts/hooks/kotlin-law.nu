@@ -244,8 +244,10 @@ export def findings-of [content: ContentText]: nothing -> Findings {
         | parse -r '(?<name>Thread\.sleep)\s*\('
         | each {|row| {rule: 'blind-sleep', name: $row.name, kind: 'sleep'}})
     # The cast law: every `as`/`as?` operator. Import lines carry their own
-    # `as` (an alias, not a cast) and are removed before the scan.
+    # `as` (an alias, not a cast) and are removed before the scan; so is a
+    # backticked name (a raw identifier — a test name may say "as").
     let importFree: CodeText = ($code
+        | str replace -a -r '`[^`]*`' ''
         | lines
         | where {|line| not (($line | str trim) | str starts-with 'import ')}
         | str join "\n")

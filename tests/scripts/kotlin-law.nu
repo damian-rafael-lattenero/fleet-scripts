@@ -134,6 +134,22 @@ def main []: nothing -> nothing {
     let a15: FindingRows = (kotlin-law findings-of '// catch (e: Exception) { } in a comment stays prose')
     assert equal ($a15 | length) 0 "a catch in a comment is never denied"
 
+    # ── rung 7: the cast law ──
+    let k1: FindingRows = (kotlin-law findings-of 'val obj = u as? JsonObject')
+    assert equal (by-rule $k1 'downcast' | length) 1 "a real safe cast denies"
+
+    let k2: FindingRows = (kotlin-law findings-of 'val obj = u as JsonObject')
+    assert equal (by-rule $k2 'downcast' | length) 1 "a real cast denies"
+
+    let a16: FindingRows = (kotlin-law findings-of 'import io.ktor.client.request.get as httpGet')
+    assert equal (by-rule $a16 'downcast' | length) 0 "an import alias is not a cast"
+
+    let a17: FindingRows = (kotlin-law findings-of '@Test fun `a counter written as text still parses`() { }')
+    assert equal (by-rule $a17 'downcast' | length) 0 "the word as inside a backticked test name is a name, not a cast"
+
+    let a18: FindingRows = (kotlin-law findings-of '@Test fun `x`() { val obj = u as JsonObject }')
+    assert equal (by-rule $a18 'downcast' | length) 1 "a real cast beside a backticked name still denies"
+
     # ── rung 8: no loose strings (owner 2026-12-11) ──
     let l1: FindingRows = (kotlin-law findings-of 'require(x > 0) { "loose message" }')
     assert equal ($l1 | length) 1 "a literal at a call site denies"
