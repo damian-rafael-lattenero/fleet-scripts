@@ -171,6 +171,47 @@ def core-suite []: nothing -> nothing {
     assert equal (english-warnings '/x/a.txt' '# esto es para el parser') [] 'an unknown extension is not judged'
     assert equal (english-warnings '/x/a.kt' '# the comment is English') [] 'an English source is silent'
     assert equal ((english-warnings '/x/a.md' '# archivo') | length) 1 'markdown is a judged source'
+
+    # ── the logging law: an import line is never an effectful step ────────
+    let ktorImports: FixtureBody = (['import io.ktor.client.HttpClient' 'import io.ktor.http.HttpStatusCode'] | str join (char nl))
+    assert equal (unlogged-step '/x/Client.kt' $ktorImports) '' 'an import declares a dependency, not an effect'
+    assert equal (verdict-clean (logging-verdict '/x/Client.kt' $ktorImports)) true 'an import-only fragment passes the logging law'
+    let callSite: FixtureBody = (['import io.ktor.client.HttpClient' 'val response = client.get("https://example.org")'] | str join (char nl))
+    assert equal (rule-of (logging-verdict '/x/Client.kt' $callSite)) 'unlogged-step' 'a real effect beside the import still denies'
+    let loggedCall: FixtureBody = (['import io.ktor.client.HttpClient' 'log.info("fetched")' 'val response = client.get("https://example.org")'] | str join (char nl))
+    assert equal (unlogged-step '/x/Client.kt' $loggedCall) '' 'a fragment whose effects carry a log call stays clean'
+    let pyImport: FixtureBody = 'import subprocess.check_output'
+    assert equal (unlogged-step '/x/run.py' $pyImport) '' 'the import exemption holds for every language row'
+
+    # ── the strict-mismatch diagnosis: the escape failure teaches itself ──
+    let backslashed: FixtureBody = 'print "\n")'
+    let lineBroken: FixtureBody = "print \"\n\")"
+    let escapeLesson: FixtureBody = (mismatch-lesson $backslashed $lineBroken)
+    assert ($escapeLesson | str contains 'diverges at character 7 of 10') 'the lesson points at the divergence'
+    assert ($escapeLesson | str contains 'backslash + n') 'the lesson names the file side'
+    assert ($escapeLesson | str contains 'a line break there') 'the lesson names the edit side'
+    assert ($escapeLesson | str contains 'two characters (\\)') 'the lesson states the fix'
+    assert ($escapeLesson | str contains 'the only difference') 'the lesson bounds the damage'
+    let escapedParen: FixtureBody = 'let n = \(y)'
+    let bareParen: FixtureBody = 'let n = (y)'
+    let parenLesson: FixtureBody = (mismatch-lesson $escapedParen $bareParen)
+    assert ($parenLesson | str contains 'diverges at character 8 of 11') 'the lesson points at the dropped backslash'
+    assert ($parenLesson | str contains 'backslash + "("') 'the lesson names the pair'
+    assert ($parenLesson | str contains 'the edit has only "(" there') 'the lesson names the edit side'
+    let fileText: FixtureBody = 'let n: Name = "x"'
+    let typoText: FixtureBody = 'let n: Nam = "x"'
+    let typoLesson: FixtureBody = (mismatch-lesson $fileText $typoText)
+    assert ($typoLesson | str contains 'diverges at character 10 of 16') 'the lesson points at the typo'
+    assert ($typoLesson | str contains 'copy the text from the file exactly') 'the generic divergence says to copy the text'
+    let twoSites: FixtureBody = "x foo\ny foo\nz bar"
+    let offSite: FixtureBody = 'foo bar'
+    let siteLesson: FixtureBody = (mismatch-lesson $twoSites $offSite)
+    assert ($siteLesson | str contains 'z bar') 'the slice shows the file around the best site'
+    assert equal ($siteLesson | str contains 'y foo') false 'the shared tail skips the earlier site'
+    let absentLesson: FixtureBody = (mismatch-lesson 'abc' 'zzz')
+    assert ($absentLesson | str contains 'not one character of old_string occurs') 'nothing matching is said plainly'
+    let wholeLesson: FixtureBody = (mismatch-lesson 'abc abc' 'abc')
+    assert ($wholeLesson | str contains 'the whole old_string occurs') 'the whole text matching is said plainly'
 }
 
 core-suite

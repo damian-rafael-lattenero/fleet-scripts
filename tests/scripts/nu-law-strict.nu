@@ -5,6 +5,7 @@
 # covers: /Users/lattenero/Scripts/scripts/hooks/nu-law.nu
 # kind: e2e
 use std/assert
+use ../../lib/log.nu [log-step]
 
 type FixturePath = string
 type BodyText = string
@@ -99,6 +100,21 @@ def main []: nothing -> nothing {
     let looseAllowed: Fired = (fire-edit $loose 'print $n' 'print $n')
     assert equal $looseAllowed.exit_code 0 'the explicit loose opt-out allows legacy scalar debt'
 
-    rm -rf $strict $clean $multi $queued $rawMulti $legacy $loose
+    # The measured escape failure: a literal backslash sent as one JSON
+    # escape reaches the hook as a line break where the file holds
+    # backslash + n. The denial must teach the cause, not only count.
+    log-step 'nu-law strict e2e: planting the escape fixture'
+    let escaped: FixturePath = '/tmp/nu-law-strict-escape.nu'
+    ([(strict-header) 'type Body = string' 'let note: Body = "\n"' 'print $note'] | str join (char nl)) | save -f $escaped
+    let brokenOld: BodyText = "let note: Body = \"\n\""
+    let escapeDenied: Fired = (fire-edit $escaped $brokenOld 'print 2')
+    assert equal $escapeDenied.exit_code 2 'the escape mismatch still denies'
+    assert ($escapeDenied.stderr | str contains 'old_string matches 0 times') 'the deny counts the matches'
+    assert ($escapeDenied.stderr | str contains 'backslash + n') 'the deny names the file side'
+    assert ($escapeDenied.stderr | str contains 'a line break there') 'the deny names the edit side'
+    assert ($escapeDenied.stderr | str contains 'two characters (\\)') 'the deny states the fix'
+    assert ($escapeDenied.stderr | str contains 'diverges at character 18 of 20') 'the deny locates the divergence'
+
+    rm -rf $strict $clean $multi $queued $rawMulti $legacy $loose $escaped
     print 'nu-law strict source ok — whole-file debt, default strict, explicit loose, multiline and clean edits hold'
 }

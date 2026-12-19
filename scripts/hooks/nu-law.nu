@@ -110,6 +110,10 @@ type HeaderPart = record<p: ParamText, r: ParamText>
 type HeaderRows = list<HeaderPart>
 # boundary: stdin JSON and job recv are untyped; parsed into HookPayload and JobAnswer immediately.
 type JsonValue = any
+type Position = int
+type Probes = list<Count>
+type ShapeRow = record<when: Flag, says: Message>
+type ShapeRows = list<ShapeRow>
 
 const DENIALS: LogPath = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
 
@@ -271,10 +275,17 @@ export def unlogged-step [file: FilePath, body: Body]: nothing -> Message {
     let rows: StepRows = (step-rows | where {|r| $lang in $r.langs })
     if ($rows | is-empty) { return '' }
     let row: StepRow = ($rows | first)
-    let lines: Lines = ($body | lines)
-    let steps: NumberedLines = ($lines | enumerate | where {|l| $l.item =~ $row.effect } | each {|l| {line: $l.item, n: ($l.index + 1)}})
+    # An import line declares a dependency and performs nothing, so it is
+    # neither an effectful step nor a log: dropped for every language row,
+    # because `import io.ktor.client.HttpClient` matches the Kotlin effect
+    # pattern through its package name alone. The numbers stay those of the
+    # original source lines.
+    let lines: NumberedLines = ($body | lines | enumerate
+    | where {|l| not (($l.item | str trim) | str starts-with 'import ') }
+    | each {|l| {line: $l.item, n: ($l.index + 1)}})
+    let steps: NumberedLines = ($lines | where {|l| $l.line =~ $row.effect })
     if ($steps | is-empty) { return '' }
-    let logs: LineNumbers = ($lines | enumerate | where {|l| $l.item =~ $row.log } | each {|l| ($l.index + 1)})
+    let logs: LineNumbers = ($lines | where {|l| $l.line =~ $row.log } | get n)
     let foreign: NumberedLines = (if ($logs | is-empty) { $steps } else { [] })
     let offenders: NumberedLines = (if $lang == 'nu' {
         $steps | where {|s| not ($logs | any {|n| ($n >= ($s.n - 3)) and ($n <= $s.n) })}
@@ -718,6 +729,140 @@ export def english-warnings [file: FilePath, body: Body]: nothing -> Warnings {
 
 # ── the dispatcher ────────────────────────────────────────────────────────
 
+# ── the strict-mismatch diagnosis ─────────────────────────────────────────
+
+# The descending powers of two: the fixed probe schedule of a binary search
+# written as a fold, so no loop exists anywhere.
+def probe-descents []: nothing -> Probes {
+    1..20 | each {|k| 2 ** ($k - 1) } | reverse
+}
+
+# The longest prefix of old that occurs in source, in bytes: «this much of old
+# occurs» is monotone in the length, so the descending powers of two land on
+# the greatest true length. Zero means nothing of old occurs at all.
+def longest-prefix [source: SourceText, old: Body]: nothing -> Count {
+    let size: Count = ($old | str length)
+    probe-descents
+    | reduce --fold 0 {|w, acc|
+        let k: Count = ($acc + $w)
+        let piece: Body = ($old | str substring 0..<$k)
+        if ($k <= $size) and ($source | str contains $piece) { $k } else { $acc }
+    }
+}
+
+# The longest tail of old the file still shares after the divergence, in
+# bytes, capped so head and tail never overlap: the shared tail picks the best
+# occurrence among the places the head matches.
+def longest-suffix [source: SourceText, old: Body, cap: Count]: nothing -> Count {
+    let size: Count = ($old | str length)
+    probe-descents
+    | reduce --fold 0 {|w, acc|
+        let r: Count = ($acc + $w)
+        let piece: Body = (if $r == 0 { '' } else { $old | str substring (($size - $r)..($size - 1)) })
+        if ($r <= $cap) and ($source | str contains $piece) { $r } else { $acc }
+    }
+}
+
+# A text rendered the way the tool call must carry it: JSON escaping, a
+# literal backslash as two characters and a line break as backslash + n, with
+# the characters JSON leaves raw but a reader cannot see named.
+def shown [text: Text]: nothing -> Text {
+    $text
+    | to json -r
+    | str substring 1..<-1
+    | str replace -a "\u{a0}" '<non-breaking space>'
+    | str replace -a "\u{200b}" '<zero-width space>'
+    | str replace -a "\u{3000}" '<ideographic space>'
+    | str replace -r -a '[\x{7F}\x{1680}\x{2000}-\x{200F}\x{2028}-\x{202F}\x{205F}\x{FEFF}]' '<an invisible character>'
+}
+
+# A short, boundary-safe window of text starting at a byte offset: the window
+# over-provisions bytes (four per character) and the char split drops the cut
+# tail, so no replacement character can enter a shown slice.
+def window [text: Text, at: Count, width: Count]: nothing -> Text {
+    $text | str substring ($at)..($at + ($width * 4)) | split chars | first $width | str join
+}
+
+# The occurrence of the matching head that the shared tail explains best: the
+# last occurrence of the head that sits before the first occurrence of the
+# tail; the first occurrence when the tail is absent or sits too early.
+def divergence-site [source: SourceText, head: Body, tail: Body]: nothing -> Position {
+    let first: Position = ($source | str index-of $head)
+    if ($tail | is-empty) { return $first }
+    let join: Position = ($source | str index-of $tail)
+    let headEnd: Count = ($first + ($head | str length))
+    if ($join < $headEnd) { return $first }
+    let back: Position = ($source | str index-of -e -r 0..($join - 1) $head)
+    if $back < 0 { return $first }
+    $back
+}
+
+# The strict-mismatch diagnosis: where the received old_string stops matching
+# the file's best occurrence, with a short escaped slice of both sides there.
+# The two measured shapes (a literal backslash sent as one JSON escape) get
+# their own teaching; every other divergence gets the generic slice line.
+export def mismatch-lesson [source: SourceText, old: Body]: nothing -> Message {
+    let size: Count = ($old | str length)
+    let chars: Count = ($old | split chars | length)
+    let matched: Count = (longest-prefix $source $old)
+    if $matched == 0 {
+        let fFirst: Text = (shown (window $old 0 16))
+        let fFirstQuote: Text = ('"' + $fFirst + '"')
+        return $"not one character of old_string occurs in the file — its first characters ($fFirstQuote) are absent: read the file again and copy the exact text"
+    }
+    if $matched == $size {
+        return 'the whole old_string occurs in the file, so the text is not what fails here'
+    }
+    let head: Body = ($old | str substring 0..<$matched)
+    let tailLen: Count = (longest-suffix $source $old ($size - $matched))
+    let tail: Body = (if $tailLen == 0 { '' } else { $old | str substring (($size - $tailLen)..($size - 1)) })
+    let site: Position = (divergence-site $source $head $tail)
+    let at: Count = ($site + $matched)
+    let headLines: Lines = ($head | split row (char nl))
+    let line: Count = ($headLines | length)
+    let column: Count = (($headLines | last | split chars | length) + 1)
+    let atChars: Count = ($head | split chars | length)
+    let locator: Message = $"diverges at character ($atChars) of ($chars) in old_string \(line ($line), column ($column)\)"
+    let fShown: Text = (shown (window $source $at 16))
+    let eShown: Text = (shown (window $old $matched 16))
+    let fQuote: Text = ('"' + $fShown + '"')
+    let eQuote: Text = ('"' + $eShown + '"')
+    let f0: Text = (window $source $at 1)
+    let f1: Text = (window $source ($at + 1) 1)
+    let e0: Text = (window $old $matched 1)
+    let backslash: Flag = ($f0 == '\')
+    # The sole-difference check: after the two file bytes the backslash costs,
+    # does the rest of the edit still match the file?
+    let restLen: Count = ($size - $matched - 1)
+    let editRest: Body = (if $restLen <= 0 { '' } else { $old | str substring ($matched + 1).. })
+    let fileRest: Body = (if $restLen <= 0 { '' } else { $source | str substring ($at + 2)..($at + 1 + $restLen) })
+    let sole: Flag = ($editRest == $fileRest)
+    let lesson: Message = 'a literal backslash in old_string must be sent as two characters (\\) in the tool call'
+    let namedF1: Text = (shown $f1)
+    let nQuote: Text = ('"' + $namedF1 + '"')
+    let shapeA: Flag = ($backslash and ($e0 == (char nl)))
+    let shapeB: Flag = ($backslash and ($f1 == $e0))
+    let rows: ShapeRows = [
+        {when: $shapeA says: $"the file has ($fQuote) \(backslash + ($namedF1), two characters\), the edit has a line break there — ($lesson)"}
+        {when: $shapeB says: $"the file has ($fQuote) \(backslash + ($nQuote), two characters\), the edit has only ($nQuote) there — ($lesson)"}
+        {when: $backslash says: $"the file has ($fQuote), the edit has ($eQuote) — ($lesson)"}
+        {when: true says: $"the file has ($fQuote), the edit has ($eQuote) — copy the text from the file exactly"}
+    ]
+    let hit: ShapeRow = ($rows | where when | first | default {when: false, says: ''})
+    let soleNote: Message = (if (($shapeA or $shapeB) and $sole) { ', and that is the only difference' } else { '' })
+    $"($locator): ($hit.says)($soleNote)"
+}
+
+# The strict mismatch's reason: the count alone for 2+ occurrences (the fix is
+# a longer, unique old_string), and for none the count plus the diagnosis that
+# teaches where the text diverges.
+def mismatch-reason [source: SourceText, old: Body, occurrences: Count]: nothing -> Message {
+    let head: Message = $"old_string matches ($occurrences) times; a strict file needs exactly one match"
+    if $occurrences != 0 { return $head }
+    let why: Message = (mismatch-lesson $source $old)
+    $"($head). ($why)"
+}
+
 def read-old-source [file: FilePath]: nothing -> SourceAttempt {
     if not ($file | path exists) {
         return {ok: false, source: '', reason: 'the edited file does not exist'}
@@ -744,7 +889,7 @@ def prospective-source [file: FilePath, old: Body, new: Body, replaceAll: Flag]:
     }
     let occurrences: Count = (($read.source | split row $old | length) - 1)
     if (not $replaceAll) and ($occurrences != 1) {
-        return {ok: false, source: '', reason: $"old_string matches ($occurrences) times; a strict file needs exactly one match"}
+        return {ok: false, source: '', reason: (mismatch-reason $read.source $old $occurrences)}
     }
     let next: Body = (if $replaceAll {
         $read.source | str replace -a $old $new
