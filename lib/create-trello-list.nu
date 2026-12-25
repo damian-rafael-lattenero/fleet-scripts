@@ -1,0 +1,207 @@
+# create-trello-list.nu core — the pure half of the create-trello-list verb.
+#
+# Denotation: a task file line denotes a Task (text + optional status word);
+# an indented line under a task denotes one checklist sub-item of it; a board
+# denotes its ordered lists; a plan pairs every Task with the list its status
+# names (or the first list when absent) — or carries a PlanIssue.
+#
+# aliases: strict
+# purity: strict
+
+export type Text = string
+export type LineNo = int
+export type Count = int
+export type MaybeText = oneof<Text, nothing>
+export type Flag = bool
+export type Parts = list<string>
+
+# ── task file parsing ──────────────────────────────────────────────────────
+
+export type ChecklistItem = record<line: LineNo, text: Text>
+export type ChecklistItems = list<ChecklistItem>
+
+export type Task = record<line: LineNo, text: Text, status: MaybeText, items: ChecklistItems>
+export type Tasks = list<Task>
+export type ParseIssue = record<line: LineNo, raw: Text, problem: Text>
+export type ParseIssues = list<ParseIssue>
+export type TaskParse = record<tasks: Tasks, issues: ParseIssues>
+
+export type RawRow = record<line: LineNo, raw: Text>
+export type RawRows = list<RawRow>
+export type RowParse = record<line: LineNo, task: oneof<Task, nothing>, issue: oneof<ParseIssue, nothing>>
+export type RowParses = list<RowParse>
+export type ParseAcc = record<tasks: Tasks, issues: ParseIssues>
+
+# blank lines and '#' comments carry no task
+def skip-row? [raw: Text]: nothing -> Flag {
+    let t: Text = ($raw | str trim)
+    ($t | is-empty) or ($t | str starts-with '#')
+}
+
+# Drop a leading markdown bullet ("- ", "* ", "• ", or a bare bullet) when present.
+def clean-text [raw: Text]: nothing -> Text {
+    $raw | str trim | str replace -r '^[-*•](\s+|$)' '' | str trim
+}
+
+# A line is indented when leading whitespace is present; only an indented line
+# can be a sub-item.
+def indented? [raw: Text]: nothing -> Flag {
+    (($raw | str trim --left) | str length) < ($raw | str length)
+}
+
+# The last `|` separates the status; everything before it is the card name.
+def parse-row [r: RawRow]: nothing -> RowParse {
+    let parts: Parts = (clean-text $r.raw | split row '|')
+    let status: MaybeText = (if ($parts | length) == 1 { null } else { $parts | last | str trim })
+    let name: Text = (
+        if ($parts | length) == 1 {
+            $parts | first | str trim
+        } else {
+            $parts | take (($parts | length) - 1) | str join '|' | str trim
+        }
+    )
+    if ($name | is-empty) {
+        return {line: $r.line, task: null, issue: {line: $r.line, raw: $r.raw, problem: 'empty task'}}
+    }
+    let empty_status: Flag = (if $status == null { false } else { $status | is-empty })
+    if $empty_status {
+        return {line: $r.line, task: null, issue: {line: $r.line, raw: $r.raw, problem: 'empty status after the |'}}
+    }
+    {line: $r.line, task: {line: $r.line, text: $name, status: $status, items: []}, issue: null}
+}
+
+# Append one checklist item to the task above it (the last task so far).
+def append-item [tasks: Tasks, item: ChecklistItem]: nothing -> Tasks {
+    let n: Count = ($tasks | length)
+    let head: Tasks = ($tasks | take ($n - 1))
+    let last: Task = ($tasks | last)
+    $head | append [($last | update items { $in | append $item })]
+}
+
+# A plain row is a task, or a ParseIssue.
+def parse-plain-row [r: RawRow, acc: ParseAcc]: nothing -> ParseAcc {
+    let row: RowParse = (parse-row $r)
+    if ($row.issue != null) {
+        let fresh_issues: ParseIssues = ([$row] | where {|p| $p.issue != null} | get issue)
+        return {tasks: $acc.tasks, issues: ($acc.issues | append $fresh_issues)}
+    }
+    let fresh_tasks: Tasks = ([$row] | where {|p| $p.task != null} | get task)
+    {tasks: ($acc.tasks | append $fresh_tasks), issues: $acc.issues}
+}
+
+# Fold one live row: an indented row is a checklist sub-item of the task
+# above it; a plain row is handled by parse-plain-row.
+def parse-step [r: RawRow, acc: ParseAcc]: nothing -> ParseAcc {
+    if not (indented? $r.raw) { return (parse-plain-row $r $acc) }
+    if ($acc.tasks | is-empty) {
+        return {tasks: $acc.tasks, issues: ($acc.issues | append [{line: $r.line, raw: $r.raw, problem: 'sub-item with no task above it'}])}
+    }
+    let text: Text = (clean-text $r.raw)
+    if ($text | is-empty) {
+        return {tasks: $acc.tasks, issues: ($acc.issues | append [{line: $r.line, raw: $r.raw, problem: 'empty sub-item'}])}
+    }
+    {tasks: (append-item $acc.tasks {line: $r.line, text: $text}), issues: $acc.issues}
+}
+
+# Parse the whole file: every live row becomes a Task, a checklist sub-item of
+# the task above it, or a ParseIssue. A UTF-8 BOM and CRLF endings are
+# normalised away at the door.
+export def parse-tasks [content: Text]: nothing -> TaskParse {
+    let rows: RawRows = ($content | str replace -r "^\u{FEFF}" "" | lines | enumerate | each {|r| {line: ($r.index + 1), raw: $r.item}})
+    let live: RawRows = ($rows | where {|r| not (skip-row? $r.raw)})
+    let acc: ParseAcc = ($live | reduce --fold {tasks: [], issues: []} {|r, a| parse-step $r $a})
+    {tasks: $acc.tasks, issues: $acc.issues}
+}
+
+# ── matching names to API items ────────────────────────────────────────────
+
+export type LabeledItem = record<id: Text, name: Text, label: Text>
+export type LabeledItems = list<LabeledItem>
+export type MaybeItem = oneof<LabeledItem, nothing>
+
+# Match a user-typed name against name or label, case-insensitive; exact first,
+# then prefix; none → null.
+export def find-item [wanted: Text, items: LabeledItems]: nothing -> MaybeItem {
+    let w: Text = ($wanted | str trim | str lowercase)
+    if ($w | is-empty) { return null }
+    let exact: LabeledItems = ($items | where {|i| (($i.name | str lowercase) == $w) or (($i.label | str lowercase) == $w)})
+    if not ($exact | is-empty) { return ($exact | first) }
+    let prefixed: LabeledItems = ($items | where {|i| (($i.name | str lowercase) | str starts-with $w) or (($i.label | str lowercase) | str starts-with $w)})
+    if not ($prefixed | is-empty) { return ($prefixed | first) }
+    null
+}
+
+# Match a name exactly, case-insensitive; no prefix fallback; none → null.
+# Used before creating a board, so a new name never collides with an old one.
+export def find-exact [wanted: Text, items: LabeledItems]: nothing -> MaybeItem {
+    let w: Text = ($wanted | str trim | str lowercase)
+    if ($w | is-empty) { return null }
+    let exact: LabeledItems = ($items | where {|i| ($i.name | str lowercase) == $w})
+    if ($exact | is-empty) { return null }
+    $exact | first
+}
+
+# ── status → list resolution and the card plan ─────────────────────────────
+
+export type ListRef = record<id: Text, name: Text>
+export type ListRefs = list<ListRef>
+export type MaybeListRef = oneof<ListRef, nothing>
+
+# The list a status names: none → the first list; a name (or a prefix of it,
+# case-insensitive) → that list; unknown → null.
+export def resolve-list [status: MaybeText, lists: ListRefs]: nothing -> MaybeListRef {
+    if ($lists | is-empty) { return null }
+    if ($status == null) { return ($lists | first) }
+    let w: Text = ($status | str trim | str lowercase)
+    let exact: ListRefs = ($lists | where {|l| ($l.name | str lowercase) == $w})
+    if not ($exact | is-empty) { return ($exact | first) }
+    let prefixed: ListRefs = ($lists | where {|l| ($l.name | str lowercase) | str starts-with $w})
+    if not ($prefixed | is-empty) { return ($prefixed | first) }
+    null
+}
+
+export type ExistingCard = record<list_id: Text, name: Text>
+export type ExistingCards = list<ExistingCard>
+
+export type PlannedCard = record<line: LineNo, name: Text, list_id: Text, list_name: Text, action: Text, items: ChecklistItems>
+export type PlannedCards = list<PlannedCard>
+export type PlanIssue = record<line: LineNo, text: Text, problem: Text>
+export type PlanIssues = list<PlanIssue>
+export type PlanOutcome = record<card: oneof<PlannedCard, nothing>, issue: oneof<PlanIssue, nothing>>
+export type PlanOutcomes = list<PlanOutcome>
+export type Plan = record<cards: PlannedCards, issues: PlanIssues>
+
+def plan-one [t: Task, lists: ListRefs, lists_text: Text, existing: ExistingCards]: nothing -> PlanOutcome {
+    let target: MaybeListRef = (resolve-list $t.status $lists)
+    if ($target == null) {
+        let st: Text = ($t.status | default '')
+        return {card: null, issue: {line: $t.line, text: $t.text, problem: $"unknown status '($st)' — the lists are: ($lists_text)"}}
+    }
+    let list: ListRef = $target
+    let present: ExistingCards = ($existing | where {|c| ($c.list_id == $list.id) and ($c.name == $t.text)})
+    let action: Text = (if ($present | is-empty) { 'create' } else { 'exists' })
+    {card: {line: $t.line, name: $t.text, list_id: $list.id, list_name: $list.name, action: $action, items: $t.items}, issue: null}
+}
+
+export type PlanAcc = record<outcomes: PlanOutcomes, seen: ExistingCards>
+
+# One task against the facts so far: a planned `create` joins the seen set, so
+# a later duplicate line in the same file resolves to `exists`.
+def plan-step [t: Task, acc: PlanAcc, lists: ListRefs, lists_text: Text]: nothing -> PlanAcc {
+    let out: PlanOutcome = (plan-one $t $lists $lists_text $acc.seen)
+    let fresh: Flag = (if $out.card == null { false } else { $out.card.action == 'create' })
+    let added: ExistingCards = (if $fresh { [{list_id: ($out.card | get list_id), name: ($out.card | get name)}] } else { [] })
+    {outcomes: ($acc.outcomes | append [$out]), seen: ($acc.seen | append $added)}
+}
+
+# Pair every task with its target list; a card already in that list with the
+# same name is `exists`, the rest are `create`. A repeated line is one card:
+# the second mention is `exists`. Unknown statuses are issues.
+export def plan-cards [tasks: Tasks, lists: ListRefs, existing: ExistingCards]: nothing -> Plan {
+    let lists_text: Text = ($lists | get name | str join ', ')
+    let acc: PlanAcc = ($tasks | reduce --fold {outcomes: [], seen: $existing} {|t, a| plan-step $t $a $lists $lists_text})
+    {
+        cards: ($acc.outcomes | where {|o| $o.card != null} | get card)
+        issues: ($acc.outcomes | where {|o| $o.issue != null} | get issue)
+    }
+}

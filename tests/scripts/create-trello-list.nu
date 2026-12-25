@@ -1,0 +1,64 @@
+# tests/scripts/create-trello-list.nu — the create-trello-list verb end to end
+# without touching the network: the door advertises it, --help names its flags,
+# and a malformed task line is refused (exit 1) before any API call.
+#
+# aliases: strict
+# kind: unit
+# kind: e2e
+use std/assert
+use ../../lib/log.nu [log-step]
+
+export type HubPath = string
+export type NuPath = string
+export type ScriptPath = string
+export type FilePath = string
+export type Text = string
+export type Run = record<exit_code: int, stdout: string, stderr: string>
+
+const HUB: HubPath = '/Users/lattenero/Scripts'
+const NU: NuPath = '/Users/lattenero/.local/bin/nu-nightly'
+const SCRIPT: ScriptPath = '/Users/lattenero/Scripts/scripts/create-trello-list.nu'
+const BAD: FilePath = '/tmp/trello-create-list-bad.txt'
+const EMPTY: FilePath = '/tmp/trello-create-list-empty.txt'
+
+# 1. the door advertises the verb
+let door: Run = (do { ^$NU ($HUB | path join 'scripts' 'fleet.nu') list } | complete)
+assert equal $door.exit_code 0 'fleet list must exit 0'
+assert (($door.stdout | ansi strip) | str contains 'create-trello-list') 'fleet list must name create-trello-list'
+
+# 2. --help names the flags
+let help: Run = (do { ^$NU $SCRIPT --help } | complete)
+assert equal $help.exit_code 0 'the help must exit 0'
+assert (($help.stdout | ansi strip) | str contains '--workspace') 'the help must list --workspace'
+assert (($help.stdout | ansi strip) | str contains '--dry-run') 'the help must list --dry-run'
+assert (($help.stdout | ansi strip) | str contains '--create-board') 'the help must list --create-board'
+
+# 3. a malformed line is refused before any API call (no credentials or network needed)
+log-step 'writing the malformed fixture'
+"Task |\n" | save -f $BAD
+let run: Run = (do { ^$NU $SCRIPT $BAD } | complete)
+assert equal $run.exit_code 1 'a malformed task line must exit 1'
+assert (($run.stderr | str contains 'empty status') or ($run.stdout | str contains 'empty status')) 'the error must name the problem'
+log-step 'removing the malformed fixture'
+rm -f $BAD
+
+# 4. a missing file is refused with a clear message
+let missing: Run = (do { ^$NU $SCRIPT '/tmp/trello-create-list-no-such-file.txt' } | complete)
+assert equal $missing.exit_code 1 'a missing task file must exit 1'
+assert ($missing.stderr | str contains 'no such task file') 'the message must name the missing task file'
+
+# 5. an empty task file is a clean no-op (exit 0, no network, no cards)
+log-step 'writing the empty fixture'
+'' | save -f $EMPTY
+let blank: Run = (do { ^$NU $SCRIPT $EMPTY } | complete)
+assert equal $blank.exit_code 0 'an empty task file must exit 0'
+assert ($blank.stdout | str contains 'no tasks') 'an empty file is reported as no tasks'
+log-step 'removing the empty fixture'
+rm -f $EMPTY
+
+# 6. --board together with --create-board is refused before any API call
+let conflict: Run = (do { ^$NU $SCRIPT --board Foo --create-board Bar } | complete)
+assert equal $conflict.exit_code 1 '--board with --create-board must exit 1'
+assert ($conflict.stderr | str contains 'not both') 'the error must name the flag conflict'
+
+print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict'
