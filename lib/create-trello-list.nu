@@ -141,6 +141,18 @@ export def find-exact [wanted: Text, items: LabeledItems]: nothing -> MaybeItem 
     $exact | first
 }
 
+# ── board template ─────────────────────────────────────────────────────────
+
+# The columns every new board starts with, in order. create-board seeds them.
+export const BOARD_TEMPLATE_LISTS: list<Text> = [
+    "Por Hacer"
+    "En Progreso"
+    "Hecho"
+    "Bloqueado"
+    "Cancelado"
+    "Para Otro Tablero"
+]
+
 # ── status → list resolution and the card plan ─────────────────────────────
 
 export type ListRef = record<id: Text, name: Text>

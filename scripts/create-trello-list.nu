@@ -4,8 +4,10 @@
 # first list (usually TODO); `Task | Status` lands in the list the status
 # names (case-insensitive, a prefix of the list name is enough). A `  - item`
 # line under a task becomes a checklist item on that card. Re-runs skip
-# cards that already exist in that list. The messy→clean rewrite is the
-# trello-create-list skill's job (LLM first, this script parses the clean file).
+# cards that already exist in that list. A new board (--create-board) starts
+# with the six template columns BOARD_TEMPLATE_LISTS. The messy→clean rewrite
+# is the trello-create-list skill's job (LLM first, this script parses the
+# clean file).
 #
 #   fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--dry-run]
 #   fleet create-trello-list --create-board <name> [--workspace <name>] [--dry-run]
@@ -145,10 +147,17 @@ def create-card [c: Creds, list_id: TrelloId, name: Text]: nothing -> CreatedCar
     api-post $c "/cards" $body | select id name
 }
 
-# Create a board in a workspace with Trello's default lists (To Do, Doing, Done).
+# Create a board in a workspace without Trello's default lists — the caller
+# seeds the template columns.
 def create-board [c: Creds, org_id: TrelloId, name: Text]: nothing -> TrelloBoard {
-    let body: JsonValue = {name: $name, idOrganization: $org_id, defaultLists: true}
+    let body: JsonValue = {name: $name, idOrganization: $org_id, defaultLists: false}
     api-post $c "/boards" $body | select id name
+}
+
+# One list at the bottom of a board.
+def create-list [c: Creds, board_id: TrelloId, name: Text]: nothing -> ListRef {
+    let body: JsonValue = {name: $name, pos: 'bottom'}
+    api-post $c $"/boards/($board_id)/lists" $body | select id name
 }
 
 # One checklist named 'Checklist' on a card, one check item per sub-item line.
@@ -208,9 +217,10 @@ def resolve-workspace [c: Creds, wanted: Text, defs: Defaults]: nothing -> Label
     $hit
 }
 
-# --create-board <name>: make a new board in the workspace with Trello's
-# default lists, print them, and save the board as the new default. An exact
-# existing name is refused so a re-run never makes a duplicate board.
+# --create-board <name>: make a new board in the workspace with the template
+# columns (BOARD_TEMPLATE_LISTS), print them, and save the board as the new
+# default. An exact existing name is refused so a re-run never makes a
+# duplicate board.
 def create-board-mode [c: Creds, defs: Defaults, wanted_ws: Text, name: Text, dry_run: Flag]: nothing -> nothing {
     let ws: LabeledItem = (resolve-workspace $c $wanted_ws $defs)
     let boards: TrelloBoards = (get-boards $c $ws.id)
@@ -221,10 +231,12 @@ def create-board-mode [c: Creds, defs: Defaults, wanted_ws: Text, name: Text, dr
         exit 1
     }
     if $dry_run {
-        print $"dry run: would create board '($name)' in ($ws.name) — nothing written"
+        let names: Text = ($BOARD_TEMPLATE_LISTS | str join ', ')
+        print $"dry run: would create board '($name)' in ($ws.name) with lists: ($names) — nothing written"
         return
     }
     let made: TrelloBoard = (create-board $c $ws.id $name)
+    $BOARD_TEMPLATE_LISTS | each {|l| create-list $c $made.id $l } | ignore
     let lists: TextList = ((get-lists $c $made.id) | get name)
     save-defaults {workspace: $ws.name, board: $made.name, file: $defs.file}
     print $"✓ board '($made.name)' created in ($ws.name)"

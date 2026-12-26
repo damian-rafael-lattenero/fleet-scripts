@@ -134,4 +134,7 @@ assert ((find-exact "Navidad" $boards) == null) "a prefix is not an exact match"
 assert ((find-exact "Otra" $boards) == null) "an unknown name matches nothing"
 assert ((find-exact "" $boards) == null) "an empty name matches nothing"
 
+# 12. board template: the six columns every new board starts with, in order
+assert equal $BOARD_TEMPLATE_LISTS ["Por Hacer" "En Progreso" "Hecho" "Bloqueado" "Cancelado" "Para Otro Tablero"] "new boards start with the six-column template in order"
+
 print "lib/create-trello-list ok"
