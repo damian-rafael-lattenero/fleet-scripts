@@ -3,7 +3,9 @@
 # workspace and any board. One task per line: `Task` lands in the board's
 # first list (usually TODO); `Task | Status` lands in the list the status
 # names (case-insensitive, a prefix of the list name is enough). A `  - item`
-# line under a task becomes a checklist item on that card. Re-runs skip
+# line under a task becomes a checklist item on that card. A trailing
+# `| labels: P1` field adds board labels (P1 is red; other labels are Name or
+# Name:color, default blue); missing labels are also added to `exists` cards. Re-runs skip
 # cards that already exist in that list. A new board (--create-board) starts
 # with the six template columns BOARD_TEMPLATE_LISTS. With --guests <emails>
 # (comma- or space-separated), each email is invited to the board as a normal
@@ -41,14 +43,18 @@ export type TrelloWorkspace = record<id: TrelloId, name: Text, displayName: Text
 export type TrelloWorkspaces = list<TrelloWorkspace>
 export type TrelloBoard = record<id: TrelloId, name: Text>
 export type TrelloBoards = list<TrelloBoard>
-export type TrelloCard = record<id: TrelloId, name: Text, idList: TrelloId>
+export type TrelloIds = list<TrelloId>
+export type TrelloCard = record<id: TrelloId, name: Text, idList: TrelloId, idLabels: TrelloIds>
 export type TrelloCards = list<TrelloCard>
 export type CreatedCard = record<id: TrelloId, name: Text>
 export type CreatedChecklist = record<id: TrelloId, name: Text>
+export type NamedRef = record<id: Text, name: Text>
+export type CardLabelWork = record<card_id: TrelloId, have_labels: TrelloIds, labels: Labels>
+export type CardLabelWorks = list<CardLabelWork>
 
 export type ChecklistItem = record<line: int, text: Text>
 export type ChecklistItems = list<ChecklistItem>
-export type Task = record<line: int, text: Text, status: oneof<Text, nothing>, items: ChecklistItems>
+export type Task = record<line: int, text: Text, status: oneof<Text, nothing>, items: ChecklistItems, labels: Labels>
 export type Tasks = list<Task>
 export type ParseIssue = record<line: int, raw: Text, problem: Text>
 export type ParseIssues = list<ParseIssue>
@@ -57,7 +63,7 @@ export type ListRef = record<id: Text, name: Text>
 export type ListRefs = list<ListRef>
 export type ExistingCard = record<list_id: Text, name: Text>
 export type ExistingCards = list<ExistingCard>
-export type PlannedCard = record<line: int, name: Text, list_id: Text, list_name: Text, action: Text, items: ChecklistItems>
+export type PlannedCard = record<line: int, name: Text, list_id: Text, list_name: Text, action: Text, items: ChecklistItems, labels: Labels>
 export type PlannedCards = list<PlannedCard>
 export type PlanIssue = record<line: int, text: Text, problem: Text>
 export type PlanIssues = list<PlanIssue>
@@ -121,7 +127,8 @@ def api-get [c: Creds, path: Text]: nothing -> JsonValue {
 }
 
 def api-post [c: Creds, path: Text, body: JsonValue]: nothing -> JsonValue {
-    let url: UrlText = $"($API)($path)?key=($c.key)&token=($c.token)"
+    let sep: Text = (if ($path | str contains '?') { '&' } else { '?' })
+    let url: UrlText = $"($API)($path)($sep)key=($c.key)&token=($c.token)"
     log-step $"trello POST ($path)"
     http post -t application/json $url $body
 }
@@ -144,14 +151,56 @@ def get-lists [c: Creds, board_id: TrelloId]: nothing -> ListRefs {
     api-get $c $"/boards/($board_id)/lists?fields=id,name&filter=open" | select id name
 }
 
-def get-cards [c: Creds, board_id: TrelloId]: nothing -> ExistingCards {
-    let rows: TrelloCards = (api-get $c $"/boards/($board_id)/cards?fields=id,name,idList" | select id name idList)
-    $rows | each {|r| {list_id: $r.idList, name: $r.name}}
+def get-board-cards [c: Creds, board_id: TrelloId]: nothing -> TrelloCards {
+    api-get $c $"/boards/($board_id)/cards?fields=id,name,idList,idLabels" | select id name idList idLabels
 }
 
 def create-card [c: Creds, list_id: TrelloId, name: Text]: nothing -> CreatedCard {
     let body: JsonValue = {idList: $list_id, name: $name, pos: 'bottom'}
     api-post $c "/cards" $body | select id name
+}
+
+# Board labels as LabeledItems so find-exact resolves them like any named item.
+def get-board-labels [c: Creds, board_id: TrelloId]: nothing -> LabeledItems {
+    api-get $c $"/boards/($board_id)/labels?fields=id,name&limit=1000" | select id name | each {|r| {id: $r.id, name: $r.name, label: $r.name} }
+}
+
+def create-board-label [c: Creds, board_id: TrelloId, spec: LabelSpec]: nothing -> LabeledItem {
+    let body: JsonValue = {name: $spec.name, color: $spec.color, idBoard: $board_id}
+    let made: NamedRef = (api-post $c "/labels" $body | select id name)
+    {id: $made.id, name: $made.name, label: $made.name}
+}
+
+# Ensure every requested label spec exists on the board; return the label table.
+def ensure-board-labels [c: Creds, board_id: TrelloId, specs: Labels]: nothing -> LabeledItems {
+    if ($specs | is-empty) { return [] }
+    let have: LabeledItems = (get-board-labels $c $board_id)
+    $specs | reduce --fold $have {|spec, acc|
+        let hit: MaybeItem = (find-exact $spec.name $acc)
+        if $hit != null { $acc } else { $acc | append (create-board-label $c $board_id $spec) }
+    }
+}
+
+# Add label IDs not yet on the card; return how many were added.
+def apply-card-labels [c: Creds, card_id: TrelloId, label_ids: IdList]: nothing -> Count {
+    if ($label_ids | is-empty) { return 0 }
+    $label_ids | each {|lid| api-post $c $"/cards/($card_id)/idLabels?value=($lid)" {} | ignore }
+    $label_ids | length
+}
+
+def run-card-labels [c: Creds, works: CardLabelWorks, board_labels: LabeledItems]: nothing -> Count {
+    if ($works | is-empty) { return 0 }
+    $works | each {|w|
+        apply-card-labels $c $w.card_id (pending-label-ids $w.labels $board_labels $w.have_labels)
+    } | math sum
+}
+
+# Pair an `exists` planned card with its current Trello card (for its idLabels).
+def exists-label-work [p: PlannedCard, acc: CardLabelWorks, board_cards: TrelloCards]: nothing -> CardLabelWorks {
+    let hits: TrelloCards = ($board_cards | where {|r| ($r.idList == $p.list_id) and ($r.name == $p.name)})
+    if ($hits | is-empty) { return $acc }
+    let h: TrelloCard = ($hits | first)
+    $acc | append {card_id: $h.id, have_labels: $h.idLabels, labels: $p.labels}
 }
 
 # Create a board in a workspace without Trello's default lists — the caller
@@ -352,7 +401,8 @@ def main [
         print -e $"⛔ the board ($board.name) has no lists"
         exit 1
     }
-    let existing: ExistingCards = (get-cards $c $board.id)
+    let board_cards: TrelloCards = (get-board-cards $c $board.id)
+    let existing: ExistingCards = ($board_cards | each {|r| {list_id: $r.idList, name: $r.name}})
     let plan: Plan = (plan-cards $parsed.tasks $lists $existing)
     if not ($plan.issues | is-empty) {
         print -e '⛔ unknown statuses — nothing was created:'
@@ -360,22 +410,28 @@ def main [
         exit 1
     }
 
-    print ($plan.cards | each {|c| {line: $c.line, action: $c.action, list_name: $c.list_name, name: $c.name, items: ($c.items | length)}} | table)
+    print ($plan.cards | each {|c| {line: $c.line, action: $c.action, list_name: $c.list_name, name: $c.name, items: ($c.items | length), labels: ($c.labels | get name | str join ',')}} | table)
     let todo: PlannedCards = ($plan.cards | where action == 'create')
     let already: Count = ($plan.cards | where action == 'exists' | length)
     let checks: Count = ($todo | get items | flatten | length)
+    let needed_labels: Labels = (collect-labels $plan.cards)
     if $dry_run {
         print $"dry run: ($todo | length) cards to create on ($board.name) · ($already) already present · ($checks) checklist items(guest-note $guest_emails | into string) — nothing written"
         return
     }
     run-guest-invites $c $board.id $board.name $guest_emails
-    $todo | each {|p|
+    let label_table: LabeledItems = (ensure-board-labels $c $board.id $needed_labels)
+    let created_work: CardLabelWorks = ($todo | each {|p|
         let card: CreatedCard = (create-card $c $p.list_id $p.name)
         if not ($p.items | is-empty) {
             create-checklist $c $card.id ($p.items | get text) | ignore
         }
-    } | ignore
+        {card_id: $card.id, have_labels: [], labels: $p.labels}
+    })
+    let exist_rows: PlannedCards = ($plan.cards | where action == 'exists')
+    let exist_work: CardLabelWorks = ($exist_rows | reduce --fold [] {|p, acc| exists-label-work $p $acc $board_cards })
+    let labels_added: Count = (run-card-labels $c ($created_work | append $exist_work) $label_table)
     save-defaults {workspace: $ws.name, board: $board.name, file: ($file | path expand | into string)}
-    print $"✓ ($todo | length) cards created on ($board.name) · ($already) already present · ($checks) checklist items"
+    print $"✓ ($todo | length) cards created on ($board.name) · ($already) already present · ($checks) checklist items · ($labels_added) labels added"
     $todo | group-by list_name | items {|k, v| print $"  ($k): ($v | length) created"} | ignore
 }

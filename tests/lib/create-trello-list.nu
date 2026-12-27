@@ -6,9 +6,10 @@ use std/assert
 use ../../lib/create-trello-list.nu *
 
 export type Text = string
+export type TextList = list<Text>
 export type ChecklistRow = record<line: int, text: Text>
 export type ChecklistRows = list<ChecklistRow>
-export type TaskRow = record<line: int, text: Text, status: oneof<Text, nothing>, items: ChecklistRows>
+export type TaskRow = record<line: int, text: Text, status: oneof<Text, nothing>, items: ChecklistRows, labels: Labels>
 export type TaskRows = list<TaskRow>
 export type IssueRow = record<line: int, raw: Text, problem: Text>
 export type IssueRows = list<IssueRow>
@@ -17,7 +18,7 @@ export type ListRow = record<id: Text, name: Text>
 export type ListRows = list<ListRow>
 export type ExistingRow = record<list_id: Text, name: Text>
 export type ExistingRows = list<ExistingRow>
-export type PlanRow = record<line: int, name: Text, list_id: Text, list_name: Text, action: Text, items: ChecklistRows>
+export type PlanRow = record<line: int, name: Text, list_id: Text, list_name: Text, action: Text, items: ChecklistRows, labels: Labels>
 export type PlanRows = list<PlanRow>
 export type PlanIssueRow = record<line: int, text: Text, problem: Text>
 export type PlanIssueRows = list<PlanIssueRow>
@@ -53,10 +54,10 @@ assert ((resolve-list "nope" $lists) == null) "an unknown status resolves to nul
 # 4. plan: create / exists / unknown status issue, all decided by pure values
 let cells: ChecklistRows = [{line: 20, text: "jabón"} {line: 21, text: "suavizante"}]
 let tasks: TaskRows = [
-    {line: 1, text: "Comprar pan", status: null, items: []}
-    {line: 2, text: "Lavar ropa", status: "haciendo", items: $cells}
-    {line: 3, text: "Terminar", status: "Hecho", items: []}
-    {line: 4, text: "Raro", status: "nope", items: []}
+    {line: 1, text: "Comprar pan", status: null, items: [], labels: []}
+    {line: 2, text: "Lavar ropa", status: "haciendo", items: $cells, labels: []}
+    {line: 3, text: "Terminar", status: "Hecho", items: [], labels: []}
+    {line: 4, text: "Raro", status: "nope", items: [], labels: []}
 ]
 let existing: ExistingRows = [{list_id: "l1", name: "Comprar pan"}]
 let plan: PlanResult = (plan-cards $tasks $lists $existing)
@@ -93,7 +94,7 @@ assert equal ($spaces.tasks | first | get text) "hacer" "spaces before the pipe 
 assert equal ($spaces.tasks | first | get status) "Hecho" "spaces around the status are trimmed"
 
 # 7. edge: a repeated line is one card — the second mention is exists
-let twice: TaskRows = [{line: 1, text: "Comprar pan", status: null, items: []} {line: 2, text: "Comprar pan", status: null, items: []}]
+let twice: TaskRows = [{line: 1, text: "Comprar pan", status: null, items: [], labels: []} {line: 2, text: "Comprar pan", status: null, items: [], labels: []}]
 let deduped: PlanResult = (plan-cards $twice $lists [])
 assert equal ($deduped.cards | length) 2 "both lines plan a row"
 assert equal ($deduped.cards | where line == 1 | get action | first) "create" "the first mention creates"
@@ -157,5 +158,51 @@ assert equal $guests_none.issues [] "empty guest text is not an issue"
 
 let body: GuestInviteBody = (guest-invite-body "pintos.mariadelsol@gmail.com")
 assert equal $body.fullName "pintos mariadelsol" "the invite body derives fullName from the email local part"
+
+# 14. the owner's literal list and its clean-file plan on the six template columns
+let literal_input: TextList = ["Task1," "Task2," "Task3, P1 en progreso" "Task4, lista" "Task5 p1"]
+assert equal $literal_input ["Task1," "Task2," "Task3, P1 en progreso" "Task4, lista" "Task5 p1"] "the literal input fixture matches the requested example verbatim"
+
+let clean_example: Text = (["Task1" "Task2" "Task3 | En Progreso | labels: P1" "Task4" "Task5 | labels: P1"] | str join (char nl))
+let clean_parsed: ParseResult = (parse-tasks $clean_example)
+assert equal $clean_parsed.issues [] "the clean lines for the five literal tasks parse without issues"
+
+let template_lists: ListRows = ($BOARD_TEMPLATE_LISTS | enumerate | each {|r| {id: $"l($r.index)", name: $r.item}})
+let literal_plan: PlanResult = (plan-cards $clean_parsed.tasks $template_lists [])
+assert equal $literal_plan.issues [] "every task resolves to a template column"
+assert equal ($literal_plan.cards | get name) ["Task1" "Task2" "Task3" "Task4" "Task5"] "titles never carry P1, trailing commas or filler"
+assert equal ($literal_plan.cards | get list_name) ["Por Hacer" "Por Hacer" "En Progreso" "Por Hacer" "Por Hacer"] "task3 lands in En Progreso, the rest in Por Hacer"
+assert equal ($literal_plan.cards | get labels) [[] [] [{name: "P1", color: "red"}] [] [{name: "P1", color: "red"}]] "only task3 and task5 carry the red P1 label"
+
+# 15. label syntax variants and validation
+let no_status_lbl: ParseResult = (parse-tasks "Task5 | labels: p1")
+assert equal ($no_status_lbl.tasks | first | get status) null "with labels: and no status, status is null (first list)"
+assert equal ($no_status_lbl.tasks | first | get labels) [{name: "P1", color: "red"}] "lowercase p1 normalizes to red label P1"
+
+let multi_lbl: ParseResult = (parse-tasks "Tarea | Hecho | LABELS: P2:orange, P1, p1, Urgente")
+assert equal $multi_lbl.issues [] "valid multi-label field has no issues"
+assert equal ($multi_lbl.tasks | first | get labels) [{name: "P2", color: "orange"} {name: "P1", color: "red"} {name: "Urgente", color: "blue"}] "colors apply, p1 dedups case-insensitively, default color is blue"
+
+let pipe_name: ParseResult = (parse-tasks "A | B | labels: P1")
+assert equal ($pipe_name.tasks | first | get text) "A" "labels: consumes the last pipe field as labels"
+assert equal ($pipe_name.tasks | first | get status) "B" "the pipe field before labels: is the status"
+
+let empty_lbl: ParseResult = (parse-tasks "Tarea | labels: ")
+assert equal ($empty_lbl.issues | length) 1 "an explicit empty labels: field is a parse issue"
+assert ($empty_lbl.issues | first | get problem | str contains 'empty labels') "the issue names the empty labels field"
+
+let bad_color: ParseResult = (parse-tasks "Tarea | labels: P2:chartreuse")
+assert equal $bad_color.tasks [] "an invalid label color rejects the row"
+assert ($bad_color.issues | first | get problem | str contains "unknown label color 'chartreuse'") "the issue names the invalid label color"
+
+# 16. board-label dedup and idempotent card labeling
+let needed: Labels = (collect-labels $literal_plan.cards)
+assert equal $needed [{name: "P1", color: "red"}] "collect-labels asks for the P1 board label once across task3 and task5"
+
+let board_labels: ItemRows = [{id: "lb1", name: "P1", label: "P1"}]
+let p1_spec: Labels = [{name: "P1", color: "red"}]
+assert equal (pending-label-ids $p1_spec $board_labels []) ["lb1"] "a card missing P1 gets label lb1 added"
+assert equal (pending-label-ids $p1_spec $board_labels ["lb1"]) [] "a card already carrying lb1 gets nothing added (no duplicates)"
+assert equal (label-ids $p1_spec []) [] "labels without a matching board label resolve to no IDs"
 
 print "lib/create-trello-list ok"

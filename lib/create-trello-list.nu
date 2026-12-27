@@ -15,12 +15,90 @@ export type MaybeText = oneof<Text, nothing>
 export type Flag = bool
 export type Parts = list<string>
 
+# ── labels ─────────────────────────────────────────────────────────────────
+
+export type LabelColor = Text
+export type LabelSpec = record<name: Text, color: LabelColor>
+export type Labels = list<LabelSpec>
+export type LabelIssues = list<Text>
+export type LabelParse = record<labels: Labels, issues: LabelIssues>
+export type LabelOutcome = record<spec: oneof<LabelSpec, nothing>, issue: oneof<Text, nothing>>
+export type LabelOutcomes = list<LabelOutcome>
+export type LabelAcc = record<labels: Labels, issues: LabelIssues>
+
+# Trello's label color enum (OpenAPI components.schemas.Color).
+export const LABEL_COLORS: list<LabelColor> = [
+    "yellow"
+    "purple"
+    "blue"
+    "red"
+    "green"
+    "orange"
+    "black"
+    "sky"
+    "pink"
+    "lime"
+]
+
+# One `Name` or `Name:color` token inside `labels: …`. `p1` (any case) defaults to
+# name `P1` and color `red`; other labels default to `blue` unless `:color` given.
+def parse-label-token [token: Text]: nothing -> LabelOutcome {
+    let parts: Parts = ($token | split row ':')
+    if ($parts | length) > 2 {
+        return {spec: null, issue: $"invalid label '($token)' — use Name or Name:color"}
+    }
+    let name: Text = ($parts | first | str trim)
+    if ($name | is-empty) {
+        return {spec: null, issue: $"empty label name in '($token)'"}
+    }
+    let explicit_color: MaybeText = (if ($parts | length) == 2 { $parts | last | str trim | str lowercase } else { null })
+    if ($explicit_color != null) and (not (($explicit_color | default '') in $LABEL_COLORS)) {
+        return {spec: null, issue: $"unknown label color '($explicit_color | default '')' — allowed: ($LABEL_COLORS | str join ', ')"}
+    }
+    let canonical_name: Text = (if ($name | str lowercase) == 'p1' { 'P1' } else { $name })
+    let default_color: LabelColor = (if $canonical_name == 'P1' { 'red' } else { 'blue' })
+    let color: LabelColor = ($explicit_color | default $default_color)
+    {spec: {name: $canonical_name, color: $color}, issue: null}
+}
+
+def label-step [o: LabelOutcome, acc: LabelAcc]: nothing -> LabelAcc {
+    let fresh_issues: LabelIssues = ([$o] | where {|x| $x.issue != null} | get issue)
+    let fresh_labels: Labels = ([$o] | where {|x| $x.spec != null} | get spec)
+    {labels: ($acc.labels | append $fresh_labels), issues: ($acc.issues | append $fresh_issues)}
+}
+
+# Dedup by case-insensitive name, keeping the first spec's color.
+def push-unique-label [l: LabelSpec, acc: Labels]: nothing -> Labels {
+    if ($acc | any {|x| ($x.name | str lowercase) == ($l.name | str lowercase)}) { return $acc }
+    $acc | append $l
+}
+
+# Parse the text after `labels:`. null means the row has no label field; empty
+# text after an explicit `labels:` is an issue.
+export def parse-labels [raw: MaybeText]: nothing -> LabelParse {
+    if $raw == null { return {labels: [], issues: []} }
+    let text: Text = ($raw | default '')
+    if ($text | str trim | is-empty) { return {labels: [], issues: ['empty labels after labels:']} }
+    let tokens: Parts = ($text | split row ',' | each {|t| $t | str trim} | where {|t| not ($t | is-empty)})
+    let outcomes: LabelOutcomes = ($tokens | each {|t| parse-label-token $t })
+    let folded: LabelAcc = ($outcomes | reduce --fold {labels: [], issues: []} {|o, a| label-step $o $a })
+    let unique: Labels = ($folded.labels | reduce --fold [] {|l, a| push-unique-label $l $a })
+    {labels: $unique, issues: $folded.issues}
+}
+
+# Only a LAST pipe field starting with `labels:` (case-insensitive) is a label
+# field — `A | B | Hecho` keeps meaning title `A | B` with status `Hecho`.
+def has-label-field? [parts: Parts]: nothing -> Flag {
+    if ($parts | length) < 2 { return false }
+    ($parts | last | str trim | str lowercase) | str starts-with 'labels:'
+}
+
 # ── task file parsing ──────────────────────────────────────────────────────
 
 export type ChecklistItem = record<line: LineNo, text: Text>
 export type ChecklistItems = list<ChecklistItem>
 
-export type Task = record<line: LineNo, text: Text, status: MaybeText, items: ChecklistItems>
+export type Task = record<line: LineNo, text: Text, status: MaybeText, items: ChecklistItems, labels: Labels>
 export type Tasks = list<Task>
 export type ParseIssue = record<line: LineNo, raw: Text, problem: Text>
 export type ParseIssues = list<ParseIssue>
@@ -49,15 +127,23 @@ def indented? [raw: Text]: nothing -> Flag {
     (($raw | str trim --left) | str length) < ($raw | str length)
 }
 
-# The last `|` separates the status; everything before it is the card name.
+# The last non-label `|` separates the status; everything before it is the card
+# name. A trailing `| labels: …` field adds labels, with status optional.
 def parse-row [r: RawRow]: nothing -> RowParse {
     let parts: Parts = (clean-text $r.raw | split row '|')
-    let status: MaybeText = (if ($parts | length) == 1 { null } else { $parts | last | str trim })
+    let labeled: Flag = (has-label-field? $parts)
+    let main_parts: Parts = (if $labeled { $parts | take (($parts | length) - 1) } else { $parts })
+    let label_raw: MaybeText = (if $labeled { $parts | last | str trim | str substring 7.. } else { null })
+    let lp: LabelParse = (parse-labels $label_raw)
+    if not ($lp.issues | is-empty) {
+        return {line: $r.line, task: null, issue: {line: $r.line, raw: $r.raw, problem: ($lp.issues | str join '; ')}}
+    }
+    let status: MaybeText = (if ($main_parts | length) == 1 { null } else { $main_parts | last | str trim })
     let name: Text = (
-        if ($parts | length) == 1 {
-            $parts | first | str trim
+        if ($main_parts | length) == 1 {
+            $main_parts | first | str trim
         } else {
-            $parts | take (($parts | length) - 1) | str join '|' | str trim
+            $main_parts | take (($main_parts | length) - 1) | str join '|' | str trim
         }
     )
     if ($name | is-empty) {
@@ -67,7 +153,7 @@ def parse-row [r: RawRow]: nothing -> RowParse {
     if $empty_status {
         return {line: $r.line, task: null, issue: {line: $r.line, raw: $r.raw, problem: 'empty status after the |'}}
     }
-    {line: $r.line, task: {line: $r.line, text: $name, status: $status, items: []}, issue: null}
+    {line: $r.line, task: {line: $r.line, text: $name, status: $status, items: [], labels: $lp.labels}, issue: null}
 }
 
 # Append one checklist item to the task above it (the last task so far).
@@ -198,7 +284,7 @@ export def resolve-list [status: MaybeText, lists: ListRefs]: nothing -> MaybeLi
 export type ExistingCard = record<list_id: Text, name: Text>
 export type ExistingCards = list<ExistingCard>
 
-export type PlannedCard = record<line: LineNo, name: Text, list_id: Text, list_name: Text, action: Text, items: ChecklistItems>
+export type PlannedCard = record<line: LineNo, name: Text, list_id: Text, list_name: Text, action: Text, items: ChecklistItems, labels: Labels>
 export type PlannedCards = list<PlannedCard>
 export type PlanIssue = record<line: LineNo, text: Text, problem: Text>
 export type PlanIssues = list<PlanIssue>
@@ -215,7 +301,7 @@ def plan-one [t: Task, lists: ListRefs, lists_text: Text, existing: ExistingCard
     let list: ListRef = $target
     let present: ExistingCards = ($existing | where {|c| ($c.list_id == $list.id) and ($c.name == $t.text)})
     let action: Text = (if ($present | is-empty) { 'create' } else { 'exists' })
-    {card: {line: $t.line, name: $t.text, list_id: $list.id, list_name: $list.name, action: $action, items: $t.items}, issue: null}
+    {card: {line: $t.line, name: $t.text, list_id: $list.id, list_name: $list.name, action: $action, items: $t.items, labels: $t.labels}, issue: null}
 }
 
 export type PlanAcc = record<outcomes: PlanOutcomes, seen: ExistingCards>
@@ -239,4 +325,26 @@ export def plan-cards [tasks: Tasks, lists: ListRefs, existing: ExistingCards]: 
         cards: ($acc.outcomes | where {|o| $o.card != null} | get card)
         issues: ($acc.outcomes | where {|o| $o.issue != null} | get issue)
     }
+}
+
+# All distinct label specs across planned cards (by case-insensitive name), so
+# each board label is looked up or created at most once per run.
+export def collect-labels [cards: PlannedCards]: nothing -> Labels {
+    let all: Labels = ($cards | get labels | flatten)
+    $all | reduce --fold [] {|l, a| push-unique-label $l $a }
+}
+
+export type IdList = list<Text>
+export type IdLists = list<IdList>
+
+# The board label IDs for a card's requested labels (by exact case-insensitive
+# name in the board's label table).
+export def label-ids [labels: Labels, items: LabeledItems]: nothing -> IdList {
+    ($labels | each {|l| find-exact $l.name $items } | where {|x| $x != null} | get id)
+}
+
+# Given the labels already on a card (`have`), the label IDs still to add for
+# the requested specs. Pure, so idempotent labeling needs no network in tests.
+export def pending-label-ids [labels: Labels, items: LabeledItems, have: IdList]: nothing -> IdList {
+    label-ids $labels $items | where {|id| not ($id in $have) } | uniq
 }

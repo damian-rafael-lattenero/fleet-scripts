@@ -72,4 +72,13 @@ assert (($bad_guests.stderr | str contains 'no-mail') and ($bad_guests.stderr | 
 log-step 'removing the valid guest fixture'
 rm -f $GOOD
 
-print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict, invalid guests'
+# 8. a malformed label field is refused before any API call
+log-step 'writing the bad-label fixture'
+"Tarea | labels: P2:chartreuse\n" | save -f $GOOD
+let bad_lbl: Run = (do { ^$NU $SCRIPT $GOOD } | complete)
+assert equal $bad_lbl.exit_code 1 'an invalid label color must exit 1'
+assert ($bad_lbl.stderr | str contains 'chartreuse') 'the error must name the invalid label color'
+log-step 'removing the bad-label fixture'
+rm -f $GOOD
+
+print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict, invalid guests, invalid labels'
