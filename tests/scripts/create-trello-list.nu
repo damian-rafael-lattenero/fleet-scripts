@@ -20,6 +20,7 @@ const NU: NuPath = '/Users/lattenero/.local/bin/nu-nightly'
 const SCRIPT: ScriptPath = '/Users/lattenero/Scripts/scripts/create-trello-list.nu'
 const BAD: FilePath = '/tmp/trello-create-list-bad.txt'
 const EMPTY: FilePath = '/tmp/trello-create-list-empty.txt'
+const GOOD: FilePath = '/tmp/trello-create-list-good.txt'
 
 # 1. the door advertises the verb
 let door: Run = (do { ^$NU ($HUB | path join 'scripts' 'fleet.nu') list } | complete)
@@ -61,4 +62,14 @@ let conflict: Run = (do { ^$NU $SCRIPT --board Foo --create-board Bar } | comple
 assert equal $conflict.exit_code 1 '--board with --create-board must exit 1'
 assert ($conflict.stderr | str contains 'not both') 'the error must name the flag conflict'
 
-print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict'
+# 7. --help names --guests, and a malformed --guests is refused before any API call
+assert (($help.stdout | ansi strip) | str contains '--guests') 'the help must list --guests'
+log-step 'writing the valid guest fixture'
+"Tarea con invitado\n" | save -f $GOOD
+let bad_guests: Run = (do { ^$NU $SCRIPT $GOOD --guests 'pintos.mariadelsol@gmail.com, no-mail' } | complete)
+assert equal $bad_guests.exit_code 1 'an invalid --guests email must exit 1'
+assert (($bad_guests.stderr | str contains 'no-mail') and ($bad_guests.stderr | str contains 'invalid --guests')) 'the error must name the invalid guest token'
+log-step 'removing the valid guest fixture'
+rm -f $GOOD
+
+print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict, invalid guests'

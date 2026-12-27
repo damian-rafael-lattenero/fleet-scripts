@@ -153,6 +153,29 @@ export const BOARD_TEMPLATE_LISTS: list<Text> = [
     "Para Otro Tablero"
 ]
 
+# ── guest invites ──────────────────────────────────────────────────────────
+
+export type EmailList = list<Text>
+export type GuestIssues = list<Text>
+export type GuestEmailParse = record<emails: EmailList, issues: GuestIssues>
+export type GuestInviteBody = record<fullName: Text>
+
+# Parse a comma- or whitespace-separated guest string into unique lowercase
+# emails plus an issue per malformed token. Empty input → no guests, no issues.
+export def parse-guest-emails [raw: Text]: nothing -> GuestEmailParse {
+    let tokens: EmailList = ($raw | str replace -a ',' ' ' | split row -r '\s+' | each {|t| $t | str trim} | where {|t| not ($t | is-empty)})
+    let valid: EmailList = ($tokens | where {|t| $t =~ '^[^@\s,]+@[^@\s,]+\.[^@\s,]+$'} | each {|t| $t | str lowercase} | uniq)
+    let invalid: EmailList = ($tokens | where {|t| not ($t =~ '^[^@\s,]+@[^@\s,]+\.[^@\s,]+$')})
+    {emails: $valid, issues: ($invalid | each {|t| $"invalid email '($t)'"})}
+}
+
+# Body for PUT /boards/{id}/members: fullName is only used by Trello when the
+# email has no Trello account yet, so derive it from the local part.
+export def guest-invite-body [email: Text]: nothing -> GuestInviteBody {
+    let local: Text = ($email | split row '@' | first | str replace -a '.' ' ' | str replace -a '_' ' ')
+    {fullName: $local}
+}
+
 # ── status → list resolution and the card plan ─────────────────────────────
 
 export type ListRef = record<id: Text, name: Text>

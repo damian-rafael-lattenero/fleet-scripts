@@ -137,4 +137,25 @@ assert ((find-exact "" $boards) == null) "an empty name matches nothing"
 # 12. board template: the six columns every new board starts with, in order
 assert equal $BOARD_TEMPLATE_LISTS ["Por Hacer" "En Progreso" "Hecho" "Bloqueado" "Cancelado" "Para Otro Tablero"] "new boards start with the six-column template in order"
 
+# 13. guest emails: comma/space split, trim, lowercase, dedup; malformed tokens are issues
+let guests_one: GuestEmailParse = (parse-guest-emails "pintos.mariadelsol@gmail.com")
+assert equal $guests_one.emails ["pintos.mariadelsol@gmail.com"] "a single default email parses cleanly"
+assert equal $guests_one.issues [] "a valid guest email has no issues"
+
+let guests_mix: GuestEmailParse = (parse-guest-emails " Maria@Example.com, juan@example.com\nmaria@example.com  ")
+assert equal $guests_mix.emails ["maria@example.com" "juan@example.com"] "comma and whitespace both separate emails; duplicates collapse case-insensitively"
+assert equal $guests_mix.issues [] "mixed valid separators produce no issues"
+
+let guests_bad: GuestEmailParse = (parse-guest-emails "ana@example.com, no-mail, otro@")
+assert equal $guests_bad.emails ["ana@example.com"] "valid emails are kept beside issues"
+assert equal ($guests_bad.issues | length) 2 "each malformed token yields one issue"
+assert equal ($guests_bad.issues | first) "invalid email 'no-mail'" "the issue names the offending token"
+
+let guests_none: GuestEmailParse = (parse-guest-emails "")
+assert equal $guests_none.emails [] "empty guest text invites nobody"
+assert equal $guests_none.issues [] "empty guest text is not an issue"
+
+let body: GuestInviteBody = (guest-invite-body "pintos.mariadelsol@gmail.com")
+assert equal $body.fullName "pintos mariadelsol" "the invite body derives fullName from the email local part"
+
 print "lib/create-trello-list ok"

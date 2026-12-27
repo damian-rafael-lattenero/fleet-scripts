@@ -5,11 +5,12 @@
 # names (case-insensitive, a prefix of the list name is enough). A `  - item`
 # line under a task becomes a checklist item on that card. Re-runs skip
 # cards that already exist in that list. A new board (--create-board) starts
-# with the six template columns BOARD_TEMPLATE_LISTS. The messy→clean rewrite
-# is the trello-create-list skill's job (LLM first, this script parses the
-# clean file).
+# with the six template columns BOARD_TEMPLATE_LISTS. With --guests <emails>
+# (comma- or space-separated), each email is invited to the board as a normal
+# member before any card is written. The messy→clean rewrite is the
+# trello-create-list skill's job (LLM first, this script parses the clean file).
 #
-#   fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--dry-run]
+#   fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--guests <emails>] [--dry-run]
 #   fleet create-trello-list --create-board <name> [--workspace <name>] [--dry-run]
 #   fleet create-trello-list --choices   # JSON: workspaces, their boards, last-used defaults
 #
@@ -125,6 +126,12 @@ def api-post [c: Creds, path: Text, body: JsonValue]: nothing -> JsonValue {
     http post -t application/json $url $body
 }
 
+def api-put [c: Creds, path: Text, body: JsonValue]: nothing -> JsonValue {
+    let url: UrlText = $"($API)($path)&key=($c.key)&token=($c.token)"
+    log-step $"trello PUT ($path)"
+    http put -t application/json $url $body
+}
+
 def get-workspaces [c: Creds]: nothing -> TrelloWorkspaces {
     api-get $c "/members/me/organizations?fields=id,name,displayName" | select id name displayName
 }
@@ -166,6 +173,34 @@ def create-checklist [c: Creds, card_id: TrelloId, items: TextList]: nothing -> 
     let made: CreatedChecklist = (api-post $c "/checklists" $body | select id name)
     $items | each {|it| api-post $c $"/checklists/($made.id)/checkItems" {name: $it, pos: 'bottom', checked: false} | ignore } | ignore
     $made
+}
+
+# Invite each email to the board as a normal member; return failures as text.
+def invite-guests [c: Creds, board_id: TrelloId, emails: EmailList]: nothing -> TextList {
+    $emails | each {|email|
+        try {
+            api-put $c $"/boards/($board_id)/members?email=($email | url encode)&type=normal" (guest-invite-body $email) | ignore
+            null
+        } catch {|e| $"($email): ($e.msg)" }
+    } | compact
+}
+
+# Invite guests before any card is written; exit 1 on any failed invite.
+def run-guest-invites [c: Creds, board_id: TrelloId, board_name: Text, emails: EmailList]: nothing -> nothing {
+    if ($emails | is-empty) { return }
+    let failures: TextList = (invite-guests $c $board_id $emails)
+    if not ($failures | is-empty) {
+        print -e $"⛔ guests could not be invited on ($board_name) — no cards created:"
+        $failures | each {|f| print -e $"  ($f)"} | ignore
+        exit 1
+    }
+    print $"✓ ($emails | length) guests invited on ($board_name)"
+}
+
+# Dry-run suffix naming the pending guest invites, or empty when there are none.
+def guest-note [emails: EmailList]: nothing -> Text {
+    if ($emails | is-empty) { return '' }
+    $" · ($emails | length) guests to invite"
 }
 
 # ── choices for the skill's questions ──────────────────────────────────────
@@ -248,6 +283,7 @@ def main [
     --workspace: Text = ''
     --board: Text = ''
     --create-board: Text = ''
+    --guests: Text = ''
     --choices
     --dry-run
 ]: nothing -> nothing {
@@ -267,13 +303,20 @@ def main [
         return
     }
     if ($file | is-empty) {
-        print -e '⛔ pass the task file: fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--dry-run] · or --create-board <name> [--workspace <name>]'
+        print -e '⛔ pass the task file: fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--guests <emails>] [--dry-run] · or --create-board <name> [--workspace <name>]'
         exit 1
     }
     if not ($file | path exists) {
         print -e $"⛔ no such task file: ($file)"
         exit 1
     }
+    let guest_parse: GuestEmailParse = (parse-guest-emails $guests)
+    if not ($guest_parse.issues | is-empty) {
+        print -e '⛔ invalid --guests — nothing was written:'
+        $guest_parse.issues | each {|p| print -e $"  ($p)"} | ignore
+        exit 1
+    }
+    let guest_emails: EmailList = $guest_parse.emails
     let content: Text = (open --raw $file)
     let parsed: TaskParse = (parse-tasks $content)
     if not ($parsed.issues | is-empty) {
@@ -322,9 +365,10 @@ def main [
     let already: Count = ($plan.cards | where action == 'exists' | length)
     let checks: Count = ($todo | get items | flatten | length)
     if $dry_run {
-        print $"dry run: ($todo | length) cards to create on ($board.name) · ($already) already present · ($checks) checklist items — nothing written"
+        print $"dry run: ($todo | length) cards to create on ($board.name) · ($already) already present · ($checks) checklist items(guest-note $guest_emails | into string) — nothing written"
         return
     }
+    run-guest-invites $c $board.id $board.name $guest_emails
     $todo | each {|p|
         let card: CreatedCard = (create-card $c $p.list_id $p.name)
         if not ($p.items | is-empty) {
