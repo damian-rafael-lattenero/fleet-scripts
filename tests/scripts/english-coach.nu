@@ -4,10 +4,10 @@
 # machine-scripts.nu; this file carries the unit kind the coverage law
 # requires for a script with a main.
 # kind: unit
-# covers: /Users/lattenero/.zcode/hooks/english-coach.nu
+# covers: /Users/lattenero/Scripts/scripts/hooks/english-coach.nu
 use std/assert
 use /Users/lattenero/Scripts/lib/log.nu log-step
-use /Users/lattenero/.zcode/hooks/english-coach.nu *
+use /Users/lattenero/Scripts/scripts/hooks/english-coach.nu *
 
 log-step 'english-coach test: the substance gate cases'
 

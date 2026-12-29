@@ -31,6 +31,8 @@ export const EXEMPT: Patterns = [
     '/.worktrees/'
     '/nushell-fp/'
     '/official/'
+    # shell config (config.nu/env.nu) is configuration, not a production script
+    '/nushell/'
     '/.nu-orphans-archive/'
     '/disabled-graveyard/'
 ]
