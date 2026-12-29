@@ -59,11 +59,11 @@ def emit [line: LineText]: nothing -> nothing {
 }
 
 def scan-log [entry: LogTarget, tailN: TailCount, cutoff: CutoffAt]: nothing -> LogScan {
-    let out: ShellRun = (do { ^tail -n $tailN $entry.path } | complete)
-    if $out.exit_code != 0 {
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^tail -n $tailN $entry.path } | complete)
+    if $code != 0 {
         return {log: $entry.name, errors: 0, fresh: 0, last: "no file / unreadable"}
     }
-    let all: TailLines = ($out.stdout | ansi strip | lines)
+    let all: TailLines = ($stdout | ansi strip | lines)
     # deploy logs carry older runs in the same file: only the CURRENT run
     # speaks (lib/log-scan.nu) — an older run's ✗ must not be presented as
     # the last error (measured 21/11: deploy-brain showed a stale ✗ after a

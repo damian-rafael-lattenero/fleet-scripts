@@ -54,11 +54,11 @@ def verb-rows []: nothing -> Commands {
 # description — because it is the same question: what can I type, what does it
 # take, what does it do.
 def listing [rows: Commands]: nothing -> ListingRows {
-    $rows | each {|c|
-        let src: SourceText = (open --raw $c.script)
+    $rows | each {|{$verb, $script, $kind}|
+        let src: SourceText = (open --raw $script)
         {
-            name: $c.verb
-            kind: $c.kind
+            name: $verb
+            kind: $kind
             arguments: (arguments-of $src)
             description: (description-of $src)
         }
@@ -79,12 +79,12 @@ def usage [rows: Commands]: nothing -> nothing {
 # mirror reads this to learn what exists, and runs the `script` it names, so
 # the hub stays the only place that knows the table).
 def listing-json [rows: Commands]: nothing -> ListingJsonRows {
-    $rows | each {|c|
-        let src: SourceText = (open --raw $c.script)
+    $rows | each {|{$verb, $script, $kind}|
+        let src: SourceText = (open --raw $script)
         {
-            name: $c.verb
-            kind: $c.kind
-            script: $c.script
+            name: $verb
+            kind: $kind
+            script: $script
             arguments: (arguments-of $src)
             description: (description-of $src)
         }
@@ -108,8 +108,11 @@ def unknown [verb: Verb, rows: Commands]: nothing -> nothing {
 
 def --wrapped main [...args: string]: nothing -> nothing {
     let rows: Commands = (verb-rows)
-    let verb: Verb = (if ($args | is-empty) { 'list' } else { $args | first })
-    let rest: Texts = ($args | skip 1)
+    if ($args | is-empty) {
+        show-list $rows []
+        return
+    }
+    let [$verb, ..$rest]: Texts = $args
     if $verb in ['list' 'help' '--help' '-h'] {
         show-list $rows $rest
         return

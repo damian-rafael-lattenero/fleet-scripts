@@ -49,7 +49,7 @@ def usage []: nothing -> nothing {
 # The run directories past retention, or none when the store does not exist.
 def stale-runs []: nothing -> StaleRuns {
     if not ($BASE | path exists) { return [] }
-    ls $BASE | where {|d| ((date now) - $d.modified) > $RETENTION } | get name
+    ls $BASE | where {|{$modified}| ((date now) - $modified) > $RETENTION } | get name
 }
 
 # The run edge: validate, never overwrite a live run, record the command, open
@@ -66,15 +66,16 @@ def run-in-tab [label: LabelText, command: ScriptText, cwd: CwdText]: nothing ->
     }
     let stale: StaleRuns = (stale-runs)
     if not ($stale | is-empty) { rm --recursive --force ...$stale }
+    log-step $"tab ($parsed.value): writing command and env files"
     rm --force $p.status $p.pid $p.started $p.log $p.env
     $command | save --force $p.cmd
     (env-record $env | reduce --fold {} {|pair, acc| $acc | upsert $pair.key $pair.value}) | to json | save --force $p.env
     ^chmod 600 $p.cmd $p.env
     let where: CwdText = (if ($cwd | is-empty) { $env.PWD | into string } else { $cwd | path expand | into string })
     let script: ScriptText = (apple-script $parsed.value $where (input-line $parsed.value))
-    let osa: OsascriptRun = (^/usr/bin/osascript -e $script | complete)
-    if $osa.exit_code != 0 {
-        print -e $"⛔ osascript failed: ($osa.stderr | str trim)"
+    let {exit_code: $code, stderr: $err}: OsascriptRun = (^/usr/bin/osascript -e $script | complete)
+    if $code != 0 {
+        print -e $"⛔ osascript failed: ($err | str trim)"
         exit 1
     }
     if not (await-created $p.started 2sec) {
@@ -145,12 +146,12 @@ def "main await" [label: LabelText, --timeout: Budget = 30sec, --max: Budget = 1
 def close-tab [label: LabelText]: nothing -> nothing {
     let parsed: LabelVerdict = (parse-label $label)
     if not $parsed.ok { print -e $"⛔ ($parsed.error)"; exit 1 }
-    let r: OsascriptRun = (^/usr/bin/osascript -e (close-script $parsed.value) | complete)
-    if $r.exit_code != 0 {
-        print -e $"⛔ osascript failed: ($r.stderr | str trim)"
+    let {exit_code: $code, stderr: $err, stdout: $stdout}: OsascriptRun = (^/usr/bin/osascript -e (close-script $parsed.value) | complete)
+    if $code != 0 {
+        print -e $"⛔ osascript failed: ($err | str trim)"
         exit 1
     }
-    let n: CountText = ($r.stdout | str trim)
+    let n: CountText = ($stdout | str trim)
     print $"closed ($n) tabs titled ($parsed.value)"
 }
 

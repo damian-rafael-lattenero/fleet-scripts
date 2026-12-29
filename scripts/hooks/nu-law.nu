@@ -269,7 +269,8 @@ export def habits-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
 # out of this law's jurisdiction, never silently clean.
 def step-rows []: nothing -> StepRows {
     [
-        {langs: ['nu'] effect: '(?m)(^|[|;]\s*)(\^[A-Za-z]|save\b|rm\b|mv\b|http\s+(get|post)|job\s+spawn|watch\b|await-created|fleet\s)' log: '\blog-step\b'}
+        # log-step: the nu effect row matches the builtin save, not save-section
+        {langs: ['nu'] effect: '(?m)(^|[|;]\s*)(\^[A-Za-z]|save(?![\w-])|rm\b|mv\b|http\s+(get|post)|job\s+spawn|watch\b|await-created|fleet\s)' log: '\blog-step\b'}
         {langs: ['kt' 'kts' 'java' 'scala'] effect: '\b(File\(|\.execute\(|client\.|http\.)' log: '\b(log\.(info|debug|warn|error)|Log\.[diew])\b'}
         {langs: ['py'] effect: '\b(open\(|requests\.|subprocess\.)' log: '\b(log(ger)?\.(info|debug|warning|error))\b'}
         {langs: ['ts' 'tsx' 'js' 'jsx'] effect: '\b(fetch\(|fs\.)' log: '\b(console\.log|log\.(info|debug|warn|error))\b'}

@@ -44,19 +44,20 @@ def main [--label: LabelArg = '']: nothing -> nothing {
         # before the rest: the entries are independent, and PATH is the one
         # automatic var that must never travel through load-env.
         let path_items: EnvItems = ($items | where k == 'PATH')
-        for r in $path_items {
-            $env.PATH = ($r.v | split row ':')
+        for {$v} in $path_items {
+            $env.PATH = ($v | split row ':')
         }
         # one variable at a time: nu refuses to set its OWN automatic vars
         # (CURRENT_FILE, FILE_PWD, PWD, …) and one refusal must not drop the rest.
         # A `for` loop, never `each`: a closure runs in a scoped env, so a
         # load-env inside `each` disappears with it (measured 2026-12-05).
         let other_items: EnvItems = ($items | where k != 'PATH')
-        for r in $other_items {
-            try { load-env {($r.k): $r.v} } catch { }
+        for {$k, $v} in $other_items {
+            try { load-env {($k): $v} } catch { }
         }
         rm --force $p.env
     }
+    log-step $"run ($label): announcing start in the tab"
     (date now | format date '%FT%T%:z') | save --force $p.started
     $nu.pid | into string | save --force $p.pid
     print $"== ($label): ($command) =="
@@ -75,6 +76,7 @@ def main [--label: LabelArg = '']: nothing -> nothing {
     try { ^/usr/bin/script -q /dev/null /Users/lattenero/.local/bin/nu-nightly -l -c $command o+e>| tee { save --raw --append $p.log } } catch { }
     let code: ExitCode = ($env.LAST_EXIT_CODE? | default (-1))
     let secs: Seconds = ((((date now) - $t0) / 1sec) | into int)
+    log-step $"run ($label): writing status ($code) ($secs)"
     $"($code) ($secs)" | save --force $p.status
     print $"== ($label) exit ($code) in ($secs)s — log ($p.log) =="
 }

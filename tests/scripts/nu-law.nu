@@ -182,6 +182,7 @@ def core-suite []: nothing -> nothing {
     assert equal (unlogged-step '/x/Client.kt' $loggedCall) '' 'a fragment whose effects carry a log call stays clean'
     let pyImport: FixtureBody = 'import subprocess.check_output'
     assert equal (unlogged-step '/x/run.py' $pyImport) '' 'the import exemption holds for every language row'
+    assert equal (unlogged-step '/x/a.nu' ('print 1 | sa' + 've-section "x"')) '' 'a custom save-prefixed command is not the builtin save effect'
 
     # ── the strict-mismatch diagnosis: the escape failure teaches itself ──
     let backslashed: FixtureBody = 'print "\n")'

@@ -126,14 +126,14 @@ def newest []: nothing -> MaybeCandidate {
 }
 
 def app-version [app: AppPath]: nothing -> VersionText {
-    let read: ShellRun = (do { ^defaults read $"($app)/Contents/Info" CFBundleShortVersionString } | complete)
-    $read.stdout | str trim
+    let {$stdout}: ShellRun = (do { ^defaults read $"($app)/Contents/Info" CFBundleShortVersionString } | complete)
+    $stdout | str trim
 }
 
 # The mac artifact suffix for THIS machine (the feed publishes arm64 and x64).
 def arch-suffix []: nothing -> ArchText {
-    let probe: ShellRun = (do { ^uname -m } | complete)
-    let arch: ArchText = ($probe.stdout | str trim)
+    let {$stdout}: ShellRun = (do { ^uname -m } | complete)
+    let arch: ArchText = ($stdout | str trim)
     match $arch {
         "arm64" => "arm64"
         "x86_64" => "x64"
@@ -145,9 +145,9 @@ def arch-suffix []: nothing -> ArchText {
 # read (offline, rate limit) or carries no mac asset — the caller then
 # launches the newest LOCAL build, which is the honest degradation.
 def remote-release [arch: ArchText]: nothing -> MaybeRelease {
-    let run: ShellRun = (do { ^curl -fsSL --connect-timeout 10 --max-time 25 -H 'Accept: application/vnd.github+json' $FEED } | complete)
-    if $run.exit_code != 0 { return null }
-    let parsed: JsonValue = ($run.stdout | json-or-null "list")
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^curl -fsSL --connect-timeout 10 --max-time 25 -H 'Accept: application/vnd.github+json' $FEED } | complete)
+    if $code != 0 { return null }
+    let parsed: JsonValue = ($stdout | json-or-null "list")
     if $parsed == null { return null }
     release-of $parsed $arch
 }
@@ -157,9 +157,9 @@ def remote-release [arch: ArchText]: nothing -> MaybeRelease {
 # name the same release and a tag prefix ("v") is irrelevant. Null when the
 # feed cannot be read or carries no such release.
 def remote-release-by-version [arch: ArchText, version: VersionText]: nothing -> MaybeRelease {
-    let run: ShellRun = (do { ^curl -fsSL --connect-timeout 10 --max-time 30 -H 'Accept: application/vnd.github+json' $FEED_RELEASES } | complete)
-    if $run.exit_code != 0 { return null }
-    let parsed: JsonValue = ($run.stdout | json-or-null "list")
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^curl -fsSL --connect-timeout 10 --max-time 30 -H 'Accept: application/vnd.github+json' $FEED_RELEASES } | complete)
+    if $code != 0 { return null }
+    let parsed: JsonValue = ($stdout | json-or-null "list")
     if $parsed == null { return null }
     let want: VersionKey = (version-key (version-of $"zcode-($version)"))
     $parsed
@@ -194,14 +194,14 @@ def pick-pinned [candidates: Candidates, remote: MaybeRelease, version: VersionT
 # trusts the network: a missing sums asset is a refusal, not a warning.
 def verify [file: FilePath, asset: Release]: nothing -> VerifyResult {
     if ($asset.sums_url | is-empty) { return {ok: false, why: "the release publishes no SHA256SUMS"} }
-    let sums: ShellRun = (do { ^curl -fsSL --connect-timeout 10 --max-time 30 $asset.sums_url } | complete)
-    if $sums.exit_code != 0 { return {ok: false, why: "SHA256SUMS is unreachable"} }
+    let {exit_code: $sumsCode, stdout: $sumsOut}: ShellRun = (do { ^curl -fsSL --connect-timeout 10 --max-time 30 $asset.sums_url } | complete)
+    if $sumsCode != 0 { return {ok: false, why: "SHA256SUMS is unreachable"} }
     let name: NameText = ($file | path basename | str replace -r '\.part$' '')
-    let want: VersionText = (sha-of $sums.stdout $name)
+    let want: VersionText = (sha-of $sumsOut $name)
     if ($want | is-empty) { return {ok: false, why: $"SHA256SUMS has no entry for ($name)"} }
-    let have: ShellRun = (do { ^shasum -a 256 $file } | complete)
-    if $have.exit_code != 0 { return {ok: false, why: $"shasum failed on ($file)"} }
-    let got: VersionText = ($have.stdout | split row ' ' | first | str lowercase)
+    let {exit_code: $haveCode, stdout: $haveOut}: ShellRun = (do { ^shasum -a 256 $file } | complete)
+    if $haveCode != 0 { return {ok: false, why: $"shasum failed on ($file)"} }
+    let got: VersionText = ($haveOut | split row ' ' | first | str lowercase)
     if $got != $want { return {ok: false, why: $"SHA256 mismatch: published ($want), got ($got)"} }
     {ok: true, why: "SHA256 verified"}
 }
@@ -218,10 +218,10 @@ def download-asset [asset: Release]: nothing -> FilePath {
     if ($dest | path exists) and (verify $dest $asset).ok { return $dest }
     mkdir $dir
     print $"downloading ZCode ($asset.version) — (($asset.size / 1_000_000) | math round) MB"
-    let pull: ShellRun = (do { ^curl -fL -sS --retry 2 --connect-timeout 20 --max-time 900 -o $part $asset.dmg_url } | complete)
-    if $pull.exit_code != 0 {
+    let {exit_code: $code, stderr: $err}: ShellRun = (do { ^curl -fL -sS --retry 2 --connect-timeout 20 --max-time 900 -o $part $asset.dmg_url } | complete)
+    if $code != 0 {
         rm --force $part
-        print -e $"download failed: ($pull.stderr | str trim)"
+        print -e $"download failed: ($err | str trim)"
         exit 1
     }
     let checked: VerifyResult = (verify $part $asset)
@@ -273,8 +273,8 @@ def freshest-pick [arch: ArchText, pick: MaybeCandidate, pinned: VersionText, no
 # fork), so the truthful source is the process's own text segment, which lsof
 # names as the executable's real path inside the bundle.
 def bundle-of [pid: PidText]: nothing -> BundlePath {
-    let run: ShellRun = (do { ^lsof -p $pid -a -d txt -Fn } | complete)
-    let hit: MaybeBundle = ($run.stdout | lines
+    let {$stdout}: ShellRun = (do { ^lsof -p $pid -a -d txt -Fn } | complete)
+    let hit: MaybeBundle = ($stdout | lines
         | where {|line| $line =~ '/ZCode\.app/Contents/MacOS/ZCode$' }
         | get --optional 0
         | default null)
@@ -285,8 +285,8 @@ def bundle-of [pid: PidText]: nothing -> BundlePath {
 # Every running ZCode MAIN process (the helpers are named "ZCode Helper" and
 # never match), as bundle roots.
 def running-bundles []: nothing -> BundlePaths {
-    let ps: ShellRun = (do { ^ps -axo pid=,comm= } | complete)
-    let pids: PidTexts = ($ps.stdout | lines
+    let {$stdout}: ShellRun = (do { ^ps -axo pid=,comm= } | complete)
+    let pids: PidTexts = ($stdout | lines
         | parse -r '^\s*(?<pid>\d+)\s+ZCode$'
         | get --optional pid
         | default []
@@ -297,12 +297,12 @@ def running-bundles []: nothing -> BundlePaths {
 # Attach the image and READ the mount point from hdiutil's own table — its
 # last tab-separated field. A filename is a guess; the table is the truth.
 def attach [dmg: FilePath]: nothing -> MountPath {
-    let run: ShellRun = (do { ^hdiutil attach $dmg -nobrowse } | complete)
-    if $run.exit_code != 0 {
-        print -e $"hdiutil attach failed: ($run.stderr | str trim)"
+    let {exit_code: $code, stderr: $err, stdout: $stdout}: ShellRun = (do { ^hdiutil attach $dmg -nobrowse } | complete)
+    if $code != 0 {
+        print -e $"hdiutil attach failed: ($err | str trim)"
         exit 1
     }
-    let mounts: MountPaths = ($run.stdout | lines
+    let mounts: MountPaths = ($stdout | lines
         | where {|line| $line | str contains '/Volumes/' }
         | each {|line| $line | split row (char tab) | last | str trim })
     if ($mounts | is-empty) {
@@ -401,9 +401,9 @@ def main [--print, --check, --no-update, --version: VersionText = ""]: nothing -
         exit 1
     }
     let version: VersionText = (app-version $bundle)
-    let opened: ShellRun = (do { ^open $bundle } | complete)
-    if $opened.exit_code != 0 {
-        print -e $"open failed: ($opened.stderr | str trim)"
+    let {exit_code: $code, stderr: $err}: ShellRun = (do { ^open $bundle } | complete)
+    if $code != 0 {
+        print -e $"open failed: ($err | str trim)"
         exit 1
     }
     # open's zero is NOT proof a launch happened (measured 27/11: a bounced

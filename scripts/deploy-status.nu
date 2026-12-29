@@ -59,9 +59,9 @@ def emit [line: LineText]: nothing -> nothing {
 # loopback socket, so the search is over the job's TREE (the nu script itself
 # has no socket — measured 3/12). 0 = this process is not a daemon client.
 def client-port-of [pid: Pid]: nothing -> Port {
-    let probe: ShellRun = (do { ^lsof -nP -p $pid -a -iTCP } | complete)
-    if $probe.exit_code != 0 { return 0 }
-    (daemon-port-of $probe.stdout)
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^lsof -nP -p $pid -a -iTCP } | complete)
+    if $code != 0 { return 0 }
+    (daemon-port-of $stdout)
 }
 
 # The Gradle daemon a job's tree is a CLIENT of: the LISTENER on the client's
@@ -73,9 +73,9 @@ def daemon-of [rows: PsRows, root: Pid]: nothing -> Port {
         tree-pids $rows $root | each {|p| client-port-of $p} | where {|port| $port > 0}
     )
     if ($ports | is-empty) { return 0 }
-    let listener: ShellRun = (do { ^lsof -nP $"-iTCP:($ports | last)" -sTCP:LISTEN -t } | complete)
-    let pid_text: PidText = ($listener.stdout | str trim)
-    if ($listener.exit_code != 0) or ($pid_text | is-empty) { return 0 }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^lsof -nP $"-iTCP:($ports | last)" -sTCP:LISTEN -t } | complete)
+    let pid_text: PidText = ($stdout | str trim)
+    if ($code != 0) or ($pid_text | is-empty) { return 0 }
     ($pid_text | into int)
 }
 
@@ -97,17 +97,17 @@ def sampled-state [pid: Pid]: nothing -> StateText {
 }
 
 def log-tail [log: LogPath, n: TailCount]: nothing -> TailLines {
-    let out: ShellRun = (do { ^tail -n $n $log } | complete)
-    if $out.exit_code != 0 { [] } else { $out.stdout | lines | where {|l| ($l | str trim) != "" } }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^tail -n $n $log } | complete)
+    if $code != 0 { [] } else { $stdout | lines | where {|l| ($l | str trim) != "" } }
 }
 
 def scan [uid: UidText, j: DeployJob]: nothing -> JobStatus {
-    let probe: ShellRun = (do { ^launchctl print $"gui/($uid)/($j.label)" } | complete)
-    let probe_ok: Flag = ($probe.exit_code == 0)
-    let running: Flag = ($probe_ok and ($probe.stdout | lines | any {|l| $l =~ "state = running"}))
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^launchctl print $"gui/($uid)/($j.label)" } | complete)
+    let probe_ok: Flag = ($code == 0)
+    let running: Flag = ($probe_ok and ($stdout | lines | any {|l| $l =~ "state = running"}))
     # the 3-way classifiers ride lib/deploy-status.nu (predicate tables,
     # tested); the script keeps the launchctl/ps/tail effects.
-    let pid: Pid = (if $running { pid-of $probe.stdout } else { 0 })
+    let pid: Pid = (if $running { pid-of $stdout } else { 0 })
     let state: StateText = (if $running { sampled-state $pid } else { state-of $probe_ok $running })
     let full: TailLines = (log-tail $j.log 60)
     # only the CURRENT run speaks: everything after the last build start —
@@ -129,8 +129,8 @@ def main []: nothing -> nothing {
     emit $"== deploy-status ($stamp) =="
     let rows: JobStatuses = ($JOBS | each {|j| scan $uid $j })
     emit ($rows | select job state pid written marker | table -w 85)
-    for r in $rows {
-        emit $"($r.job) last line: ($r.last | str substring 0..69)"
+    for {$job, $last} in $rows {
+        emit $"($job) last line: ($last | str substring 0..69)"
     }
     let stuck: Count = ($rows | where {|r| $r.state =~ 'STUCK' } | length)
     emit $"stuck suspects: ($stuck)"

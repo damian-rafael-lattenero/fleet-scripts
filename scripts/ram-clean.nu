@@ -33,6 +33,7 @@
 # IDLE_CPU (the idle threshold) rides it too. The script keeps every kill,
 # read and write — the effects at the edge.
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
+use /Users/lattenero/Scripts/lib/log.nu [log-step]
 use ../lib/ram-clean.nu *
 use ../lib/json-lines.nu *
 
@@ -98,6 +99,7 @@ def rss-snap []: nothing -> RssRows {
 def snapshot-write [rows: Snapshots, fams: FamilySums, boot: Boot, free: FreePct, swapUsedMb: Mb]: nothing -> Snapshot {
     let rec: Snapshot = (snapshot-record $fams $boot $free $swapUsedMb (date now | format date "%Y-%m-%d %H:%M:%S"))
     let kept: Snapshots = (pruned-ledger $rows $rec $LEDGER_BOOTS)
+    log-step "ram-clean: writing the snapshot ledger"
     (($kept | each {|r| $r | to json -r } | str join (char nl)) + (char nl)) | save --force --raw $SNAP_FILE
     $rec
 }
@@ -145,8 +147,8 @@ def islands [prot: Pids]: nothing -> IslandScan {
         | lines
         | where {|l| ($l | str trim) != "" }
         | parse -r '^\s*(?<pid>\d+)\s+(?<ppid>\d+)\s+(?<cpu>[\d.]+)\s+(?<args>.+)$'
-        | each {|r|
-            {pid: ($r.pid | into int), ppid: ($r.ppid | into int), cpu: ($r.cpu | into float), args: ($r.args | str trim)}
+        | each {|{$pid, $ppid, $cpu, $args}|
+            {pid: ($pid | into int), ppid: ($ppid | into int), cpu: ($cpu | into float), args: ($args | str trim)}
         })
     island-partition $rows $prot
 }
@@ -159,8 +161,8 @@ def islands [prot: Pids]: nothing -> IslandScan {
 # refused (a root-owned process, measured 24/11: a Logi crashpad runs as
 # root and ESRCH/EPERM read the same to nu). Extracted so kill-when stays flat.
 def probe-failed [label: LabelText, failed: Pids]: nothing -> nothing {
-    let probe: ShellRun = (^ps -p ($failed | str join ',') -o pid= | complete)
-    let still: Pids = ($probe.stdout | lines | where {|l| ($l | str trim) != "" } | each {|l| $l | str trim | into int })
+    let {$stdout}: ShellRun = (^ps -p ($failed | str join ',') -o pid= | complete)
+    let still: Pids = ($stdout | lines | where {|l| ($l | str trim) != "" } | each {|l| $l | str trim | into int })
     let gone: Pids = ($failed | where {|p| not ($p in $still)})
     if not ($gone | is-empty) {
         emit $"($label): already gone — no signal needed: ($gone | str join ', ')"
@@ -215,8 +217,8 @@ def trend-report [runs: TrendRuns]: nothing -> nothing {
 # own guard return keeps the --clean receipt pass free of nested branches.
 def ollama-receipt [droppedModels: ModelNames]: nothing -> nothing {
     if ($droppedModels | is-empty) { return }
-    let ops2: ShellRun = (do { run-external $OLLAMA ps } | complete)
-    let loaded2: ModelNames = (loaded-models $ops2.stdout)
+    let {$stdout}: ShellRun = (do { run-external $OLLAMA ps } | complete)
+    let loaded2: ModelNames = (loaded-models $stdout)
     let stillLoaded: ModelNames = ($loaded2 | where {|m| $m in $droppedModels })
     if ($stillLoaded | is-empty) {
         emit $"ollama: ($droppedModels | str join ', ') → verified unloaded"
@@ -298,20 +300,20 @@ def main [
     #    only when nothing below it breathes either.
     let scan: IslandScan = (islands $prot)
     emit $"islands: ($scan.killable | length) idle zcode-cli candidates — pids ($scan.killable | get pid | str join ', ')"
-    for h in $scan.held {
-        emit $"island held: ($h.pid) — descendant ($h.breatherPid) breathes at ($h.breatherCpu)% — not killed"
+    for {$pid, $breatherPid, $breatherCpu} in $scan.held {
+        emit $"island held: ($pid) — descendant ($breatherPid) breathes at ($breatherCpu)% — not killed"
     }
     let isleKills: Pids = (kill-when $clean "idle islands" ($scan.killable | get pid))
 
     # 2. ollama pattern: the brain's embedder stays, the rest reload on demand.
-    let ops: ShellRun = (do { run-external $OLLAMA ps } | complete)
-    let loaded: ModelNames = (loaded-models $ops.stdout)
+    let {$stdout}: ShellRun = (do { run-external $OLLAMA ps } | complete)
+    let loaded: ModelNames = (loaded-models $stdout)
     let droppable: ModelNames = (droppable-models $loaded $KEEP_OLLAMA)
     emit $"ollama loaded: ($loaded | str join ', ') — keep ($KEEP_OLLAMA), drop: ($droppable | str join ', ')"
     let droppedModels: ModelNames = (if $clean and (($droppable | length) > 0) {
         for m in $droppable {
-            let stop: ShellRun = (do { run-external $OLLAMA stop $m } | complete)
-            emit $"ollama stop ($m): exit ($stop.exit_code)"
+            let {$exit_code}: ShellRun = (do { run-external $OLLAMA stop $m } | complete)
+            emit $"ollama stop ($m): exit ($exit_code)"
         }
         $droppable
     } else { [] })

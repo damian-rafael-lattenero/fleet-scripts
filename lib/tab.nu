@@ -67,7 +67,8 @@ export def parse-label [raw: LabelText]: nothing -> LabelVerdict {
     if ($hit | is-empty) {
         {ok: false, value: '', error: 'the label must be lowercase kebab: a-z, digits and dashes, 1..64 chars'}
     } else {
-        {ok: true, value: $hit.0.l, error: ''}
+        let {$l}: LabelMatch = ($hit | first)
+        {ok: true, value: $l, error: ''}
     }
 }
 
@@ -98,7 +99,7 @@ export def env-record [vars: EnvInput]: nothing -> EnvPairs {
         $vars
         | items {|k, v| {key: ($k | into string), value: $v}}
         | where {|r| not ($r.key in $drop) and (($r.value | describe) == 'string')}
-        | each {|r| {key: $r.key, value: ($r.value | into string)}}
+        | each {|{$key, $value}| {key: $key, value: ($value | into string)}}
     )
     let path_value: PathValue = ($vars | get -o PATH | default null)
     let pathstr: EnvValue = (match ($path_value | describe) {
@@ -203,8 +204,8 @@ export def status-of [status: StatusText, pid: Pid, alive: AliveFlag, started: S
     let ended: EndedFlag = (not ((($status | str trim) | is-empty)))
     let rows: StateRules = [
         {when: {|| $ended}, keep: {||
-            let s: StatusRecord = (status-parse $status)
-            {state: 'exited', code: $s.code, secs: $s.secs, pid: $pid}
+            let {$code, $secs}: StatusRecord = (status-parse $status)
+            {state: 'exited', code: $code, secs: $secs, pid: $pid}
         }}
         {when: {|| $alive}, keep: {|| {state: 'running', code: -1, secs: 0, pid: $pid}}}
         {when: {|| $started}, keep: {|| {state: 'lost', code: -1, secs: 0, pid: $pid}}}

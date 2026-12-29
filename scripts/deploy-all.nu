@@ -100,9 +100,9 @@ def read-status [path: LogPath]: nothing -> StatusRecord {
 # The wave. Prints every leg live; returns one verdict per leg in plan order.
 export def wave [legs: DeployWave, logdir: LogDir, nu_bin: NuBin]: nothing -> LegVerdicts {
     mkdir $logdir
-    let stale: StaleFiles = ($legs | each {|leg| [
-        (($logdir | path join $"($leg.name).status") | into string)
-        (($logdir | path join $"($leg.name).log") | into string)
+    let stale: StaleFiles = ($legs | each {|{$name}| [
+        (($logdir | path join $"($name).status") | into string)
+        (($logdir | path join $"($name).log") | into string)
     ] } | flatten)
     ^/bin/rm -f ...$stale
     let body: ShellText = (wave-body $legs $logdir $nu_bin $LOG_FILE)
@@ -110,11 +110,11 @@ export def wave [legs: DeployWave, logdir: LogDir, nu_bin: NuBin]: nothing -> Le
     # done. `exit 0` keeps nu from raising on the last job's status — the
     # verdicts are the status files, not this shell's exit code.
     ^/bin/bash -c ($body + (char nl) + 'wait' + (char nl) + 'exit 0' + (char nl))
-    $legs | each {|leg|
-        let log: LogPath = (($logdir | path join $"($leg.name).log") | into string)
-        let v: StatusRecord = (read-status (($logdir | path join $"($leg.name).status") | into string))
+    $legs | each {|{$name}|
+        let log: LogPath = (($logdir | path join $"($name).log") | into string)
+        let {code: $legCode, secs: $legSecs}: StatusRecord = (read-status (($logdir | path join $"($name).status") | into string))
         let tail: TailLines = (if ($log | path exists) { (open --raw $log | lines | last 10) } else { [] })
-        {leg: $leg.name, ok: ($v.code == 0), code: $v.code, secs: $v.secs, log: $log, tail: $tail}
+        {leg: $name, ok: ($legCode == 0), code: $legCode, secs: $legSecs, log: $log, tail: $tail}
     }
 }
 
@@ -125,10 +125,10 @@ def main [--dry-run --complete]: nothing -> nothing {
     let legs: DeployWave = (with-complete $LEGS $complete)
     if $dry_run {
         emit $"🧪 dry-run — the wave plan, nothing runs:"
-        for leg in $legs {
-            let args: ArgText = ($leg.args | str join ' ')
-            emit $"  ($leg.kind | fill -a left -w 7)($leg.name | fill -a left -w 9)($leg.label)"
-            emit $"            ($NU) ($leg.script) ($args)"
+        for {$name, $label, $script, $args, $kind} in $legs {
+            let argLine: ArgText = ($args | str join ' ')
+            emit $"  ($kind | fill -a left -w 7)($name | fill -a left -w 9)($label)"
+            emit $"            ($NU) ($script) ($argLine)"
         }
         emit $"  tracks: pnpm runs ALONE — gradle chains inside one track, the journal lock serializes them"
         return

@@ -104,12 +104,12 @@ def search-section [text: SearchText, k: HitsLimit]: nothing -> nothing {
 
 def recent-section [k: HitsLimit]: nothing -> nothing {
     emit $"== recent memories — last ($k) =="
-    let out: RunOut = (do { ^$BRAIN memory recent --k $k } | complete)
-    if $out.exit_code != 0 {
+    let {exit_code: $code, stdout: $stdout}: RunOut = (do { ^$BRAIN memory recent --k $k } | complete)
+    if $code != 0 {
         emit "brain degraded: recent unavailable"
         return
     }
-    let rows: MemoryRows = (memory-rows ($out.stdout | from json))
+    let rows: MemoryRows = (memory-rows ($stdout | from json))
     emit ($rows | table)
 }
 

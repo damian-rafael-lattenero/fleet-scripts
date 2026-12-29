@@ -18,6 +18,7 @@
 # aliases: strict
 
 use /Users/lattenero/Scripts/nushell-fp/mods/log.nu *
+use /Users/lattenero/Scripts/lib/log.nu [log-step]
 use ../lib/worktree.nu *
 use ../lib/worktree-sweep.nu *
 
@@ -84,12 +85,12 @@ def main-branch [repo: RepoDir]: nothing -> BranchName {
 # inWts filter as a phantom candidate and --clean ran `branch -d '+ agent/x'`
 # (measured 29/11; wt-done had the cure, the sweep never got it).
 def merged-locals [repo: RepoDir, mb: BranchName]: nothing -> BranchNames {
-    let out: ShellRun = (do { ^git -C $repo branch --merged $mb } | complete)
-    if $out.exit_code != 0 { return [] }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^git -C $repo branch --merged $mb } | complete)
+    if $code != 0 { return [] }
     # git colors its output even piped on this machine — the ANSI escapes
     # made "master" invisible to PROTECTED and -d would have offered it
     # (measured 21/11); ansi strip first, always.
-    $out.stdout
+    $stdout
     | ansi strip
     | lines
     | each {|l| strip-branch-markers $l }
@@ -97,26 +98,26 @@ def merged-locals [repo: RepoDir, mb: BranchName]: nothing -> BranchNames {
 }
 
 def branch-in-worktrees [repo: RepoDir]: nothing -> BranchNames {
-    let out: ShellRun = (do { ^git -C $repo worktree list --porcelain } | complete)
-    if $out.exit_code != 0 { return [] }
-    porcelain-blocks $out.stdout | get branch | where {|b| $b | is-not-empty }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^git -C $repo worktree list --porcelain } | complete)
+    if $code != 0 { return [] }
+    porcelain-blocks $stdout | get branch | where {|b| $b | is-not-empty }
 }
 
 def audit [repo: RepoDir]: nothing -> SweepRows {
     let mb: BranchName = (main-branch $repo)
     if $mb == "" { return [{repo: ($repo | path basename), item: "-", action: "skip", why: "no master/main/damian branch"}] }
-    let wtOut: ShellRun = (do { ^git -C $repo worktree list --porcelain } | complete)
-    if $wtOut.exit_code != 0 { return [{repo: ($repo | path basename), item: "-", action: "skip", why: "git worktree list failed"}] }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^git -C $repo worktree list --porcelain } | complete)
+    if $code != 0 { return [{repo: ($repo | path basename), item: "-", action: "skip", why: "git worktree list failed"}] }
     let inWts: BranchNames = (branch-in-worktrees $repo)
     let merged: BranchNames = (merged-locals $repo $mb)
     # worktrees beyond the main one (lib/worktree.nu's linked-blocks):
     # candidate when the branch is merged and the tree is clean (git refuses
     # the rest even at --clean time). The verdict table rides the lib.
-    let wts: PorcelainBlocks = (linked-blocks $wtOut.stdout)
-    let wtRows: SweepRows = ($wts | each {|w|
-        let dirty: Flag = (((do { ^git -C $w.path status --porcelain } | complete).stdout | str trim) != "")
-        let v: Verdict = (wt-verdict $dirty ($w.branch in $merged) $mb)
-        {repo: ($repo | path basename), item: $"($w.branch) at ($w.path)", action: $v.action, why: $v.why}
+    let wts: PorcelainBlocks = (linked-blocks $stdout)
+    let wtRows: SweepRows = ($wts | each {|{$path, $branch}|
+        let dirty: Flag = (((do { ^git -C $path status --porcelain } | complete).stdout | str trim) != "")
+        let v: Verdict = (wt-verdict $dirty ($branch in $merged) $mb)
+        {repo: ($repo | path basename), item: $"($branch) at ($path)", action: $v.action, why: $v.why}
     })
     # merged local branches not checked out anywhere and not the main line.
     let brRows: SweepRows = ($merged
@@ -135,13 +136,13 @@ def orphan-audit []: nothing -> SweepRows {
     if not ($WT_DIR | path exists) { return [] }
     ls $WT_DIR
     | where type == dir
-    | each {|d|
-        let dotgit: PathText = ($d.name + "/.git")
+    | each {|{$name, $modified}|
+        let dotgit: PathText = ($name + "/.git")
         let isClone: Flag = (($dotgit | path exists) and (($dotgit | path type) == "dir"))
-        let originLive: Flag = ((do { ^git -C $d.name remote get-url origin } | complete).exit_code == 0)
-        let ageH: Hours = (age-h $d.modified (date now))
+        let originLive: Flag = ((do { ^git -C $name remote get-url origin } | complete).exit_code == 0)
+        let ageH: Hours = (age-h $modified (date now))
         let v: Verdict = (orphan-verdict $isClone $originLive $ageH ($ORPHAN_MIN_AGE / 1hr | into int))
-        {repo: "orphan", item: $d.name, action: $v.action, why: $"($v.why) — age ($ageH)h"}
+        {repo: "orphan", item: $name, action: $v.action, why: $"($v.why) — age ($ageH)h"}
     }
 }
 
@@ -151,20 +152,22 @@ def orphan-audit []: nothing -> SweepRows {
 def sweep-exec [r: SweepRow, remote: Flag]: nothing -> nothing {
     let branches: ExecRules = [
         {when: {|rr: SweepRow| $rr.action =~ 'ORPHAN'}
-         run: {|| rm -rf $r.item; emit $"orphan fixture removed: ($r.item)" }}
+         run: {|| log-step $"removing orphan fixture ($r.item)"
+                 rm -rf $r.item
+                 emit $"orphan fixture removed: ($r.item)" }}
         {when: {|rr: SweepRow| $rr.action =~ 'CLEAN'}
          run: {|| let parts: ItemParts = (item-parts $r.item)
-                 let wrem: ShellRun = (do { ^git worktree remove $parts.path } | complete)
-                 emit $"worktree remove ($parts.path): exit ($wrem.exit_code)"
-                 let bd: ShellRun = (do { ^git -C /Users/lattenero/Projects/($r.repo) branch -d $parts.branch } | complete)
-                 emit $"branch -d ($parts.branch): exit ($bd.exit_code)" }}
+                 let {exit_code: $remCode}: ShellRun = (do { ^git worktree remove $parts.path } | complete)
+                 emit $"worktree remove ($parts.path): exit ($remCode)"
+                 let {exit_code: $bdCode}: ShellRun = (do { ^git -C /Users/lattenero/Projects/($r.repo) branch -d $parts.branch } | complete)
+                 emit $"branch -d ($parts.branch): exit ($bdCode)" }}
         {when: {|rr: SweepRow| true}
-         run: {|| let bd: ShellRun = (do { ^git -C /Users/lattenero/Projects/($r.repo) branch -d $r.item } | complete)
-                 emit $"branch -d ($r.item): exit ($bd.exit_code)"
+         run: {|| let {exit_code: $bdCode}: ShellRun = (do { ^git -C /Users/lattenero/Projects/($r.repo) branch -d $r.item } | complete)
+                 emit $"branch -d ($r.item): exit ($bdCode)"
                  if $remote {
                      let name: BranchName = ($r.item | str replace "origin/" "")
-                     let pd: ShellRun = (do { ^git -C /Users/lattenero/Projects/($r.repo) push origin --delete $name } | complete)
-                     emit $"push origin --delete ($name): exit ($pd.exit_code)"
+                     let {exit_code: $pdCode}: ShellRun = (do { ^git -C /Users/lattenero/Projects/($r.repo) push origin --delete $name } | complete)
+                     emit $"push origin --delete ($name): exit ($pdCode)"
                  } }}
     ]
     ($branches | where {|row| do $row.when $r } | first | get run | do $in)
