@@ -227,6 +227,19 @@ export def find-exact [wanted: Text, items: LabeledItems]: nothing -> MaybeItem 
     $exact | first
 }
 
+# ── workspace discovery ────────────────────────────────────────────────────
+
+export type WorkspaceInfo = record<id: Text, name: Text, displayName: Text>
+export type WorkspaceInfos = list<WorkspaceInfo>
+
+# Workspaces where the user is an org member plus workspaces discovered through
+# boards they belong to as a board guest (a board in someone else's workspace
+# is not in /members/me/organizations). Org memberships win and keep their
+# order; duplicate workspace ids collapse to the first occurrence.
+export def merge-workspaces [member_ws: WorkspaceInfos, board_ws: WorkspaceInfos]: nothing -> WorkspaceInfos {
+    $member_ws | append $board_ws | uniq-by id
+}
+
 # ── board template ─────────────────────────────────────────────────────────
 
 # The columns every new board starts with, in order. create-board seeds them.

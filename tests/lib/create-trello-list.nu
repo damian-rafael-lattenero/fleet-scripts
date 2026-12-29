@@ -205,4 +205,20 @@ assert equal (pending-label-ids $p1_spec $board_labels []) ["lb1"] "a card missi
 assert equal (pending-label-ids $p1_spec $board_labels ["lb1"]) [] "a card already carrying lb1 gets nothing added (no duplicates)"
 assert equal (label-ids $p1_spec []) [] "labels without a matching board label resolve to no IDs"
 
+# 17. merge-workspaces: org memberships first, guest-board workspaces appended once by id
+let member_wss: WorkspaceInfos = [
+    {id: "o1", name: "main", displayName: "Main Workspace"}
+    {id: "o2", name: "second", displayName: "Second"}
+]
+let board_wss: WorkspaceInfos = [
+    {id: "o2", name: "stale-name", displayName: "Stale Label"}
+    {id: "guest-org", name: "userworkspace89363214", displayName: "Trello workspace"}
+    {id: "guest-org", name: "userworkspace89363214", displayName: "Trello workspace"}
+]
+let merged_ws: WorkspaceInfos = (merge-workspaces $member_wss $board_wss)
+assert equal ($merged_ws | get id) ["o1" "o2" "guest-org"] "member workspaces keep their order, guest workspaces append once"
+assert equal ($merged_ws | get 1 | get displayName) "Second" "an org membership record wins over a duplicate board-derived row"
+assert equal ((merge-workspaces [] $board_wss) | get id) ["o2" "guest-org"] "guest-only workspaces deduplicate by id"
+assert equal (merge-workspaces [] []) [] "no workspaces merges to empty"
+
 print "lib/create-trello-list ok"

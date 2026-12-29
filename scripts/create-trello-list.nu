@@ -139,8 +139,24 @@ def api-put [c: Creds, path: Text, body: JsonValue]: nothing -> JsonValue {
     http put -t application/json $url $body
 }
 
+def get-board-org-ids [c: Creds]: nothing -> TrelloIds {
+    api-get $c "/members/me/boards?filter=open&fields=idOrganization" | get idOrganization | where {|id| not ($id | is-empty) } | uniq
+}
+
+# Org memberships plus workspaces of boards the user belongs to as a board
+# guest — a board in someone else's workspace is absent from /organizations.
 def get-workspaces [c: Creds]: nothing -> TrelloWorkspaces {
-    api-get $c "/members/me/organizations?fields=id,name,displayName" | select id name displayName
+    let member_ws: TrelloWorkspaces = (api-get $c "/members/me/organizations?fields=id,name,displayName" | select id name displayName)
+    let member_ids: TrelloIds = ($member_ws | get id)
+    let missing_ids: TrelloIds = ((get-board-org-ids $c) | where {|id| $id not-in $member_ids })
+    let board_ws: TrelloWorkspaces = ($missing_ids | each {|oid|
+        try {
+            api-get $c $"/organizations/($oid)?fields=id,name,displayName" | select id name displayName
+        } catch {
+            {id: $oid, name: $oid, displayName: $oid}
+        }
+    })
+    merge-workspaces $member_ws $board_ws
 }
 
 def get-boards [c: Creds, org_id: TrelloId]: nothing -> TrelloBoards {
@@ -301,6 +317,22 @@ def resolve-workspace [c: Creds, wanted: Text, defs: Defaults]: nothing -> Label
     $hit
 }
 
+export type BoardWorkspaceHit = record<board: LabeledItem, ws_name: Text, ws_label: Text>
+export type MaybeBoardWorkspaceHit = oneof<BoardWorkspaceHit, nothing>
+export type BoardWorkspaceHits = list<BoardWorkspaceHit>
+
+# --board given without its workspace: exact-name lookup across the other
+# accessible workspaces (org memberships and guest boards). None → null.
+def find-board-elsewhere [c: Creds, wanted: Text, current_ws_id: TrelloId]: nothing -> MaybeBoardWorkspaceHit {
+    let others: TrelloWorkspaces = ((get-workspaces $c) | where {|w| $w.id != $current_ws_id })
+    let found: BoardWorkspaceHits = ($others | each {|w|
+        let hit: MaybeItem = (find-exact $wanted (labeled-boards (get-boards $c $w.id)))
+        if $hit == null { null } else { {board: $hit, ws_name: $w.name, ws_label: $w.displayName} }
+    } | compact)
+    if ($found | is-empty) { return null }
+    $found | first
+}
+
 # --create-board <name>: make a new board in the workspace with the template
 # columns (BOARD_TEMPLATE_LISTS), print them, and save the board as the new
 # default. An exact existing name is refused so a re-run never makes a
@@ -389,12 +421,20 @@ def main [
         print -e $"⛔ no board — pass --board <name> · boards of ($ws.name): ($board_names) · or --create-board <name>"
         exit 1
     }
-    let board_hit: MaybeItem = (find-item $board_wanted (labeled-boards $boards))
+    let local_hit: MaybeItem = (find-item $board_wanted (labeled-boards $boards))
+    let away: MaybeBoardWorkspaceHit = (if $local_hit == null { find-board-elsewhere $c $board_wanted $ws.id } else { null })
+    let board_hit: MaybeItem = (if $local_hit != null { $local_hit } else { $away.board? })
     if ($board_hit == null) {
-        print -e $"⛔ unknown board '($board_wanted)' in ($ws.name) — boards: ($board_names) · or --create-board '($board_wanted)'"
+        let searched: Text = ((get-workspaces $c) | get name | str join ', ')
+        print -e $"⛔ unknown board '($board_wanted)' in ($ws.name) — boards here: ($board_names) · workspaces searched: ($searched) · or --create-board '($board_wanted)'"
         exit 1
     }
     let board: LabeledItem = $board_hit
+    let target_ws_name: Text = ($away.ws_name? | default $ws.name)
+    let away_label: Text = ($away.ws_label? | default '')
+    if ($local_hit == null) and ($away_label != '') {
+        print $"note: board '($board.name)' resolved in workspace '($away_label)' ($target_ws_name)"
+    }
 
     let lists: ListRefs = (get-lists $c $board.id)
     if ($lists | is-empty) {
@@ -416,7 +456,8 @@ def main [
     let checks: Count = ($todo | get items | flatten | length)
     let needed_labels: Labels = (collect-labels $plan.cards)
     if $dry_run {
-        print $"dry run: ($todo | length) cards to create on ($board.name) · ($already) already present · ($checks) checklist items(guest-note $guest_emails | into string) — nothing written"
+        let gnote: Text = (guest-note $guest_emails)
+        print $"dry run: ($todo | length) cards to create on ($board.name) · ($already) already present · ($checks) checklist items($gnote) — nothing written"
         return
     }
     run-guest-invites $c $board.id $board.name $guest_emails
@@ -431,7 +472,7 @@ def main [
     let exist_rows: PlannedCards = ($plan.cards | where action == 'exists')
     let exist_work: CardLabelWorks = ($exist_rows | reduce --fold [] {|p, acc| exists-label-work $p $acc $board_cards })
     let labels_added: Count = (run-card-labels $c ($created_work | append $exist_work) $label_table)
-    save-defaults {workspace: $ws.name, board: $board.name, file: ($file | path expand | into string)}
+    save-defaults {workspace: $target_ws_name, board: $board.name, file: ($file | path expand | into string)}
     print $"✓ ($todo | length) cards created on ($board.name) · ($already) already present · ($checks) checklist items · ($labels_added) labels added"
     $todo | group-by list_name | items {|k, v| print $"  ($k): ($v | length) created"} | ignore
 }
