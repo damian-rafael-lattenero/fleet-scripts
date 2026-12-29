@@ -140,7 +140,7 @@ export def lint-lines [src: SourceText]: nothing -> LintFindings {
         | each {|row|
             {line: $row.line, kind: "path-type-bug", severity: "WARN",
              msg: "`path type` compared against \"\" — it returns null or a type name, never an empty string",
-             hint: "compare == \"file\" or wrap in try — on 0.117 this comparison is a type-mismatch error"}
+             hint: "compare against a type name like == \"file\" — `path type` is null for nonexistent paths and null != empty string evaluates to true"}
         })
 
     # rule: stream-self-truncate — 0.118 external `cat` output streams into a
@@ -169,7 +169,9 @@ export def lint-lines [src: SourceText]: nothing -> LintFindings {
 # captures. The 0.117 marker is the MULTIPLICATION sign (×), not ASCII x:
 # the headline rule matched neither for months until the test pinned it.
 export def headline [text: StderrText]: nothing -> HeadlineText {
-    let ls: Lines = ($text | lines)
+    # Real child stderr carries ANSI colors around the × glyph; strip once
+    # before matching so the × headline wins over the Error: fallback line.
+    let ls: Lines = ($text | ansi strip | lines)
     let marked: Lines = ($ls | where {|l|
         let t: LineText = ($l | str trim)
         ($t | str starts-with 'x ') or ($t | str starts-with '× ')

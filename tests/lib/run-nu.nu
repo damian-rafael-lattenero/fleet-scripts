@@ -71,6 +71,8 @@ assert equal (headline "  x old-style marker") "old-style marker"
 assert equal (headline "  Error: nu::parser::unknown_flag") "Error: nu::parser::unknown_flag"
 assert equal (headline "") ""
 assert equal (headline "just some output") ""
+let coloredStderr: StderrText = ("Error: \u{1b}[31mnu::parser::unknown_flag\u{1b}[0m\n\n  \u{1b}[31m×\u{1b}[0m The `open` command doesn't have flag `zzz`." + (char nl))
+assert equal (headline $coloredStderr) "The `open` command doesn't have flag `zzz`."
 
 # 9. ide-check, the pure half: diagnostics → located error lines, sorted by
 #    position, duplicates collapsed, non-Error rows dropped. The fixture
