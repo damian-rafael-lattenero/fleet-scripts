@@ -391,6 +391,48 @@ let cases: Cases = [
         rule: 'unlogged-step', language: 'py', target: '/tmp/ledger-case/sample.py'
         says: 'an effectful step with no log'
     }
+    {
+        name: '0.118: env_change lowercase pwd key', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('$env.config.hooks.env_' + 'change.pwd = [{|| null}]'))
+        rule: 'env-change-pwd-case', language: 'nu', target: $FILE
+        says: 'env_change key case'
+    }
+    {
+        name: '0.118: descending range in for', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('for x in 7' + '..2 { print $x }'))
+        rule: 'descending-range-countdown', language: 'nu', target: $FILE
+        says: 'ranges count UP only'
+    }
+    {
+        name: '0.118: descending range in pipeline', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('9' + '..3 | each {|i| print $i }'))
+        rule: 'descending-range-countdown', language: 'nu', target: $FILE
+        says: 'ranges count UP only'
+    }
+    {
+        name: '0.118: unseeded prompt var read', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('$env.PROMPT_' + 'INDICATOR'))
+        rule: 'prompt-var-unseeded', language: 'nu', target: $FILE
+        says: 'prompt variables are no longer seeded'
+    }
+    {
+        name: '0.118: destructuring with real nested if still caught', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('let {$a} = {a: 1}' + (char nl) + 'if true { if $a > 0 { print 1 } }'))
+        rule: 'nested-if', language: 'nu', target: $FILE
+        says: 'nested-if'
+    }
+    {
+        name: '0.118: alias law applies to pattern annotation', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' 'let {$x}: record<x: int> = {x: 1}')
+        rule: 'record-without-alias', language: 'nu', target: $FILE
+        says: 'Alias law'
+    }
+    {
+        name: 'law: uncollected external cat into save -f same file', hook: 'nushell-law.nu'
+        payload: (bash-payload ('^cat /tmp/ledger-a.txt | drop 1 | ' + 'save -f /tmp/ledger-a.txt'))
+        rule: 'stream-self-truncate', language: 'shell', target: ('^cat /tmp/ledger-a.txt | drop 1 | ' + 'save -f /tmp/ledger-a.txt')
+        says: 'streaming self-truncation'
+    }
 ]
 
 let clean: Cleans = [
@@ -414,6 +456,15 @@ let clean: Cleans = [
     {name: 'law: naming a long script is not running it', hook: 'nushell-law.nu', payload: (bash-payload 'rg deploy-all.nu')}
     {name: 'alias: a composed record is legal', hook: 'nu-law.nu', payload: (write-payload 'Write' ('type Data = record<a: int>' + (char nl) + 'type Event = record<data: Data>' + (char nl) + 'let e: Event = {data: {a: 1}}'))}
     {name: 'alias: a documented boundary is legal', hook: 'nu-law.nu', payload: (write-payload 'Write' ('# boundary: stdin JSON' + (char nl) + 'type JsonValue = any' + (char nl) + 'let raw: JsonValue = {a: 1}'))}
+    {name: 'pattern: untyped record destructuring', hook: 'nu-law.nu', payload: (write-payload 'Write' 'let {$a, $b} = {a: 1, b: 2}; print $a')}
+    {name: 'pattern: typed pattern annotation clean', hook: 'nu-law.nu', payload: (write-payload 'Write' ('type Pt = record<x: int>' + (char nl) + 'let {$x}: Pt = {x: 1}' + (char nl) + 'print $x'))}
+    {name: 'pattern: closure destructuring no false nested if', hook: 'nu-law.nu', payload: (write-payload 'Write' '[{a: 1} {a: 2}] | each {|{$a}| print $a }')}
+    {name: 'range: ascending range is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' '1..5 | each {|i| print $i }')}
+    {name: 'range: slice with descending bound is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' '[a b c d e] | slice 3..1')}
+    {name: 'prompt: assignment is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' '$env.PROMPT_COMMAND = "hi"')}
+    {name: 'prompt: optional read is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' '$env.PROMPT_COMMAND?')}
+    {name: 'law: collected external cat into save -f same file is clean', hook: 'nushell-law.nu', payload: (bash-payload ('^cat /tmp/ledger-a.txt | collect | ' + 'save -f /tmp/ledger-a.txt'))}
+    {name: 'law: external cat into different save file is clean', hook: 'nushell-law.nu', payload: (bash-payload ('^cat /tmp/ledger-a.txt | ' + 'save -f /tmp/ledger-b.txt'))}
 ]
 
 let tmp: TmpDir = ($"($env.TMPDIR? | default /tmp)/denial-ledger-(random uuid)")

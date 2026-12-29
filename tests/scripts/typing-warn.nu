@@ -58,4 +58,28 @@ for case in $cases {
     }
 }
 
+# 0.118 contextual advisories: name holds the phrase that must appear in
+# additionalContext, text holds the fixture. The warn builds valid JSON.
+let realAdv: Cases = [
+    {name: '0.118 CSV/TSV', text: ('"a,b' + (char nl) + '1,2" | from ' + 'csv'), warns: true}
+    {name: 'CVE-2026-160827', text: '$rows | into sqlite dbfile', warns: true}
+    {name: 'CVE-2026-160828', text: '$rows | stor update', warns: true}
+    {name: 'case-sensitive', text: '$env.pwd', warns: true}
+    {name: '%:z', text: 'date now | format date "%Z"', warns: true}
+    {name: '--unit sec', text: '1744992000 | into datetime', warns: true}
+    {name: 'export-env', text: ('nu-check ' + 'examples mod.nu'), warns: true}
+    {name: 'typed pattern stays quiet', text: ('type Pt = record<x: int>' + (char nl) + 'let {$x}: Pt = {x: 1}' + (char nl) + 'print $x'), warns: false}
+]
+for c in $realAdv {
+    let run: Run = (fire $HOOK $c.text)
+    assert equal $run.exit_code 0 $"($c.name): 0.118 advisory never denies"
+    if $c.warns {
+        assert (($run.stdout | str length) > 0) $"($c.name): advisory emits hook JSON"
+        let ctx: CaseText = ($run.stdout | from json | get hookSpecificOutput.additionalContext)
+        assert ($ctx | str contains $c.name) $"($c.name): additionalContext names the advisory"
+    } else {
+        assert equal $run.stdout '' $"($c.name): typed pattern emits no warning"
+    }
+}
+
 print $"scripts/typing-warn ok — ($cases | length) cases: aliases stay silent, the two advisory shapes warn and build"

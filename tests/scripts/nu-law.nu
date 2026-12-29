@@ -212,6 +212,39 @@ def core-suite []: nothing -> nothing {
     assert ($absentLesson | str contains 'not one character of old_string occurs') 'nothing matching is said plainly'
     let wholeLesson: FixtureBody = (mismatch-lesson 'abc abc' 'abc')
     assert ($wholeLesson | str contains 'the whole old_string occurs') 'the whole text matching is said plainly'
+
+    # ── 0.118: destructuring patterns and the 0.118 verdict/warn tables ──
+    let typedPat: FixtureBody = ('type Pt = record<x: int>' + (char nl) + 'let {$x}: Pt = {x: 1}' + (char nl) + 'print $x')
+    assert equal (verdict-clean (alias-verdict $typedPat)) true 'a named-alias pattern annotation passes'
+    assert equal (verdict-clean (typing-verdict '/tmp/x.nu' $typedPat)) true 'a typed pattern is clean under typing law'
+    let rawPatType: FixtureBody = 'let {$x}: record<x: int> = {x: 1}'
+    assert equal (rule-of (alias-verdict $rawPatType)) 'record-without-alias' 'an inline record after a pattern is still judged'
+    let rawScalarPat: FixtureBody = 'let {$x}: string = "a"'
+    assert equal (rule-of (alias-verdict $rawScalarPat)) 'scalar-without-alias' 'a raw scalar after a pattern needs a named alias under strict'
+    let loosePat: FixtureBody = 'let {$a, $b} = {a: 1, b: 2}'
+    let loosePatV: Verdict = (typing-verdict '/tmp/x.nu' $loosePat)
+    assert equal $loosePatV.deny false 'an untyped pattern warns, never denies'
+    assert ($loosePatV.warnings.0 | str contains '{$a, $b}') 'the advisory names the untyped pattern'
+
+    let downRange: FixtureBody = ('7' + '..2')
+    assert equal (descending-ranges ('for x in ' + $downRange + ' { print $x }')) [$downRange] 'a literal countdown in for is found'
+    assert equal (descending-ranges ('# 7' + '..2 comment')) [] 'comment ranges are ignored'
+    assert equal (descending-ranges '[a b c d] | slice 3..1') [] 'slice ranges with descending bounds are legal'
+    assert equal (descending-ranges '1..5 | each {|i| print $i }') [] 'ascending ranges are clean'
+
+    assert equal (rule-of (verdict-0118 ('$env.config.hooks.env_' + 'change.pwd = [{|| null}]'))) 'env-change-pwd-case' 'lowercase env_change pwd key denies'
+    assert equal (rule-of (verdict-0118 '$env.config.hooks.env_change.PWD = [{|| null}]')) '' 'uppercase PWD in env_change passes'
+    assert equal (rule-of (verdict-0118 ('for x in ' + $downRange + ' { print $x }'))) 'descending-range-countdown' 'descending literal range denies'
+    assert equal (rule-of (verdict-0118 ('$env.PROMPT_' + 'COMMAND'))) 'prompt-var-unseeded' 'reading an unseeded prompt variable denies'
+    assert equal (rule-of (verdict-0118 '$env.PROMPT_COMMAND = "ok"')) '' 'assigning a prompt variable is legal'
+    assert equal (rule-of (verdict-0118 '$env.PROMPT_COMMAND?')) '' 'optional prompt variable read is legal'
+
+    let wCsv: TestLines = (warnings-0118 ('from ' + 'csv'))
+    assert equal ($wCsv | length) 1 'unconverted csv parsing advises once'
+    assert equal (warnings-0118 ('from csv | into ' + 'int a')) [] 'csv with an into int conversion is silent on the csv advisory'
+    let wSql: TestLines = (warnings-0118 ('into ' + 'sqlite t'))
+    assert equal ($wSql | length) 1 'into sqlite advises about the open CVE'
+    assert equal (warnings-0118 'print 1') [] 'plain code gets no 0.118 warnings'
 }
 
 core-suite

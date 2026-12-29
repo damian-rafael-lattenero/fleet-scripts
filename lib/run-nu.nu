@@ -57,7 +57,11 @@ export def lint-lines [src: SourceText]: nothing -> LintFindings {
         | each {|row| {line: $row.line, m: ($row.text | parse --regex 'open\s+(?:--raw\s+)?[{(]?([\w./~-]+)')} }
         | where {|r| not ($r.m | is-empty)}
         | each {|r| {line: $r.line, path: ($r.m | first).capture0}})
-    let saved: PathHits = ($codeLines
+    # 0.118: `collect` before save materializes the stream first, so an explicit
+    # materialize-then-overwrite line does not race its own read.
+    let saveLines: CodeLines = ($codeLines
+        | where {|row| not ((($row.text | split row --regex '\bsave\s' | get -o 0 | default '') | str contains 'collect')) })
+    let saved: PathHits = ($saveLines
         | each {|row| {line: $row.line, m: ($row.text | parse --regex 'save\s+(?:-f\s+)?([\w./~-]+)')} }
         | where {|r| not ($r.m | is-empty)}
         | each {|r| {line: $r.line, path: ($r.m | first).capture0}})
@@ -113,7 +117,7 @@ export def lint-lines [src: SourceText]: nothing -> LintFindings {
     # rule: self-overwrite — open X | ... | save -f X in the SAME pipeline line
     # where X is ANY token (literal path OR $var): the $var variant ducked
     # under the literal-only self-truncate rule (audit 17/11).
-    let f5: LintFindings = ($codeLines
+    let f5: LintFindings = ($saveLines
         | each {|row|
             let opens: Hits = ($row.text | parse --regex 'open\s+(?:--raw\s+)?(\$?[\w./~-]+)' | each {|p| $p.capture0 })
             let saves: Hits = ($row.text | parse --regex 'save\s+(?:--raw\s+)?(?:-f\s+)?(\$?[\w./~-]+)' | each {|p| $p.capture0 })
@@ -139,7 +143,24 @@ export def lint-lines [src: SourceText]: nothing -> LintFindings {
              hint: "compare == \"file\" or wrap in try — on 0.117 this comparison is a type-mismatch error"}
         })
 
-    $findings | append $f1 | append $f2 | append $f3 | append $f4 | append $f5 | append $f6 | sort-by line
+    # rule: stream-self-truncate — 0.118 external `cat` output streams into a
+    # forced save of the same path unless materialized with collect first.
+    let f7: LintFindings = ($codeLines
+        | each {|row|
+            let cats: Hits = ($row.text | parse --regex '(?:^|\|\s*)\^?cat\s+(\$?[\w./~-]+)' | each {|p| $p.capture0 })
+            let writes: Hits = ($row.text | parse --regex 'save\s+(?:--raw\s+)?(?:-f|--force)\s+(\$?[\w./~-]+)' | each {|p| $p.capture0 })
+            let overlap: Hits = ($cats | where {|c| $c in $writes })
+            if ($overlap | is-empty) or ($row.text | str contains 'collect') {
+                null
+            } else {
+                {line: $row.line, kind: "stream-self-truncate", severity: "ERROR",
+                 msg: $"external cat into forced save of '($overlap | str join ", ")' without collect",
+                 hint: "0.118 streams external output — put `collect` before save (check exit status with complete first), or write a temp file and mv"}
+            }
+        }
+        | where {|f| $f != null})
+
+    $findings | append $f1 | append $f2 | append $f3 | append $f4 | append $f5 | append $f6 | append $f7 | sort-by line
 }
 
 # Extract the error headline from a stderr capture: nu's own errors carry

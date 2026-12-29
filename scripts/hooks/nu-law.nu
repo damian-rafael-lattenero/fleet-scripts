@@ -114,6 +114,10 @@ type Position = int
 type Probes = list<Count>
 type ShapeRow = record<when: Flag, says: Message>
 type ShapeRows = list<ShapeRow>
+type RangePair = record<pair: Text, diff: Count>
+type RangePairs = list<RangePair>
+type PatBindRow = record<t: Text>
+type PatBindRows = list<PatBindRow>
 
 const DENIALS: LogPath = '/Users/lattenero/.zcode/hooks/state/denials.tsv'
 
@@ -182,7 +186,15 @@ def defs-without-signature [src: SourceText]: nothing -> ParamNames {
 def untyped-bindings [src: SourceText]: nothing -> ParamNames {
     let all: ParamNames = ($src | parse -r '(?m)^\s*(?:let|const|mut)\s+(?<n>[\w\-]+)\s*=' | get -o n | default [])
     let typed: ParamNames = ($src | parse -r '(?m)^\s*(?:let|const|mut)\s+(?<n>[\w\-]+)\s*:' | get -o n | default [])
-    $all | where {|n| not ($n in $typed) } | uniq
+    let untypedPat: ParamNames = ($src
+        | lines
+        | each {|l|
+            let m: NameRows = ($l | parse -r '^\s*(?:let|const|mut)\s+(?<n>[\{\[].*?[\]\}])\s*=(?!=)')
+            if ($m | is-empty) { return '' }
+            $m | get 0.n
+        }
+        | where {|s| ($s | str length) > 0 })
+    ($all ++ $untypedPat | where {|n| not ($n in $typed) } | uniq)
 }
 
 # Agent micro-errors: PROSE in literal parens inside $"..." is a command call.
@@ -377,13 +389,87 @@ export def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
     let proseLines: Lines = (prose-in-interpolation $body)
     # The parts are computed OUTSIDE the branch: an if-expression is legal at
     # depth 0, and the owner's law forbids an if inside an if.
-    let part1: Message = (if ($looseBindings | is-empty) { '' } else { $"untyped bindings: ($looseBindings | first 4 | str join ', ') — annotate as `let n: int = ...` unless the type is evident on the line. " })
+    let part1: Message = (if ($looseBindings | is-empty) { '' } else { 'untyped bindings: ' + ($looseBindings | first 4 | str join ', ') + ' — annotate with a named alias like `let n: Row` or pattern annotation `let {$a}: Row` unless the type is evident on the line. ' })
     let part2: Message = (if ($proseLines | is-empty) { '' } else { $"possible LITERAL PARENS in interpolation — they are command calls: ($proseLines | str join ' ⏎ ') — escape them or drop the prose parens. " })
     let ctx: Message = $"⚖️ Nushell law on ($file | path basename): ($part1)($part2)"
     if (not ($looseBindings | is-empty)) or (not ($proseLines | is-empty)) {
         return {deny: false, rule: '', message: '', warnings: [$ctx]}
     }
     empty-verdict
+}
+
+# ── 0.118 laws: support destructuring, deny hard traps, warn contextual traps ──
+
+def non-comment-body [body: Body]: nothing -> Body {
+    $body | lines | where {|l| not (($l | str trim) | str starts-with '#') } | str join (char nl)
+}
+
+# Literal integer ranges with start > end outside slice commands (0.118 counts up only).
+export def descending-ranges [src: SourceText]: nothing -> ParamNames {
+    let sliceRe: Pattern = '\b(slice|str\s+substring|bytes\s+at|drop\s+nth|str\s+index-of|detect\s+columns)\b'
+    let rangeRe: Pattern = '(?<![.\w])(?<a>\d{1,9})\.\.(?<b>\d{1,9})(?![\d.])'
+    let cleanLines: Lines = ((non-comment-body $src) | lines | where {|l| not ($l =~ $sliceRe) })
+    let pairs: RangePairs = ($cleanLines
+        | each {|l|
+            $l | parse -r $rangeRe | each {|r|
+                let a: Count = ($r.a | into int)
+                let b: Count = ($r.b | into int)
+                {pair: $"($a)..($b)", diff: ($a - $b)}
+            }
+        }
+        | flatten)
+    $pairs | where {|p| $p.diff > 0 } | get pair | uniq
+}
+
+# Hard 0.118 traps: silent wrong behavior or startup/runtime failure the parser
+# does not reject on its own. Pure verdict; main denies on it.
+export def verdict-0118 [body: Body]: nothing -> GateVerdict {
+    let src: Body = (non-comment-body $body)
+    let envDot: Pattern = 'env_change\.pwd\b'
+    let envRec: Pattern = 'env_change\s*:\s*\{[^}]*\bpwd\s*:'
+    let badEnv: Flag = ($src =~ $envDot) or ($src =~ $envRec)
+    if $badEnv {
+        let text: Message = '⛔ 0.118 env_change key case — environment names are case-sensitive on macOS: the lowercase `pwd` key in `env_change` never runs on directory changes and prints an error on 0.118. Use capital `PWD` (`$env.config.hooks.env_change.PWD`).'
+        return {deny: true, rule: 'env-change-pwd-case', message: $text, warnings: []}
+    }
+
+    let ranges: ParamNames = (descending-ranges $src)
+    if not ($ranges | is-empty) {
+        let text: Message = $"⛔ 0.118 ranges count UP only — these literal ranges are now EMPTY instead of counting down: ($ranges | str join ', '). To count down, count up and reverse: `1..5 | reverse`."
+        return {deny: true, rule: 'descending-range-countdown', message: $text, warnings: []}
+    }
+
+    let pPat: Pattern = '\$env\.(?:PROMPT_[A-Z_]+|TRANSIENT_PROMPT_[A-Z_]+)(?!\w)(?!\s*[=?:])'
+    let rPat: Pattern = '\$env\.config\.render_right_prompt_on_last_line(?!\w)(?!\s*[=+])'
+    if (($src =~ $pPat) or ($src =~ $rPat)) {
+        let text: Message = '⛔ 0.118 prompt variables are no longer seeded at startup — reading an unset legacy `PROMPT` variable fails. Read `$env.config.prompt.left` (or `.right`, `.indicator`, `.transient.*`) instead, or probe with optional access (append `?` after the variable name) when checking a user override. For right-prompt placement use `prompt.render_right_on_last_line` (the old last-line key can no longer be read).'
+        return {deny: true, rule: 'prompt-var-unseeded', message: $text, warnings: []}
+    }
+    empty-verdict
+}
+
+# Contextual 0.118 advisories: depend on the caller's intent, so they teach in
+# one merged WARN block and never block the edit.
+export def warnings-0118 [body: Body]: nothing -> Warnings {
+    let src: Body = (non-comment-body $body)
+    let csvRaw: Flag = ($src =~ '(?:from\s+(?:csv|tsv)|open\s+[^\n\s]+\.(?:csv|tsv))')
+    let csvInfer: Flag = ($src =~ 'from\s+(?:csv|tsv)\s+--infer')
+    let csvConvert: Flag = ($src =~ '\binto\s+(?:int|float|decimal)\b') or ($src =~ 'detect\s+type')
+    let csvHit: Flag = $csvRaw and (not $csvInfer) and (not $csvConvert)
+    let sqliteHit: Flag = ($src =~ '\binto\s+sqlite\b') or ($src =~ '\bstor\s+update\b')
+    let envCaseHit: Flag = ($src =~ '\$env\.(?:Config|Pwd|pwd|Home|home|Term|term)\b')
+    let dateZHit: Flag = ($src =~ 'format\s+date\s+["\x27][^"\x27\n]*%Z')
+    let dtNsHit: Flag = ($src =~ '(?<![.\w])\d+\s*\|\s*into\s+datetime(?!\s+-)')
+    let checkExHit: Flag = ($src =~ '\bnu-check\s+examples\b')
+    let rows: ShapeRows = [
+        {when: $csvHit says: '⚠️ 0.118 CSV/TSV — every field is a string by default (files, parsing and CSV responses no longer infer numbers). Convert numeric columns with `into int`/`into float` before math, sort or `join` (join keys now require matching types), or pass `--infer` intentionally. `--no-infer` is deprecated.'}
+        {when: $sqliteHit says: '⚠️ SQLite key SQL injection (CVE-2026-160827 and CVE-2026-160828) still affects Nushell 0.118.0: backticks in record keys (into-sqlite path) or crafted record keys (stor-update path) rewrite SQL statements. Allowlist or sanitize record keys (reject backticks, quotes, spaces) before piping untrusted data until upstream PR #20113 ships in a release.'}
+        {when: $envCaseHit says: '⚠️ 0.118 environment names are case-sensitive on macOS (only `PATH`, `NO_COLOR`, `FORCE_COLOR`, `CLICOLOR` stay case-insensitive). Spell the real name: `$env.PWD` (uppercase PWD), `$env.TERM`, `$env.HOME`, `$env.config` (lowercase config).'}
+        {when: $dateZHit says: '⚠️ 0.118 zoned dates — `%Z` formats the zone abbreviation (like EDT) rather than a numeric offset; `%:Q` gives the IANA zone name and `%:z` gives the numeric UTC offset (`-04:00`). Use `%:z` where an offset was expected.'}
+        {when: $dtNsHit says: '⚠️ 0.118 `into datetime` — an integer piped in without `--unit` is read as nanoseconds. Pass `--unit sec` or `--unit ms` for epoch seconds or milliseconds, or pipe a duration such as `1744992000sec`.'}
+        {when: $checkExHit says: '⚠️ `nu-check` `examples` subcommand imports the module and EXECUTES its `export-env` blocks even with zero qualifying examples, and never fails the process on failing examples — assert `status != pass` is empty and check expected row counts; write `./examples` for a path named `examples`.'}
+    ]
+    $rows | where when | get says
 }
 
 # ── the alias law: no weak types, no inline shapes, no nesting ────────────
@@ -419,9 +505,11 @@ def binding-findings [body: Body, strict: Flag]: nothing -> AliasFindings {
     | each {|row|
         let line: SourceLine = $row.item
         let n: LineNumber = ($row.index + 1)
-        let m: BindingRows = ($line | parse -r '^\s*(?:let|const|mut)\s+(?<n>[\w\-]+)\s*:\s*(?<t>[^=]+?)\s*=(?!=)')
-        if ($m | is-empty) { return (no-finding) }
-        annotation-finding $n ($m | get 0.n) ($m | get 0.t) $strict
+        let plain: BindingRows = ($line | parse -r '^\s*(?:let|const|mut)\s+(?<n>[\w\-]+)\s*:\s*(?<t>[^=]+?)\s*=(?!=)')
+        if not ($plain | is-empty) { return (annotation-finding $n ($plain | get 0.n) ($plain | get 0.t) $strict) }
+        let pat: PatBindRows = ($line | parse -r '^\s*(?:let|const|mut)\s+[\{\[].*?[\]\}]\s*:\s*(?<t>[^=]+?)\s*=(?!=)')
+        if ($pat | is-empty) { return (no-finding) }
+        annotation-finding $n 'pattern' ($pat | get 0.t) $strict
     }
     | where {|f| $f.line > 0 }
 }
@@ -976,8 +1064,12 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
     let lint: GateVerdict = (if $isNu { lint-verdict $checkBody } else { empty-verdict })
     if $lint.deny { deny-and-stop $lint $file $lang $tool $sid $log }
 
+    let v0118: GateVerdict = (if $isNu { verdict-0118 $checkBody } else { empty-verdict })
+    if $v0118.deny { deny-and-stop $v0118 $file $lang $tool $sid $log }
+
     let english: Warnings = (english-warnings $file $checkBody)
-    let warnings: Warnings = ($typing.warnings ++ $aliases.warnings ++ $lint.warnings ++ $english)
+    let warn0118: Warnings = (if $isNu { warnings-0118 $checkBody } else { [] })
+    let warnings: Warnings = ($typing.warnings ++ $aliases.warnings ++ $lint.warnings ++ $english ++ $warn0118)
     if not ($warnings | is-empty) {
         let ctx: Message = ($warnings | str join "\n\n")
         trace-event $sid 'nu-law' 'warn' $file --tool $tool --chars ($ctx | str length) --text $ctx

@@ -75,6 +75,13 @@ def core-suite []: nothing -> nothing {
     assert equal (first-hit $denies "grep '[ -f x' file") 'test-bracket' 'the bracket test is denied'
     assert equal (first-hit $denies '^str trim') 'caret-builtin' 'the caret never marks a builtin'
     assert equal (first-hit $denies '^git status') '' 'the caret marks an external'
+
+    # ── 0.118 external self-truncation: uncollected external cat into save -f of same file ──
+    assert equal (first-hit $denies ('^cat /tmp/a.txt | lines | drop 1 | ' + 'save -f /tmp/a.txt')) 'stream-self-truncate' 'uncollected external cat into save -f of same path denies'
+    assert equal (first-hit $denies ('cat /tmp/a.txt | ' + 'save --raw -f /tmp/a.txt')) 'stream-self-truncate' 'bare cat without caret into save -f also denies'
+    assert equal (first-hit $denies ('^cat /tmp/a.txt | lines | drop 1 | collect | ' + 'save -f /tmp/a.txt')) '' 'collect before save materializes first and is legal'
+    assert equal (first-hit $denies ('^cat /tmp/a.txt | lines | ' + 'save -f /tmp/b.txt')) '' 'writing a different file is legal'
+    assert equal (first-hit $denies ('^cat /tmp/a.txt | lines | ' + 'save /tmp/a.txt')) '' 'save without -f overwrite flag is not this denial'
     assert equal (first-hit $denies 'print "clean"') '' 'plain nu passes every row'
 
     # ── the habit rows: every sleep and every while/loop denies ────────

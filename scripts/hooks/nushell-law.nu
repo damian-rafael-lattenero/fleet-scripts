@@ -186,6 +186,37 @@ export def long-reason [cmd: CommandText]: nothing -> ScriptText {
   ''
 }
 
+# 0.118 streaming self-truncation: `$in` and `drop` stream, so an external
+# reader piped straight into `save -f` of the same file can truncate before
+# reading finishes. A `collect` between reader and `save` materializes first.
+# pure
+def save-force-target [seg: Word]: nothing -> Word {
+  if not ($seg =~ '\bsave\b') { return '' }
+  if not ($seg =~ '\s-f(\s|$)|\s--force(\s|$)') { return '' }
+  ($seg | parse -r 'save\s+(?:-f\s+|--force\s+|--raw\s+)*["\x27]?(?<p>[^"\x27\s|]+)' | get -o 0.p | default '')
+}
+
+# pure
+def cat-source [seg: Word]: nothing -> Word {
+  ($seg | parse -r '^\^?cat\s+["\x27]?(?<p>[^"\x27\s|]+)' | get -o 0.p | default '')
+}
+
+# pure
+def pipe-self-truncates [line: CommandText]: nothing -> HitFlag {
+  let segs: Words = ($line | split row '|' | each {|s| $s | str trim })
+  $segs | enumerate | where {|row|
+    let dst: Word = (save-force-target $row.item)
+    let before: Words = ($segs | take $row.index)
+    let catMatch: HitFlag = ($before | each {|s| cat-source $s } | any {|p| ($p | is-not-empty) and ($p == $dst) })
+    ($dst | is-not-empty) and $catMatch and not (($before | str join '|') | str contains 'collect')
+  } | is-not-empty
+}
+
+# pure
+export def external-self-truncates [cmd: CommandText]: nothing -> HitFlag {
+  ($cmd | split row --regex '[;\n]' | any {|l| pipe-self-truncates $l })
+}
+
 # The deny table, row order = precedence: bash escapes first, then the laws
 # the parser cannot teach, then the bash habits that are never valid nushell.
 # Each closure takes the command as its argument.
@@ -223,6 +254,9 @@ export def deny-rules []: nothing -> DenyRules {
     {name: 'bash-redirect'
      when: {|c: string| $c =~ '\b[012]>(&[012]|/dev/null|/dev/)' }
      says: "⛔ Bash redirects do not exist here: `cmd out+err> file` merges streams, `cmd e>|` discards stderr, and `cmd | complete` hands stdout, stderr and exit_code to you as VALUES."}
+    {name: 'stream-self-truncate'
+     when: {|c: string| external-self-truncates $c }
+     says: "⛔ 0.118 streaming self-truncation: `$in` and `drop` now stream, so an external `cat` piped straight into `save -f` of the SAME file can empty the file before reading finishes. Insert `collect` before `save` (and check the producer's `complete.exit_code` first), or write a temp file and `mv` it over the original."}
     {name: 'literal-dollar'
      when: {|c: string| $c =~ '"\$[A-Z({]' }
      says: "⛔ A double-quoted string keeps the dollar LITERAL: \"v=$a\" prints v=$a. Interpolation is its own syntax — dollar-bracket-quote form — and the env is `$\"($env.HOME)/x\"`; a bash command-substitution is a value you compute first into a variable."}

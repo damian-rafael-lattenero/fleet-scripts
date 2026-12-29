@@ -11,6 +11,7 @@
 # kind: e2e
 use std/assert
 use ../../lib/run-nu.nu *
+use ../../lib/log.nu [log-step]
 
 export type RuleNames = list<string>
 
@@ -98,5 +99,23 @@ assert ($edge | first | str contains 'Incomplete math expression') 'the edge rep
 let cleanLib: FilePath = ($env.FILE_PWD | path dirname | path dirname | path join 'lib' 'run-nu.nu')
 assert equal (ide-errors $cleanLib) [] 'a clean file comes back empty'
 rm $realBroken
+
+# 11. 0.118 stream-self-truncate and collect materialization exemption
+let extUncollected: LintFindings = (lint-lines ('^cat /tmp/a.txt | lines | drop 1 | ' + 'save -f /tmp/a.txt'))
+assert equal ($extUncollected | where kind == stream-self-truncate | length) 1
+assert equal ($extUncollected | where kind == stream-self-truncate | get 0.severity) "ERROR"
+let extCollected: LintFindings = (lint-lines ('^cat /tmp/a.txt | lines | collect | ' + 'save -f /tmp/a.txt'))
+assert equal ($extCollected | where kind == stream-self-truncate | length) 0
+let extOther: LintFindings = (lint-lines ('^cat /tmp/a.txt | ' + 'save -f /tmp/b.txt'))
+assert equal ($extOther | where kind == stream-self-truncate | length) 0
+let openCollected: LintFindings = (lint-lines ('open --raw /tmp/c.txt | lines | collect | ' + 'save -f /tmp/c.txt'))
+assert equal ($openCollected | where kind in [self-overwrite self-truncate] | length) 0 'collect before save exempts open self-overwrite rules'
+
+log-step 'writing 0.118 cell-path-type fixture'
+let realCellPath: FilePath = ('/tmp/ide-cell-' + (random uuid) + '.nu')
+('let r = {a: 5}' + (char nl) + 'let x: string = $r.a') | save -f $realCellPath
+assert (ide-errors $realCellPath | is-not-empty) '0.118 cell-path-types errors are reported by ide-errors'
+log-step 'removing cell-path-type fixture'
+rm $realCellPath
 
 print "test_run_nu ok"
