@@ -104,6 +104,8 @@ let m2: MatchRows = (match-catalog $cat 'deploy')
 assert equal ($m2 | get name) ['deploy-all' 'deploy-bot']
 let m3: MatchRows = (match-catalog $cat 'health')
 assert equal ($m3 | get 0.name) 'healthcheck'
+assert equal ($m3 | get 0.score) 8 'a name-substring match is a strong match'
+assert equal ($m3 | get 0.why) 'name:health' 'the substring match carries the name evidence tag'
 assert equal (match-catalog $cat 'zzzznothing') []
 
 # 11. hint-block: '' without a strong match; capped, names the verb, silent on noise.
@@ -114,6 +116,8 @@ assert ($hint | str contains '🎯 fleet verbs matching this prompt')
 assert ($hint | str contains '• deploy-bot — ')
 assert ($hint | str contains 'run: fleet <verb> --help')
 assert equal (($hint | lines) | length) 3
+let healthHint: Text = (hint-block (match-catalog $cat 'run a health check') 3)
+assert ($healthHint | str contains '• healthcheck — ') 'a name-substring match reaches the strong hint band'
 
 # 12. catalog-block: one line per row, sorted by name, long descriptions clipped.
 let block: Text = (catalog-block $cat)

@@ -34,6 +34,12 @@ assert equal $answer.hookSpecificOutput.hookEventName 'UserPromptSubmit' 'the ev
 assert ($answer.hookSpecificOutput.additionalContext | str contains 'deploy-bot') 'the hint names the matching verb'
 assert ($answer.hookSpecificOutput.additionalContext | str contains 'fleet <verb> --help') 'the hint teaches the help verb'
 
+let healthPayload: Payload = {hook_event_name: 'UserPromptSubmit', session_id: 'fleet-catalog-test', prompt: 'Run a health check'}
+let healthRun: Run = (fire $HOOK $healthPayload)
+assert equal $healthRun.exit_code 0 'the health prompt exits 0'
+let healthAnswer: Answer = ($healthRun.stdout | from json)
+assert ($healthAnswer.hookSpecificOutput.additionalContext | str contains 'healthcheck') 'a name-substring match hints the healthcheck verb'
+
 let quietPayload: Payload = {hook_event_name: 'UserPromptSubmit', session_id: 'fleet-catalog-test', prompt: 'hello there friend'}
 let quiet: Run = (fire $HOOK $quietPayload)
 assert equal $quiet.exit_code 0 'a neutral prompt exits 0'

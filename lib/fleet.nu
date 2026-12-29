@@ -266,7 +266,7 @@ export def clip [text: Text, width: TopCount]: nothing -> ClipText {
 export def score-token [row: CatalogRow, token: Text, nameParts: Tokens, argTokens: Tokens, descTokens: Tokens]: nothing -> TokenHit {
     if $token == $row.name { return {score: 20, tag: ('name:' + $token)} }
     if ($token in $nameParts) { return {score: 10, tag: ('name:' + $token)} }
-    if (($token | str length) >= 4) and ($row.name | str contains $token) { return {score: 4, tag: ('near:' + $token)} }
+    if (($token | str length) >= 4) and ($row.name | str contains $token) { return {score: 8, tag: ('name:' + $token)} }
     if ($token in $argTokens) { return {score: 2, tag: ('args:' + $token)} }
     if ($token in $descTokens) { return {score: 1, tag: ('desc:' + $token)} }
     {score: 0, tag: ''}
