@@ -46,23 +46,23 @@ def emit [line: LineText]: nothing -> nothing {
 
 def elapsed-of [pid: Pid]: nothing -> ElapsedText {
     if $pid <= 0 { return "-" }
-    let probe: ShellRun = (do { ^ps -p $pid -o etime= } | complete)
-    if $probe.exit_code != 0 { "-" } else { $probe.stdout | str trim }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^ps -p $pid -o etime= } | complete)
+    if $code != 0 { "-" } else { $stdout | str trim }
 }
 
 # One label's bootout: the action column AND whether the line is a failure.
 def bootout-job [uid: UidText, label: LabelText, was_running: Flag]: nothing -> ActionText {
-    let r: ShellRun = (do { ^launchctl bootout $"gui/($uid)/($label)" } | complete)
-    let text: LineText = ([$r.stderr $r.stdout] | str join " ")
-    (bootout-verdict $r.exit_code $was_running $text)
+    let {exit_code: $code, stdout: $stdout, stderr: $stderr}: ShellRun = (do { ^launchctl bootout $"gui/($uid)/($label)" } | complete)
+    let text: LineText = ([$stderr $stdout] | str join " ")
+    (bootout-verdict $code $was_running $text)
 }
 
 # One job's line: launchd's state + the action this run takes (or would take).
 def scan-job [uid: UidText, job: JobName, label: LabelText, kill: Flag]: nothing -> StopRow {
-    let probe: ShellRun = (do { ^launchctl print $"gui/($uid)/($label)" } | complete)
-    let loaded: Flag = ($probe.exit_code == 0)
-    let running: Flag = ($loaded and ($probe.stdout | lines | any {|l| $l =~ 'state = running'}))
-    let pid: Pid = (if $running { pid-of $probe.stdout } else { 0 })
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^launchctl print $"gui/($uid)/($label)" } | complete)
+    let loaded: Flag = ($code == 0)
+    let running: Flag = ($loaded and ($stdout | lines | any {|l| $l =~ 'state = running'}))
+    let pid: Pid = (if $running { pid-of $stdout } else { 0 })
     let action: ActionText = (match (action-mode-for $kill $loaded) {
         "plan" => (plan-action $loaded)
         "kill" => (bootout-job $uid $label $running)
@@ -83,12 +83,12 @@ def main [--force, --dry-run]: nothing -> nothing {
     let uid: UidText = (user-id)
     let stamp: Stamp = (date now | format date "%Y-%m-%d %H:%M:%S")
     emit $"== deploy-stop ($stamp) kill=($kill) =="
-    let rows: StopRows = ($JOBS | each {|j| scan-job $uid $j.job $j.label $kill})
+    let rows: StopRows = ($JOBS | each {|{$job, $label}| scan-job $uid $job $label $kill})
     emit ($rows | select job state pid elapsed action | table -w 96)
-    let running: Count = ($rows | where {|r| $r.state == "RUNNING"} | length)
+    let running: Count = ($rows | where {|{$state}| $state == "RUNNING"} | length)
     let failed: StopRows = ($rows | where {|r| failed? $r.action})
     let warnings: Messages = (
-        $rows | each {|r| swap-warning $r.job $r.state} | where {|w| $w | is-not-empty}
+        $rows | each {|{$job, $state}| swap-warning $job $state} | where {|w| $w | is-not-empty}
     )
     $warnings | each {|w| emit $w }
     # The verdict lines as DATA, so the kill branch carries no second if.
@@ -99,7 +99,7 @@ def main [--force, --dry-run]: nothing -> nothing {
     })
     if $kill {
         emit (stop-summary ($rows | where {|r| $r.action == "stopped"} | length) $running)
-        $failed | each {|r| emit $"✗ ($r.job) ($r.label): ($r.action)" }
+        $failed | each {|{$job, $label, $action}| emit $"✗ ($job) ($label): ($action)" }
         $verdict | each {|m| emit $m }
     } else {
         emit $"read-only (--dry-run): ($running) running — the default kills the four deploy jobs"

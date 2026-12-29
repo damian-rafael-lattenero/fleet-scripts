@@ -7,9 +7,13 @@
 # plugin reconnects on its own. Final verification: /ready 200 + health-check
 # 8 layers (nu ~/Projects/agent-brain/scripts/health-check.nu).
 
+# aliases: strict
+
 # long: a cold gradle build crosses 2 minutes — the 2-minute law
-const NU: string = "/opt/homebrew/bin/nu"
-const BRAIN_SCRIPT: string = "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu"
+export type NuBin = string
+export type ChildScript = string
+const NU: NuBin = "/opt/homebrew/bin/nu"
+const BRAIN_SCRIPT: ChildScript = "/Users/lattenero/Projects/agent-brain/scripts/deploy-brain.nu"
 
 def main []: nothing -> nothing {
     print $"🚀 (ansi cyan)Agent-brain: deploy-brain(ansi reset) \(build + restart + /ready check\)"

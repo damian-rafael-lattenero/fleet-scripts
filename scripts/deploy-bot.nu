@@ -11,9 +11,13 @@
 # another restart — six in 45 minutes was the 4/11 "bad connection".
 # Final verification: /status from the phone (channel UP).
 
+# aliases: strict
+
 # long: a cold gradle build crosses 2 minutes — the 2-minute law
-const NU: string = "/Users/lattenero/.local/bin/nu-nightly"
-const BOT_SCRIPT: string = "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu"
+export type NuBin = string
+export type ChildScript = string
+const NU: NuBin = "/Users/lattenero/.local/bin/nu-nightly"
+const BOT_SCRIPT: ChildScript = "/Users/lattenero/Projects/zcode-bot-kotlin/scripts/deploy-daemon.nu"
 
 def main []: nothing -> nothing {
     print $"🚀 (ansi cyan)ZCode mirror bot: deploy-daemon(ansi reset) \(build + install + LaunchAgent + heartbeat\)"

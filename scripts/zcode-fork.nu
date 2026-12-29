@@ -85,8 +85,8 @@ export def bundle-root-from [lsofText: LsofText]: nothing -> BundleRoot {
 def marker-in [file: FilePath, marker: MarkerText]: nothing -> Flag {
     if (($file | path type) != "file") { return false }
     log-step $"zcode-fork: probing ($file | path basename)"
-    let run: ShellRun = (do { with-env {LC_ALL: "C"} { ^grep -a -q $marker $file } } | complete)
-    $run.exit_code == 0
+    let {exit_code: $code}: ShellRun = (do { with-env {LC_ALL: "C"} { ^grep -a -q $marker $file } } | complete)
+    $code == 0
 }
 
 def fork-bundle? [app: AppPath]: nothing -> Flag {
@@ -99,23 +99,23 @@ def bundle-version [app: AppPath]: nothing -> VersionText {
     let plist: FilePath = ($app | path join "Contents/Info.plist")
     if not (($plist | path type) == "file") { return "" }
     log-step $"zcode-fork: reading version of ($app | path basename)"
-    let run: ShellRun = (do { ^defaults read $"($app)/Contents/Info" CFBundleShortVersionString } | complete)
-    if $run.exit_code != 0 { return "" }
-    ($run.stdout | str trim)
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^defaults read $"($app)/Contents/Info" CFBundleShortVersionString } | complete)
+    if $code != 0 { return "" }
+    ($stdout | str trim)
 }
 
 def zcode-main-pids []: nothing -> Pids {
     log-step "zcode-fork: scanning ZCode main processes"
-    let run: ShellRun = (do { ^ps -axo pid=,comm= } | complete)
-    if $run.exit_code != 0 { return [] }
-    main-pids-from $run.stdout
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^ps -axo pid=,comm= } | complete)
+    if $code != 0 { return [] }
+    main-pids-from $stdout
 }
 
 def bundle-of [pid: Pid]: nothing -> BundleRoot {
     log-step $"zcode-fork: probing bundle of pid ($pid)"
-    let run: ShellRun = (do { ^lsof -p $pid -a -d txt -Fn } | complete)
-    if $run.exit_code != 0 { return "" }
-    bundle-root-from $run.stdout
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (do { ^lsof -p $pid -a -d txt -Fn } | complete)
+    if $code != 0 { return "" }
+    bundle-root-from $stdout
 }
 
 def running-bundles []: nothing -> BundleRoots {
@@ -147,16 +147,16 @@ def close-running [running: BundleRoots]: nothing -> Flag {
     if ($running | is-empty) { return true }
     print $"closing running ZCode to switch to the fork..."
     log-step $"zcode-fork: force-closing ZCode from ($running | str join ', ')"
-    let closed: CloseOutcome = (close-all)
-    for line in $closed.lines { print $"  ($line)" }
-    $closed.ok
+    let {$ok, $lines}: CloseOutcome = (close-all)
+    for line in $lines { print $"  ($line)" }
+    $ok
 }
 
 def open-bundle [bundle: AppPath]: nothing -> Flag {
     log-step $"zcode-fork: opening ($bundle)"
-    let run: ShellRun = (do { ^open $bundle } | complete)
-    if $run.exit_code != 0 {
-        print -e $"open ($bundle) failed: ($run.stderr | str trim)"
+    let {exit_code: $code, stderr: $err}: ShellRun = (do { ^open $bundle } | complete)
+    if $code != 0 {
+        print -e $"open ($bundle) failed: ($err | str trim)"
         return false
     }
     true

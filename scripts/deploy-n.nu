@@ -47,9 +47,9 @@ def pick [apps: Apps]: nothing -> Outcome {
     let runs: Outcomes = (generate {|state|
         draw $state
         # 0.118: input listen's static signature is record<type: string>; into record
-        # lets the typed binding check the key-event fields at runtime.
-        let ev: KeyEvent = (input listen --types [key] | into record)
-        let act: Action = (action-of $ev.code $ev.modifiers)
+        # lets the pattern bind the key-event fields with the runtime check.
+        let {code: $keyCode, modifiers: $keyMods}: KeyEvent = (input listen --types [key] | into record)
+        let act: Action = (action-of $keyCode $keyMods)
         if $act == 'commit' { return {out: $state} }
         if $act == 'cancel' { return {out: null} }
         {next: (apply $state $act)}
@@ -80,11 +80,11 @@ def run-all [state: State]: nothing -> Failures {
     let picked: Apps = (chosen $state)
     if ($picked | is-empty) { return [] }
     let total: Total = ($picked | length)
-    $picked | enumerate | reduce --fold [] {|row, failures|
-        let n: Index = ($row.index + 1)
-        print $"\n==> deploy-n ($n)/($total): ($row.item.name) — ($row.item.note)"
-        let code: ExitCode = (run-one $row.item.verb)
-        let failure: Failure = {name: $row.item.name, verb: $row.item.verb, code: $code}
+    $picked | enumerate | reduce --fold [] {|{$index, item: {$name, $note, $verb}}, failures|
+        let n: Index = ($index + 1)
+        print $"\n==> deploy-n ($n)/($total): ($name) — ($note)"
+        let code: ExitCode = (run-one $verb)
+        let failure: Failure = {name: $name, verb: $verb, code: $code}
         if $code == 0 { $failures } else { $failures | append $failure }
     }
 }
@@ -92,7 +92,7 @@ def run-all [state: State]: nothing -> Failures {
 def main [--dry-run]: nothing -> nothing {
     if $dry_run {
         print 'deploy-n — the rows and the wrapper each one runs:'
-        let rows: Lines = ($APPS | each {|app| $"  ($app.name | fill -a left -w 12)($app.verb | fill -a left -w 16)($app.note)"})
+        let rows: Lines = ($APPS | each {|{$name, $verb, $note}| $"  ($name | fill -a left -w 12)($verb | fill -a left -w 16)($note)"})
         print ($rows | str join (char nl))
         print ''
         print 'without --dry-run: space toggles, ↑/↓ moves, enter deploys, esc cancels'

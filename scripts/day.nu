@@ -54,11 +54,11 @@ def commits-section [hours: HoursCount]: nothing -> nothing {
     let since: SinceText = $"($hours) hours ago"
     emit $'== commits — last ($hours)h =='
     let rows: RepoBriefs = (fleet-repos | each {|repo|
-        let out: RunOut = (do { git -C $repo log --since $since --oneline } | complete)
-        if $out.exit_code != 0 { [] } else {
+        let {exit_code: $code, stdout: $stdout}: RunOut = (do { git -C $repo log --since $since --oneline } | complete)
+        if $code != 0 { [] } else {
             # git colorizes even piped on this machine — ansi strip BEFORE
             # parsing (the anti-patterns law #18, measured on worktree-sweep).
-            repo-briefs $repo ($out.stdout | ansi strip | lines)
+            repo-briefs $repo ($stdout | ansi strip | lines)
         }
     } | flatten)
     if ($rows | is-empty) {
@@ -73,12 +73,12 @@ def commits-section [hours: HoursCount]: nothing -> nothing {
 def memories-section [hours: HoursCount]: nothing -> nothing {
     emit $'== memories learned — last ($hours)h =='
     let cutoff: CutoffAt = ((date now) - ($hours * 1hr))
-    let out: RunOut = (do { ^$BRAIN memory recent --k 40 } | complete)
-    if $out.exit_code != 0 {
+    let {exit_code: $code, stdout: $stdout}: RunOut = (do { ^$BRAIN memory recent --k 40 } | complete)
+    if $code != 0 {
         emit "brain degraded: memory recent unavailable"
         return
     }
-    let all: MemoryWindow = (in-window ($out.stdout | json-or-null "list" | default []) $cutoff)
+    let all: MemoryWindow = (in-window ($stdout | json-or-null "list" | default []) $cutoff)
     # newest first (the CLI's own order), and a BRIEF — cap the display,
     # count everything (lib/day.nu).
     let rows: MemoryBriefs = (memory-briefs $all)
@@ -99,12 +99,12 @@ def main [--hours: HoursCount = 24  # the look-back window for every section
     memories-section $hours
 
     emit "== deploys =="
-    let ds: RunOut = (do { nu $"($SCRIPTS)/deploy-status.nu" } | complete)
-    emit ($ds.stdout | str trim -r)
+    let {stdout: $dsOut}: RunOut = (do { nu $"($SCRIPTS)/deploy-status.nu" } | complete)
+    emit ($dsOut | str trim -r)
 
     emit $'== fresh errors — window ($hours)h =='
     let since: SinceText = $"($hours)hr"
-    let fe: RunOut = (do { nu $"($SCRIPTS)/fleet-errors.nu" --since $since } | complete)
-    emit ($fe.stdout | str trim -r)
-    emit $'fleet-errors exit: ($fe.exit_code) — 1 means fresh errors, 0 means quiet'
+    let {exit_code: $feCode, stdout: $feOut}: RunOut = (do { nu $"($SCRIPTS)/fleet-errors.nu" --since $since } | complete)
+    emit ($feOut | str trim -r)
+    emit $'fleet-errors exit: ($feCode) — 1 means fresh errors, 0 means quiet'
 }

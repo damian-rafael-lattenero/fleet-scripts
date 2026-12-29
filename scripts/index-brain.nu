@@ -86,18 +86,18 @@ def cli [args: list<string>]: nothing -> ShellRun {
 # `agent_brain` was abandoned for `agent_brain_go_qwen` — the receipts must
 # read the service's DB, never a hardcoded name (measured 10/12).
 def brain-db []: nothing -> string {
-    let r: ShellRun = (cli ["config"])
-    if $r.exit_code != 0 { return "" }
-    ($r.stdout | from json | get pg_url | split row '/' | last)
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (cli ["config"])
+    if $code != 0 { return "" }
+    ($stdout | from json | get pg_url | split row '/' | last)
 }
 
 # ── the probes (pure reads: every external is parsed ONCE into a record) ──
 
 def missing-agents []: nothing -> list<string> {
-    let l: ShellRun = (^launchctl list | complete)
-    if $l.exit_code != 0 { return $AGENTS }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (^launchctl list | complete)
+    if $code != 0 { return $AGENTS }
     # the table parse rides lib/index-brain.nu (missing-from, tested)
-    missing-from $l.stdout $AGENTS
+    missing-from $stdout $AGENTS
 }
 
 def probe-launchd []: nothing -> LayerProbe {
@@ -107,46 +107,46 @@ def probe-launchd []: nothing -> LayerProbe {
 }
 
 def probe-colima []: nothing -> LayerProbe {
-    let s: ShellRun = (^$COLIMA status | complete)
-    {ok: ($s.exit_code == 0), detail: (if $s.exit_code == 0 { "up" } else { "down" })}
+    let {exit_code: $code}: ShellRun = (^$COLIMA status | complete)
+    {ok: ($code == 0), detail: (if $code == 0 { "up" } else { "down" })}
 }
 
 def probe-docker []: nothing -> LayerProbe {
-    let d: ShellRun = (^docker ps --format "{{.Names}}" | complete)
-    {ok: ($d.exit_code == 0), detail: (if $d.exit_code == 0 { "daemon answers" } else { "daemon not answering" })}
+    let {exit_code: $code}: ShellRun = (^docker ps --format "{{.Names}}" | complete)
+    {ok: ($code == 0), detail: (if $code == 0 { "daemon answers" } else { "daemon not answering" })}
 }
 
 def probe-containers []: nothing -> LayerProbe {
-    let ps: ShellRun = (^docker ps --format "{{.Names}}\t{{.Status}}" | complete)
-    if $ps.exit_code != 0 { return {ok: false, detail: "docker not answering"} }
-    let rows: ContainerRows = ($ps.stdout | lines | where {|l| ($l | str trim) != "" } | parse "{name}\t{status}")
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (^docker ps --format "{{.Names}}\t{{.Status}}" | complete)
+    if $code != 0 { return {ok: false, detail: "docker not answering"} }
+    let rows: ContainerRows = ($stdout | lines | where {|l| ($l | str trim) != "" } | parse "{name}\t{status}")
     # the "(healthy)"-exact verdict rides lib/index-brain.nu (tested)
     containers-verdict $rows $PG_CONTAINER
 }
 
 def probe-pgvector []: nothing -> LayerProbe {
     let db: string = (brain-db)
-    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -t -A -c "select extversion from pg_extension where extname='vector';" | complete)
-    if $q.exit_code != 0 { return {ok: false, detail: "psql not answering"} }
-    let v: string = ($q.stdout | lines | where {|l| ($l | str trim) != "" } | first | default "" | str trim)
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -t -A -c "select extversion from pg_extension where extname='vector';" | complete)
+    if $code != 0 { return {ok: false, detail: "psql not answering"} }
+    let v: string = ($stdout | lines | where {|l| ($l | str trim) != "" } | first | default "" | str trim)
     pgvector-verdict $v
 }
 
 def probe-ollama []: nothing -> LayerProbe {
-    let t: ShellRun = (^curl -s -m 5 $OLLAMA_TAGS | complete)
-    if $t.exit_code != 0 or ($t.stdout | str trim | is-empty) { return {ok: false, detail: "ollama not answering"} }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (^curl -s -m 5 $OLLAMA_TAGS | complete)
+    if $code != 0 or ($stdout | str trim | is-empty) { return {ok: false, detail: "ollama not answering"} }
     # the shape-checked parse: garbage or a wrong shape answers [] (the
     # shared gate), never a string flowing into the verdict
-    let models: list<string> = (($t.stdout | json-or-null "record") | default {} | get -o models | default [] | get -o name | default [])
+    let models: list<string> = (($stdout | json-or-null "record") | default {} | get -o models | default [] | get -o name | default [])
     ollama-verdict $models $EMBED_MODEL
 }
 
 def probe-serve []: nothing -> LayerProbe {
-    let r: ShellRun = (^curl -s -m 6 $SERVE_READY | complete)
-    if $r.exit_code != 0 or ($r.stdout | str trim | is-empty) { return {ok: false, detail: "/ready not answering"} }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (^curl -s -m 6 $SERVE_READY | complete)
+    if $code != 0 or ($stdout | str trim | is-empty) { return {ok: false, detail: "/ready not answering"} }
     # the shape-checked parse: a non-JSON body answers the honest sentinel,
     # never a string flowing into the verdict
-    let j: ReadyBody = (($r.stdout | json-or-null "record") | default {status: "unparseable"})
+    let j: ReadyBody = (($stdout | json-or-null "record") | default {status: "unparseable"})
     serve-verdict $j
 }
 
@@ -159,15 +159,15 @@ def repair-launchd []: nothing -> nothing {
             emit $"   ($label).plist does not exist — cannot bootstrap"
             continue
         }
-        let r: ShellRun = (^launchctl bootstrap $"gui/(id -u)" $plist | complete)
-        emit $"   bootstrap ($label): exit ($r.exit_code)"
+        let {exit_code: $code}: ShellRun = (^launchctl bootstrap $"gui/(id -u)" $plist | complete)
+        emit $"   bootstrap ($label): exit ($code)"
     }
 }
 
 def repair-colima []: nothing -> nothing {
     # Composition, not a copy: the LaunchAgent's own watchdog starts the VM.
-    let r: ShellRun = (^nu $COLIMA_WATCHDOG | complete)
-    emit $"   colima-watchdog: exit ($r.exit_code)"
+    let {exit_code: $code}: ShellRun = (^nu $COLIMA_WATCHDOG | complete)
+    emit $"   colima-watchdog: exit ($code)"
 }
 
 def repair-docker []: nothing -> nothing {
@@ -180,30 +180,30 @@ def repair-docker []: nothing -> nothing {
 
 def repair-containers []: nothing -> nothing {
     # `up -d --wait` returns when the healthchecks pass — the wait is docker's.
-    let r: ShellRun = (^docker compose -f $COMPOSE up -d --wait | complete)
-    emit $"   compose up --wait: exit ($r.exit_code)"
-    if $r.exit_code != 0 {
-        emit $"   (fold-stderr $r | str substring 0..200)"
+    let {exit_code: $code, stderr: $stderr}: ShellRun = (^docker compose -f $COMPOSE up -d --wait | complete)
+    emit $"   compose up --wait: exit ($code)"
+    if $code != 0 {
+        emit $"   ($stderr | str substring 0..200)"
     }
 }
 
 def repair-pgvector []: nothing -> nothing {
     # psql returns AFTER the extension exists: the command is the completion.
     let db: string = (brain-db)
-    let r: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -c "create extension if not exists vector;" | complete)
-    emit $"   create extension vector: exit ($r.exit_code)"
+    let {exit_code: $code}: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -c "create extension if not exists vector;" | complete)
+    emit $"   create extension vector: exit ($code)"
 }
 
 def repair-ollama []: nothing -> nothing {
     emit $"   pulling ($EMBED_MODEL) (network — the one fix that can take minutes)…"
     # `ollama pull` streams until the model is stored: the command is the event.
-    let r: ShellRun = (^$OLLAMA pull $EMBED_MODEL | complete)
-    emit $"   ollama pull: exit ($r.exit_code)"
+    let {exit_code: $code}: ShellRun = (^$OLLAMA pull $EMBED_MODEL | complete)
+    emit $"   ollama pull: exit ($code)"
 }
 
 def repair-serve []: nothing -> nothing {
-    let r: ShellRun = (^launchctl kickstart -k $"gui/(id -u)/com.zcode.agent-brain" | complete)
-    emit $"   kickstart com.zcode.agent-brain: exit ($r.exit_code) — the ladder's one re-probe decides"
+    let {exit_code: $code}: ShellRun = (^launchctl kickstart -k $"gui/(id -u)/com.zcode.agent-brain" | complete)
+    emit $"   kickstart com.zcode.agent-brain: exit ($code) — the ladder's one re-probe decides"
 }
 
 # ── the ladder as DATA: order = dependency order (top blocks bottom) ──
@@ -237,9 +237,9 @@ def ensure [layer: Layer, fix: bool]: nothing -> LayerProbe {
         return $before
     }
     emit $"🔧 ($layer.name) — ($before.detail) · repairing: ($layer.hint)"
-    let r: RepairOutcome = (repair-outcome $layer.repair)
-    if $r.exit_code != 0 {
-        emit $"   repair raised: ($r.stderr | str substring 0..200)"
+    let {exit_code: $repairCode, stderr: $repairErr}: RepairOutcome = (repair-outcome $layer.repair)
+    if $repairCode != 0 {
+        emit $"   repair raised: ($repairErr | str substring 0..200)"
     }
     let after: LayerProbe = (probe-it $layer)
     let mark: string = (if $after.ok { "✅" } else { "✗" })
@@ -251,10 +251,10 @@ def ensure [layer: Layer, fix: bool]: nothing -> LayerProbe {
 
 def doc-stats []: nothing -> MaybeDocStats {
     let db: string = (brain-db)
-    let q: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -t -A -c "select count(*)::text || '|' || coalesce(to_char(max(updated_at), 'YYYY-MM-DD'), '-') from documents;" | complete)
-    if $q.exit_code != 0 { return null }
+    let {exit_code: $code, stdout: $stdout}: ShellRun = (^docker exec -i $PG_CONTAINER psql -U $PG_USER -d $db -t -A -c "select count(*)::text || '|' || coalesce(to_char(max(updated_at), 'YYYY-MM-DD'), '-') from documents;" | complete)
+    if $code != 0 { return null }
     # the count|freshest parse rides lib/index-brain.nu (doc-stats-parse)
-    doc-stats-parse $q.stdout
+    doc-stats-parse $stdout
 }
 
 def index-legs []: nothing -> list<IndexLeg> {
@@ -330,9 +330,9 @@ def main [--check]: nothing -> nothing {
     let delta: string = (delta-line $before $after)
     emit $"📄 documents: ($delta)"
     let checks: list<VerifyRow> = (verify-rows)
-    $checks | each {|c|
-        let mark: string = (if $c.ok { "✅" } else { "✗" })
-        emit $"($mark) ($c.check) — ($c.detail)"
+    $checks | each {|{$ok, $check, $detail}|
+        let mark: string = (if $ok { "✅" } else { "✗" })
+        emit $"($mark) ($check) — ($detail)"
     } | ignore
     let verifyFailures: int = ($checks | where {|c| not $c.ok} | length)
 
