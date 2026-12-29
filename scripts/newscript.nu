@@ -7,7 +7,11 @@
 
 # aliases: strict
 
+use ../lib/fleet.nu [near-verbs, MatchRows, CatalogRows]
+use ../lib/catalog.nu [catalog-all]
+
 export type VerbName = string
+export type VerbList = list<string>
 export type TargetDir = path
 export type TargetPath = path
 export type StampText = string
@@ -35,9 +39,11 @@ export def stamp-text [name: VerbName]: nothing -> StampText {
 
 # name: the verb, kebab-case (a-z, 0-9, dashes), one file scripts/<name>.nu
 # --into: the target directory (default: the hub's own scripts/)
+# --distinct: stamp even when existing verbs share a name part (the reuse gate)
 def main [
     name: VerbName
     --into: TargetDir = "/Users/lattenero/Scripts/scripts"
+    --distinct
 ]: nothing -> nothing {
     if not (valid-name? $name) {
         print -e $"✗ the verb is kebab-case: a-z 0-9 dashes — got ($name)"
@@ -46,6 +52,12 @@ def main [
     let target: TargetPath = ($into | path join $"($name).nu")
     if ($target | path exists) {
         print -e $"✗ ($target) exists — newscript never overwrites"
+        exit 1
+    }
+    let close: MatchRows = (near-verbs (catalog-all) $name)
+    if (($close | is-not-empty) and (not $distinct)) {
+        let names: VerbList = ($close | get name)
+        print -e $"close existing verbs: ($names | str join ', ') — reuse one: fleet <verb> --help, or pass --distinct to stamp a new verb anyway"
         exit 1
     }
     stamp-text $name | save --raw $target

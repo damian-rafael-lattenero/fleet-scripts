@@ -13,6 +13,7 @@
 # non-zero child ends this process with its exact code (measured 0.117).
 #
 #   fleet list                  every verb and the script behind it
+#   fleet find <words...>      rank verbs by lexical match of the catalogue
 #   fleet <verb> [args...]      run it with the same interpreter as fleet
 #
 # The symlink ~/.local/bin/fleet points here, so the door's imports must be
@@ -22,6 +23,7 @@
 #
 # aliases: strict
 use /Users/lattenero/Scripts/lib/fleet.nu *
+use /Users/lattenero/Scripts/lib/catalog.nu [catalog-rows]
 use /Users/lattenero/Scripts/lib/table-style.nu
 
 export type SelfPath = path
@@ -79,16 +81,7 @@ def usage [rows: Commands]: nothing -> nothing {
 # mirror reads this to learn what exists, and runs the `script` it names, so
 # the hub stays the only place that knows the table).
 def listing-json [rows: Commands]: nothing -> ListingJsonRows {
-    $rows | each {|{$verb, $script, $kind}|
-        let src: SourceText = (open --raw $script)
-        {
-            name: $verb
-            kind: $kind
-            script: $script
-            arguments: (arguments-of $src)
-            description: (description-of $src)
-        }
-    } | sort-by name
+    catalog-rows $rows
 }
 
 # One listing branch, so main carries no if inside an if.

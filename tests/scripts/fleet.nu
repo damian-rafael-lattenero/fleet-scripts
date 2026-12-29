@@ -63,6 +63,7 @@ assert equal $out.exit_code 0 "fleet list --json must exit 0"
 let machine: MachineRows = ($out.stdout | from json)
 assert equal (($machine | length)) ($rows | length) "the json must carry every verb"
 assert equal (($machine | get name | sort)) ($rows | get verb | sort)
+assert ('find' in ($machine | get name)) "the find lookup verb must be advertised in the machine list"
 for r in $machine {
     assert (($r.script | path exists)) $"json row ($r.name): script missing"
     assert (($r.kind in ['script' 'alias'])) $"json row ($r.name): kind must be script|alias"

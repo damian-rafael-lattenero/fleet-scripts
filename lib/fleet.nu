@@ -211,3 +211,117 @@ export def description-of [src: SourceText]: nothing -> DescriptionText {
     if ($plain | is-empty) { return '-' }
     (paragraph $lines ($plain | first))
 }
+
+# ── the deterministic catalogue matcher: rows in, ranked rows out ─────────
+export type Score = int
+export type TopCount = int
+export type Tokens = list<Text>
+export type ClipText = Text
+export type CatalogRow = record<name: Verb, kind: KindText, script: ScriptPath, arguments: ArgumentsText, description: DescriptionText>
+export type CatalogRows = list<CatalogRow>
+export type MatchRow = record<name: Verb, kind: KindText, arguments: ArgumentsText, description: DescriptionText, score: Score, why: Text>
+export type MatchRows = list<MatchRow>
+export type TokenHit = record<score: Score, tag: Text>
+export type MatchAcc = record<score: Score, tags: Tokens>
+
+# Words that carry no signal: articles/prepositions plus generic command
+# verbs that appear in prompts without naming a verb.
+const STOP_TOKENS: Texts = [
+    the a an and or of to for in on at is are be do does did i you we my your
+    it its this that with from by as if then than so no not can could should
+    would will just now
+    run find fix check test list show make get use new add create update delete
+    file files script scripts
+]
+
+# pure: lowercase alphanumeric-hyphen words; 1-char words and stopwords dropped
+export def words-of [text: Text]: nothing -> Tokens {
+    $text
+    | str lowercase
+    | str replace --all --regex '[^a-z0-9-]+' ' '
+    | split row ' '
+    | where {|t| (($t | str length) >= 2) and (not ($t in $STOP_TOKENS)) }
+    | uniq
+    | sort
+}
+
+# pure: the parts of a verb name (deploy-bot -> [bot, deploy])
+export def name-parts [name: Verb]: nothing -> Tokens {
+    $name
+    | str replace --all --regex '[^a-z0-9]+' ' '
+    | split row ' '
+    | where {|t| ($t | str length) >= 2 }
+    | uniq
+    | sort
+}
+
+# pure: text clipped to width characters; the last char is an ellipsis when cut
+export def clip [text: Text, width: TopCount]: nothing -> ClipText {
+    if ($text | str length -g) <= $width { return $text }
+    let cut: Text = ($text | str substring 0..($width - 2))
+    $cut + '…'
+}
+
+# pure: one query word's contribution against one row
+export def score-token [row: CatalogRow, token: Text, nameParts: Tokens, argTokens: Tokens, descTokens: Tokens]: nothing -> TokenHit {
+    if $token == $row.name { return {score: 20, tag: ('name:' + $token)} }
+    if ($token in $nameParts) { return {score: 10, tag: ('name:' + $token)} }
+    if (($token | str length) >= 4) and ($row.name | str contains $token) { return {score: 4, tag: ('near:' + $token)} }
+    if ($token in $argTokens) { return {score: 2, tag: ('args:' + $token)} }
+    if ($token in $descTokens) { return {score: 1, tag: ('desc:' + $token)} }
+    {score: 0, tag: ''}
+}
+
+# pure: one row's full match record for the query tokens (score 0 when nothing hit)
+export def score-row [row: CatalogRow, query: Tokens]: nothing -> MatchRow {
+    let nameParts: Tokens = (name-parts $row.name)
+    let argTokens: Tokens = (words-of $row.arguments)
+    let descTokens: Tokens = (words-of $row.description)
+    let acc: MatchAcc = ($query | reduce --fold {score: 0, tags: []} {|token, a|
+        let hit: TokenHit = (score-token $row $token $nameParts $argTokens $descTokens)
+        let nextTags: Tokens = (if ($hit.tag | is-empty) { $a.tags } else { $a.tags | append $hit.tag })
+        {score: ($a.score + $hit.score), tags: $nextTags}
+    })
+    {name: $row.name, kind: $row.kind, arguments: $row.arguments, description: $row.description, score: $acc.score, why: ($acc.tags | str join ' ')}
+}
+
+# pure: the ranked rows for a free-text query; deterministic order (score desc, name asc)
+export def match-catalog [rows: CatalogRows, query: Text]: nothing -> MatchRows {
+    let q: Tokens = (words-of $query)
+    if ($q | is-empty) { return [] }
+    let hits: MatchRows = ($rows | each {|r| score-row $r $q } | where {|m| $m.score > 0 })
+    ($hits | sort-by name | sort-by {|m| 0 - $m.score})
+}
+
+# pure: the prompt-hook hint block; '' unless a strong match exists
+export def hint-block [matches: MatchRows, limit: TopCount]: nothing -> Text {
+    if $limit <= 0 { return '' }
+    let strong: MatchRows = ($matches | where {|m| ($m.why | str contains 'name:') or ($m.score >= 8) } | first $limit)
+    if ($strong | is-empty) { return '' }
+    let body: Texts = ($strong | each {|m| ('• ' + $m.name + ' — ' + (clip $m.description 70)) })
+    let lines: Texts = (['🎯 fleet verbs matching this prompt (deterministic token match — fleet <verb> --help for flags):'] | append $body | append 'run: fleet <verb> --help')
+    ($lines | str join (char nl))
+}
+
+# pure: the session catalogue — one line per verb, name and clipped description
+export def catalog-block [rows: CatalogRows]: nothing -> Text {
+    $rows
+    | sort-by name
+    | each {|r| ($r.name + ' — ' + (clip $r.description 90)) }
+    | str join (char nl)
+}
+
+# pure: existing verbs sharing a name part with the candidate (reuse gate)
+export def near-verbs [rows: CatalogRows, verb: Verb]: nothing -> MatchRows {
+    let parts: Tokens = (name-parts $verb)
+    if ($parts | is-empty) { return [] }
+    $rows
+    | where {|r| $r.name != $verb }
+    | each {|r|
+        let shared: Tokens = (name-parts $r.name | where {|t| $t in $parts })
+        {name: $r.name, kind: $r.kind, arguments: $r.arguments, description: $r.description, score: (($shared | length) * 10), why: ($shared | each {|t| 'name:' + $t } | str join ' ')}
+    }
+    | where {|m| $m.score > 0 }
+    | sort-by name
+    | sort-by {|m| 0 - $m.score}
+}

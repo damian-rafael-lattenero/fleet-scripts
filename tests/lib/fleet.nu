@@ -80,4 +80,55 @@ assert equal (render-param '...scopes: string') '...scopes <string>'
 assert equal ($a | get kind | uniq) ['alias']
 assert equal ($rows | get kind | uniq) ['script']
 
+# ── the deterministic catalogue matcher ────────────────────────────────────
+let cat: CatalogRows = [
+    {name: 'deploy-bot', kind: 'script', script: '/h/scripts/deploy-bot.nu', arguments: '-', description: 'the ZCode MIRROR bot ONLY: gradle build and restart'}
+    {name: 'deploy-all', kind: 'script', script: '/h/scripts/deploy-all.nu', arguments: '--dry-run · --complete', description: 'THE one command: a PARALLEL WAVE of the four legs'}
+    {name: 'healthcheck', kind: 'alias', script: '/skills/healthcheck.nu', arguments: '--fix', description: 'the fleet battery, one shot (read-only by default)'}
+    {name: 'wt-done', kind: 'script', script: '/h/scripts/wt-done.nu', arguments: '"slug" <string>', description: 'audit-then-clean a merged worktree and its branch'}
+]
+
+# 9. words-of: lowercase words, 1-char and stopwords dropped, uniq sorted.
+assert equal (words-of 'Deploy the BOT, now!') ['bot' 'deploy']
+assert equal (words-of 'run fix check test the a') []
+assert equal (words-of 'deploy-bot') ['deploy-bot']
+
+# 10. match-catalog: deterministic lexical ranking; the verb name outranks a
+#     description mention; ties break by name ascending.
+let m1: MatchRows = (match-catalog $cat 'deploy bot')
+assert equal ($m1 | get 0.name) 'deploy-bot'
+assert equal ($m1 | get 0.score) 20
+assert equal ($m1 | get 0.why) 'name:bot name:deploy'
+assert equal (($m1 | get name) | length) 2
+let m2: MatchRows = (match-catalog $cat 'deploy')
+assert equal ($m2 | get name) ['deploy-all' 'deploy-bot']
+let m3: MatchRows = (match-catalog $cat 'health')
+assert equal ($m3 | get 0.name) 'healthcheck'
+assert equal (match-catalog $cat 'zzzznothing') []
+
+# 11. hint-block: '' without a strong match; capped, names the verb, silent on noise.
+assert equal (hint-block [] 3) ''
+assert equal (hint-block (match-catalog $cat 'nothing matches here') 3) ''
+let hint: Text = (hint-block (match-catalog $cat 'deploy bot') 1)
+assert ($hint | str contains '🎯 fleet verbs matching this prompt')
+assert ($hint | str contains '• deploy-bot — ')
+assert ($hint | str contains 'run: fleet <verb> --help')
+assert equal (($hint | lines) | length) 3
+
+# 12. catalog-block: one line per row, sorted by name, long descriptions clipped.
+let block: Text = (catalog-block $cat)
+assert equal (($block | lines) | length) 4
+assert ($block | str starts-with 'deploy-all — ')
+let longRow: CatalogRow = {name: 'long', kind: 'script', script: '/h/long.nu', arguments: '-', description: ('x' | fill --width 120 --character 'x')}
+let clipped: Text = (catalog-block [$longRow])
+assert (($clipped | str length -g) <= 98) 'description is clipped near 90 chars plus the name prefix'
+assert ($clipped | str ends-with '…')
+
+# 13. near-verbs: name-part overlap only, the candidate excluded, deterministic.
+let n1: MatchRows = (near-verbs $cat 'deploy-x')
+assert equal ($n1 | get name) ['deploy-all' 'deploy-bot']
+assert equal ($n1 | get 0.score) 10
+assert equal (near-verbs $cat 'demo-verb') []
+assert equal ((near-verbs $cat 'deploy-bot') | get name) ['deploy-all'] 'candidate never near-matches itself'
+
 print "lib/fleet ok"
