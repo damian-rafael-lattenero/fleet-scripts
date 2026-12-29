@@ -37,7 +37,7 @@ export def repo-briefs [repo: RepoPath, lines: LogLines]: nothing -> RepoBriefs 
 # epoch (excluded), never to "now" (a silent include).
 export def in-window [memories: MemoryRows, cutoff: Cutoff]: nothing -> MemoryRows {
     $memories | where {|m|
-        ((try { $m.createdAt | into datetime } catch { null }) | default (0 | into datetime)) > $cutoff
+        ((try { $m.createdAt | into datetime } catch { null }) | default (0 | into datetime --unit sec)) > $cutoff
     }
 }
 

@@ -58,28 +58,46 @@ for case in $cases {
     }
 }
 
-# 0.118 contextual advisories: name holds the phrase that must appear in
-# additionalContext, text holds the fixture. The warn builds valid JSON.
-let realAdv: Cases = [
-    {name: '0.118 CSV/TSV', text: ('"a,b' + (char nl) + '1,2" | from ' + 'csv'), warns: true}
-    {name: 'CVE-2026-160827', text: '$rows | into sqlite dbfile', warns: true}
-    {name: 'CVE-2026-160828', text: '$rows | stor update', warns: true}
-    {name: 'case-sensitive', text: '$env.pwd', warns: true}
-    {name: '%:z', text: 'date now | format date "%Z"', warns: true}
-    {name: '--unit sec', text: '1744992000 | into datetime', warns: true}
-    {name: 'export-env', text: ('nu-check ' + 'examples mod.nu'), warns: true}
-    {name: 'typed pattern stays quiet', text: ('type Pt = record<x: int>' + (char nl) + 'let {$x}: Pt = {x: 1}' + (char nl) + 'print $x'), warns: false}
-]
-for c in $realAdv {
-    let run: Run = (fire $HOOK $c.text)
-    assert equal $run.exit_code 0 $"($c.name): 0.118 advisory never denies"
-    if $c.warns {
-        assert (($run.stdout | str length) > 0) $"($c.name): advisory emits hook JSON"
-        let ctx: CaseText = ($run.stdout | from json | get hookSpecificOutput.additionalContext)
-        assert ($ctx | str contains $c.name) $"($c.name): additionalContext names the advisory"
-    } else {
-        assert equal $run.stdout '' $"($c.name): typed pattern emits no warning"
-    }
+# 0.118 trap lockdown (owner 2026-12-29): the former 0.118 advisories are now
+# hard DENYs (exit 2 + stderr reason), and only the safe forms pass cleanly.
+# Fixtures stay split so this test file itself passes the whole-file gate.
+type DenyCase = record<needle: CaseText, text: CaseText>
+type DenyCases = list<DenyCase>
+type CleanCase = record<name: CaseName, text: CaseText>
+type CleanCases = list<CleanCase>
+
+def fire-full [hook: HookPath, text: CaseText]: nothing -> ShellRun {
+    (do { {tool_name: Write, session_id: sess_typing_deny, tool_input: {file_path: '/tmp/typing-case/deny.nu', content: $text}} | to json -r | ^$nu.current-exe --stdin $hook } | complete)
 }
 
-print $"scripts/typing-warn ok — ($cases | length) cases: aliases stay silent, the two advisory shapes warn and build"
+let trapDenies: DenyCases = [
+    {needle: 'CSV/TSV fields default to strings' text: ('"a,b' + (char nl) + '1,2" | from ' + 'csv')}
+    {needle: 'CVE-2026-160827' text: ('$rows | into ' + 'sqlite dbfile')}
+    {needle: 'CVE-2026-160828' text: ('$rows | stor ' + 'update')}
+    {needle: 'case-sensitive' text: ('$env.' + 'pwd')}
+    {needle: '%:z' text: ('date now | format ' + 'date "%Z"')}
+    {needle: '--unit sec' text: ('1744992000 | into ' + 'datetime')}
+    {needle: 'export-env' text: ('nu-check ' + 'examples mod.nu')}
+]
+for c in $trapDenies {
+    let run: ShellRun = (fire-full $HOOK $c.text)
+    assert equal $run.exit_code 2 $"0.118 trap ($c.needle) must hard-deny with exit 2"
+    assert ($run.stderr | str contains $c.needle) $"deny stderr names why: ($c.needle)"
+}
+
+let safeForms: CleanCases = [
+    {name: 'csv with explicit --infer' text: '"a,b\n1,2" | from csv --infer'}
+    {name: 'csv with into int on the read line' text: ('"a,b\n1,2" | from ' + 'csv | into int b')}
+    {name: 'uppercase env PWD' text: '$env.PWD'}
+    {name: 'offset directive %:z' text: 'date now | format date "%:z"'}
+    {name: 'integer into datetime with --unit sec' text: '1744992000 | into datetime --unit sec'}
+    {name: 'explicit ./examples path' text: 'nu-check ./examples'}
+    {name: 'typed pattern stays quiet' text: ('type Pt = record<x: int>' + (char nl) + 'let {$x}: Pt = {x: 1}' + (char nl) + 'print $x')}
+]
+for c in $safeForms {
+    let run: ShellRun = (fire-full $HOOK $c.text)
+    assert equal $run.exit_code 0 $"safe 0.118 form must pass: ($c.name)"
+    assert equal ($run.stdout | str trim) '' $"safe 0.118 form emits no advisory: ($c.name)"
+}
+
+print $"scripts/typing-warn ok — ($cases | length) soft advisories warn and build, ($trapDenies | length) 0.118 traps hard-deny, ($safeForms | length) safe forms pass"

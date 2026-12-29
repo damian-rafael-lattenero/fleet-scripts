@@ -398,7 +398,7 @@ export def typing-verdict [file: FilePath, body: Body]: nothing -> GateVerdict {
     empty-verdict
 }
 
-# ── 0.118 laws: support destructuring, deny hard traps, warn contextual traps ──
+# ── 0.118 laws: support destructuring, hard-DENY every 0.118 trap ──
 
 def non-comment-body [body: Body]: nothing -> Body {
     $body | lines | where {|l| not (($l | str trim) | str starts-with '#') } | str join (char nl)
@@ -421,55 +421,89 @@ export def descending-ranges [src: SourceText]: nothing -> ParamNames {
     $pairs | where {|p| $p.diff > 0 } | get pair | uniq
 }
 
-# Hard 0.118 traps: silent wrong behavior or startup/runtime failure the parser
-# does not reject on its own. Pure verdict; main denies on it.
+type TrapRow = record<rule: RuleId, when: Flag, says: Message>
+type TrapRows = list<TrapRow>
+
+# Per-line CSV/TSV gate: an explicit --infer or conversion on one line never
+# exempts a different bare CSV/TSV read on another line of the same file.
+def csv-untyped [src: SourceText]: nothing -> Flag {
+    $src | lines | any {|l|
+        let raw: Flag = ($l =~ '(?:from\s+(?:csv|tsv)|open\s+[^\s|\n]+\.(?:csv|tsv))')
+        let infer: Flag = ($l =~ '--infer\b')
+        let convert: Flag = ($l =~ '\binto\s+(?:int|float|decimal)\b') or ($l =~ 'detect\s+type')
+        $raw and (not $infer) and (not $convert)
+    }
+}
+
+# Integer literal or pure numeric literal arithmetic piped into datetime with
+# no --unit flag: 0.118 reads it as nanoseconds. Variable/string pipes are not
+# guessed here; `$var * 1000` never matches because the literal must start the
+# pipeline stage.
+def int-datetime-ns [src: SourceText]: nothing -> Flag {
+    let re: Pattern = '(?:^|[|;(=])\s*\d[\d_]*(?:\s*[+*]\s*[\d_]+)*\s*\|\s*into\s+datetime(?![^\n]*--unit)'
+    $src =~ $re
+}
+
+# def parameters cannot be patterns on 0.118 (parse error, caught pre-write).
+def def-param-pattern [src: SourceText]: nothing -> Flag {
+    ($src =~ 'def\s+[\w\-!]+\s*\[\s*\{\s*\$') or ($src =~ 'def\s+[\w\-!]+\s*\[[^\]\n]*,\s*\{\s*\$')
+}
+
+# Membership `in` on a stepped range fails at runtime (nu::shell::range_with_step).
+def range-step-in [src: SourceText]: nothing -> Flag {
+    $src =~ '\bin\s+\d+\.\.\d+\.\.\d+'
+}
+
+# Pattern default bound to a runtime variable: nu::shell::not_a_constant.
+def pat-default-var [src: SourceText]: nothing -> Flag {
+    $src =~ '\b(?:let|const|mut)\s*\{[^}\n]*=\s*\$'
+}
+
+# Hard 0.118 traps: every 0.118 footgun that changes semantics silently, runs
+# insecure SQL, or fails at parse/runtime after passing a casual glance is a
+# hard DENY (owner order 2026-12-29: harden to the max, no contextual warnings).
+# Priority table: first matching row wins; pure verdict.
 export def verdict-0118 [body: Body]: nothing -> GateVerdict {
     let src: Body = (non-comment-body $body)
     let envDot: Pattern = 'env_change\.pwd\b'
     let envRec: Pattern = 'env_change\s*:\s*\{[^}]*\bpwd\s*:'
     let badEnv: Flag = ($src =~ $envDot) or ($src =~ $envRec)
-    if $badEnv {
-        let text: Message = '⛔ 0.118 env_change key case — environment names are case-sensitive on macOS: the lowercase `pwd` key in `env_change` never runs on directory changes and prints an error on 0.118. Use capital `PWD` (`$env.config.hooks.env_change.PWD`).'
-        return {deny: true, rule: 'env-change-pwd-case', message: $text, warnings: []}
-    }
-
     let ranges: ParamNames = (descending-ranges $src)
-    if not ($ranges | is-empty) {
-        let text: Message = $"⛔ 0.118 ranges count UP only — these literal ranges are now EMPTY instead of counting down: ($ranges | str join ', '). To count down, count up and reverse: `1..5 | reverse`."
-        return {deny: true, rule: 'descending-range-countdown', message: $text, warnings: []}
-    }
-
     let pPat: Pattern = '\$env\.(?:PROMPT_[A-Z_]+|TRANSIENT_PROMPT_[A-Z_]+)(?!\w)(?!\s*[=?:])'
     let rPat: Pattern = '\$env\.config\.render_right_prompt_on_last_line(?!\w)(?!\s*[=+])'
-    if (($src =~ $pPat) or ($src =~ $rPat)) {
-        let text: Message = '⛔ 0.118 prompt variables are no longer seeded at startup — reading an unset legacy `PROMPT` variable fails. Read `$env.config.prompt.left` (or `.right`, `.indicator`, `.transient.*`) instead, or probe with optional access (append `?` after the variable name) when checking a user override. For right-prompt placement use `prompt.render_right_on_last_line` (the old last-line key can no longer be read).'
-        return {deny: true, rule: 'prompt-var-unseeded', message: $text, warnings: []}
-    }
-    empty-verdict
-}
-
-# Contextual 0.118 advisories: depend on the caller's intent, so they teach in
-# one merged WARN block and never block the edit.
-export def warnings-0118 [body: Body]: nothing -> Warnings {
-    let src: Body = (non-comment-body $body)
-    let csvRaw: Flag = ($src =~ '(?:from\s+(?:csv|tsv)|open\s+[^\n\s]+\.(?:csv|tsv))')
-    let csvInfer: Flag = ($src =~ 'from\s+(?:csv|tsv)\s+--infer')
-    let csvConvert: Flag = ($src =~ '\binto\s+(?:int|float|decimal)\b') or ($src =~ 'detect\s+type')
-    let csvHit: Flag = $csvRaw and (not $csvInfer) and (not $csvConvert)
+    let badPrompt: Flag = ($src =~ $pPat) or ($src =~ $rPat)
+    let noInferRe: Pattern = ('--no' + '-infer\b')
+    let noInferHit: Flag = ($src =~ $noInferRe)
+    let csvHit: Flag = (csv-untyped $src)
     let sqliteHit: Flag = ($src =~ '\binto\s+sqlite\b') or ($src =~ '\bstor\s+update\b')
-    let envCaseHit: Flag = ($src =~ '\$env\.(?:Config|Pwd|pwd|Home|home|Term|term)\b')
+    let envCaseHit: Flag = ($src =~ '\$env\.(?:Config|Pwd|pwd|Home|home|Term|term|User|user|Lang)\b')
     let dateZHit: Flag = ($src =~ 'format\s+date\s+["\x27][^"\x27\n]*%Z')
-    let dtNsHit: Flag = ($src =~ '(?<![.\w])\d+\s*\|\s*into\s+datetime(?!\s+-)')
-    let checkExHit: Flag = ($src =~ '\bnu-check\s+examples\b')
-    let rows: ShapeRows = [
-        {when: $csvHit says: '⚠️ 0.118 CSV/TSV — every field is a string by default (files, parsing and CSV responses no longer infer numbers). Convert numeric columns with `into int`/`into float` before math, sort or `join` (join keys now require matching types), or pass `--infer` intentionally. `--no-infer` is deprecated.'}
-        {when: $sqliteHit says: '⚠️ SQLite key SQL injection (CVE-2026-160827 and CVE-2026-160828) still affects Nushell 0.118.0: backticks in record keys (into-sqlite path) or crafted record keys (stor-update path) rewrite SQL statements. Allowlist or sanitize record keys (reject backticks, quotes, spaces) before piping untrusted data until upstream PR #20113 ships in a release.'}
-        {when: $envCaseHit says: '⚠️ 0.118 environment names are case-sensitive on macOS (only `PATH`, `NO_COLOR`, `FORCE_COLOR`, `CLICOLOR` stay case-insensitive). Spell the real name: `$env.PWD` (uppercase PWD), `$env.TERM`, `$env.HOME`, `$env.config` (lowercase config).'}
-        {when: $dateZHit says: '⚠️ 0.118 zoned dates — `%Z` formats the zone abbreviation (like EDT) rather than a numeric offset; `%:Q` gives the IANA zone name and `%:z` gives the numeric UTC offset (`-04:00`). Use `%:z` where an offset was expected.'}
-        {when: $dtNsHit says: '⚠️ 0.118 `into datetime` — an integer piped in without `--unit` is read as nanoseconds. Pass `--unit sec` or `--unit ms` for epoch seconds or milliseconds, or pipe a duration such as `1744992000sec`.'}
-        {when: $checkExHit says: '⚠️ `nu-check` `examples` subcommand imports the module and EXECUTES its `export-env` blocks even with zero qualifying examples, and never fails the process on failing examples — assert `status != pass` is empty and check expected row counts; write `./examples` for a path named `examples`.'}
+    let dtNsHit: Flag = (int-datetime-ns $src)
+    let checkExHit: Flag = ($src =~ '\bnu-check\s+examples(?:\s|$)')
+    let stepInHit: Flag = (range-step-in $src)
+    let cellOptOut: Flag = ($src =~ 'cell-path-types\s*=\s*false')
+    let patVarDef: Flag = (pat-default-var $src)
+    let defPat: Flag = (def-param-pattern $src)
+    let rows: TrapRows = [
+        {rule: 'env-change-pwd-case' when: $badEnv says: '⛔ 0.118 env_change key case — environment names are case-sensitive on macOS: the lowercase `pwd` key in `env_change` never runs on directory changes and prints an error on 0.118. Use capital `PWD` (`$env.config.hooks.env_change.PWD`).'}
+        {rule: 'descending-range-countdown' when: (not ($ranges | is-empty)) says: $"⛔ 0.118 ranges count UP only — these literal ranges are now EMPTY instead of counting down: ($ranges | str join ', '). To count down, count up and reverse: `1..5 | reverse`."}
+        {rule: 'prompt-var-unseeded' when: $badPrompt says: '⛔ 0.118 prompt variables are no longer seeded at startup — reading an unset legacy `PROMPT` variable fails. Read `$env.config.prompt.left` (or `.right`, `.indicator`, `.transient.*`) instead, or probe with optional access (append `?` after the variable name) when checking a user override. For right-prompt placement use `prompt.render_right_on_last_line` (the old last-line key can no longer be read).'}
+        {rule: 'sqlite-key-cve' when: $sqliteHit says: '⛔ Open SQLite SQL injection CVEs on Nushell 0.118.0 (CVE-2026-160827 in the into-sqlite path and CVE-2026-160828 in the stor-update path; upstream fix PR #20113 is not in any stable release yet). Crafted record keys rewrite the SQL statement. Hard-blocked: write via parameterized psql or the sqlite3 CLI with an explicit identifier allowlist, or exchange CSV/JSON until a patched Nushell ships.'}
+        {rule: 'csv-no-infer-flag' when: $noInferHit says: '⛔ 0.118 deprecated CSV/TSV no-infer flag — the legacy inference opt-out flag is deprecated and prints a parser deprecation warning on every run. Drop the flag (0.118 defaults to string fields) and convert numeric columns explicitly, or pass `--infer` to opt into type inference.'}
+        {rule: 'csv-string-fields' when: $csvHit says: '⛔ 0.118 CSV/TSV fields default to strings — reading CSV/TSV without explicit type intent silently breaks numeric math, sort and typed joins (join keys now require matching types). Pass `--infer` on that read line to opt into inference, or run `into int` / `into float` / `detect type` on that line; each CSV read line must state its own intent.'}
+        {rule: 'env-name-case' when: $envCaseHit says: '⛔ 0.118 environment names are case-sensitive on macOS — wrong-case env reads fail or return nothing. Only PATH, NO_COLOR, FORCE_COLOR and CLICOLOR stay case-insensitive. Use uppercase PWD, HOME, TERM, USER, LANG and lowercase `$env.config`, spelling each environment variable in its exact defined case.'}
+        {rule: 'date-format-zone-abbr' when: $dateZHit says: '⛔ 0.118 zone abbreviation format `%Z` — on zoned dates `%Z` prints an abbreviation like EDT rather than an unambiguous offset, and `%Z` changed meaning from 0.117. Format the numeric offset with `%:z` (for example -04:00) or the IANA zone name with `%:Q` (like America/New_York).'}
+        {rule: 'into-datetime-ns-default' when: $dtNsHit says: '⛔ 0.118 integer into datetime needs `--unit` — a bare integer piped into datetime is read as NANOSECONDS (off by 1000x for epoch ms and 1000000x for epoch sec). Pass `--unit sec`, `--unit ms` or `--unit ns` explicitly, pipe a duration with a unit suffix, or parse a string with `--format`.'}
+        {rule: 'nucheck-examples-exec' when: $checkExHit says: '⛔ nu-check bare-word examples argument trap — passing that bare word to nu-check imports the target and EXECUTES its export-env blocks on import, and exits 0 even when examples fail. Pass an explicit path with a slash prefix (for example ./examples or an absolute file path) and assert example statuses in a test.'}
+        {rule: 'range-step-interval' when: $stepInHit says: '⛔ 0.118 stepped range is not an interval — testing membership with `in` on a range that has a step fails at runtime with nu::shell::range_with_step (ranges with `in` are continuous intervals). Spread the stepped range into a list first with [...(start..end..step)] or use an unstepped interval.'}
+        {rule: 'cell-path-types-disabled' when: $cellOptOut says: '⛔ 0.118 cell-path-types opt-out is forbidden here — turning `cell-path-types` to `false` restores silent unchecked cell paths and hides missing-field and type errors. Keep the default strict typecheck and use optional cell paths (`?`) plus explicit `default` where a field can be absent.'}
+        {rule: 'pattern-default-non-const' when: $patVarDef says: '⛔ 0.118 pattern default must be a parse-time constant — a runtime variable after `=` inside a destructuring pattern fails to parse (nu::shell::not_a_constant). Bind a `const` literal value for the default, or destructure with `?` and apply `default` on the binding in the body.'}
+        {rule: 'def-param-pattern' when: $defPat says: '⛔ 0.118 command parameters cannot be patterns — a destructuring pattern in a `def` parameter list is a parse error (a command parameter must be a name). Take a named parameter annotated with a record alias and destructure it in the body.'}
     ]
-    $rows | where when | get says
+    let hits: TrapRows = ($rows | where when)
+    if ($hits | is-empty) { return (empty-verdict) }
+    let hit: TrapRow = ($hits | first)
+    {deny: true, rule: $hit.rule, message: $hit.says, warnings: []}
 }
 
 # ── the alias law: no weak types, no inline shapes, no nesting ────────────
@@ -1068,8 +1102,7 @@ def main [--log: LogPath = $DENIALS]: Body -> nothing {
     if $v0118.deny { deny-and-stop $v0118 $file $lang $tool $sid $log }
 
     let english: Warnings = (english-warnings $file $checkBody)
-    let warn0118: Warnings = (if $isNu { warnings-0118 $checkBody } else { [] })
-    let warnings: Warnings = ($typing.warnings ++ $aliases.warnings ++ $lint.warnings ++ $english ++ $warn0118)
+    let warnings: Warnings = ($typing.warnings ++ $aliases.warnings ++ $lint.warnings ++ $english)
     if not ($warnings | is-empty) {
         let ctx: Message = ($warnings | str join "\n\n")
         trace-event $sid 'nu-law' 'warn' $file --tool $tool --chars ($ctx | str length) --text $ctx

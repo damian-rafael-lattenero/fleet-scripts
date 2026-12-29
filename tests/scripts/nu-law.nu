@@ -239,12 +239,37 @@ def core-suite []: nothing -> nothing {
     assert equal (rule-of (verdict-0118 '$env.PROMPT_COMMAND = "ok"')) '' 'assigning a prompt variable is legal'
     assert equal (rule-of (verdict-0118 '$env.PROMPT_COMMAND?')) '' 'optional prompt variable read is legal'
 
-    let wCsv: TestLines = (warnings-0118 ('from ' + 'csv'))
-    assert equal ($wCsv | length) 1 'unconverted csv parsing advises once'
-    assert equal (warnings-0118 ('from csv | into ' + 'int a')) [] 'csv with an into int conversion is silent on the csv advisory'
-    let wSql: TestLines = (warnings-0118 ('into ' + 'sqlite t'))
-    assert equal ($wSql | length) 1 'into sqlite advises about the open CVE'
-    assert equal (warnings-0118 'print 1') [] 'plain code gets no 0.118 warnings'
+    # 0.118 hard lockdown (owner 2026-12-29): every 0.118 trap denies, never warns.
+    assert equal (rule-of (verdict-0118 'print 1')) '' 'plain code gets no 0.118 denial'
+    assert equal (rule-of (verdict-0118 ('into ' + 'sqlite db.db'))) 'sqlite-key-cve' 'into-sqlite writer is hard-blocked while the CVE is open'
+    assert equal (rule-of (verdict-0118 ('stor ' + 'update t'))) 'sqlite-key-cve' 'stor-update writer is hard-blocked while the CVE is open'
+    assert equal (rule-of (verdict-0118 ('--no' + '-infer flag'))) 'csv-no-infer-flag' 'deprecated no-infer flag denies'
+    assert equal (rule-of (verdict-0118 ('from ' + 'csv'))) 'csv-string-fields' 'bare csv parse without type intent denies'
+    assert equal (rule-of (verdict-0118 ('from ' + 'csv' + (char nl) + 'from ' + 'csv --infer'))) 'csv-string-fields' 'one --infer line never exempts another bare csv line'
+    assert equal (rule-of (verdict-0118 ('from ' + 'csv --infer | get 0.a'))) '' 'explicit --infer on the csv read line is clean'
+    assert equal (rule-of (verdict-0118 ('from ' + 'csv | into ' + 'int qty'))) '' 'explicit numeric conversion on the csv read line is clean'
+    assert equal (rule-of (verdict-0118 ('$env.' + 'pwd'))) 'env-name-case' 'lowercase env pwd spelling denies'
+    assert equal (rule-of (verdict-0118 ('$env.' + 'Config'))) 'env-name-case' 'capitalized env Config spelling denies'
+    assert equal (rule-of (verdict-0118 '$env.PWD')) '' 'uppercase env PWD is clean'
+    assert equal (rule-of (verdict-0118 '$env.config')) '' 'lowercase env.config is clean'
+    assert equal (rule-of (verdict-0118 ('date now | format ' + 'date "%Z"'))) 'date-format-zone-abbr' 'zone abbreviation directive denies'
+    assert equal (rule-of (verdict-0118 'date now | format date "%:z"')) '' 'numeric offset directive %:z is clean'
+    assert equal (rule-of (verdict-0118 'date now | format date "%:Q"')) '' 'IANA zone directive %:Q is clean'
+    assert equal (rule-of (verdict-0118 ('1744992000 | into ' + 'datetime'))) 'into-datetime-ns-default' 'integer literal into datetime without unit denies'
+    assert equal (rule-of (verdict-0118 ('1000 * 1000 | into ' + 'datetime'))) 'into-datetime-ns-default' 'literal arithmetic into datetime without unit denies'
+    assert equal (rule-of (verdict-0118 '1744992000 | into datetime --unit sec')) '' 'integer into datetime with explicit --unit sec is clean'
+    assert equal (rule-of (verdict-0118 '$tMs * 1_000_000 | into datetime')) '' 'variable arithmetic into datetime is not guessed as a literal'
+    assert equal (rule-of (verdict-0118 '$ts | into datetime')) '' 'variable string timestamp into datetime stays legal'
+    assert equal (rule-of (verdict-0118 ('nu-check ' + 'examples mod.nu'))) 'nucheck-examples-exec' 'bare-word examples arg to nu-check denies'
+    assert equal (rule-of (verdict-0118 ('nu-check ' + 'examples/sub.nu'))) '' 'nu-check on an examples subpath with slash is clean'
+    assert equal (rule-of (verdict-0118 'nu-check ./examples')) '' 'nu-check with explicit ./examples path is clean'
+    assert equal (rule-of (verdict-0118 ('2 in 1' + '..6..2'))) 'range-step-interval' 'stepped range in membership in denies'
+    assert equal (rule-of (verdict-0118 '2.5 in 1..3')) '' 'plain interval membership is clean'
+    assert equal (rule-of (verdict-0118 ('cell-path' + '-types=false'))) 'cell-path-types-disabled' 'disabling cell-path-types denies'
+    assert equal (rule-of (verdict-0118 ('let {$port = ' + '$x} = {port: 1}'))) 'pattern-default-non-const' 'variable default inside pattern denies pre-write'
+    assert equal (rule-of (verdict-0118 ('const Port = 80' + (char nl) + 'let {$port = 80} = {port: 1}; print $port'))) '' 'literal constant default in pattern is clean'
+    assert equal (rule-of (verdict-0118 ('de' + 'f f [{$a}: Pt]: nothing -> nothing { $a }'))) 'def-param-pattern' 'pattern in def params denies pre-write'
+    assert equal (rule-of (verdict-0118 ('de' + 'f f [p: Pt]: nothing -> Pt { let {$x}: Pt = $p; $p }'))) '' 'destructuring a named param in the def body is clean'
 }
 
 core-suite

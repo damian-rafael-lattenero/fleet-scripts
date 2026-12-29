@@ -433,6 +433,102 @@ let cases: Cases = [
         rule: 'stream-self-truncate', language: 'shell', target: ('^cat /tmp/ledger-a.txt | drop 1 | ' + 'save -f /tmp/ledger-a.txt')
         says: 'streaming self-truncation'
     }
+    {
+        name: '0.118: into-sqlite writer blocked on open CVE', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('$rows | into ' + 'sqlite db'))
+        rule: 'sqlite-key-cve', language: 'nu', target: $FILE
+        says: 'Open SQLite SQL injection CVEs'
+    }
+    {
+        name: '0.118: bare csv without intent denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('from ' + 'csv'))
+        rule: 'csv-string-fields', language: 'nu', target: $FILE
+        says: 'CSV/TSV fields default to strings'
+    }
+    {
+        name: '0.118: wrong-case env name denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('$env.' + 'pwd'))
+        rule: 'env-name-case', language: 'nu', target: $FILE
+        says: 'environment names are case-sensitive'
+    }
+    {
+        name: '0.118: %Z zone abbreviation denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('date now | format ' + 'date "%Z"'))
+        rule: 'date-format-zone-abbr', language: 'nu', target: $FILE
+        says: 'zone abbreviation format'
+    }
+    {
+        name: '0.118: integer into datetime ns default denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('1744992000 | into ' + 'datetime'))
+        rule: 'into-datetime-ns-default', language: 'nu', target: $FILE
+        says: 'integer into datetime needs'
+    }
+    {
+        name: '0.118: nu-check bare examples word denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('nu-check ' + 'examples mod.nu'))
+        rule: 'nucheck-examples-exec', language: 'nu', target: $FILE
+        says: 'bare-word examples argument trap'
+    }
+    {
+        name: '0.118: stepped range membership denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('2 in 1' + '..6..2'))
+        rule: 'range-step-interval', language: 'nu', target: $FILE
+        says: 'stepped range is not an interval'
+    }
+    {
+        name: '0.118: disabling cell-path-types denies', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('cell-path' + '-types=false'))
+        rule: 'cell-path-types-disabled', language: 'nu', target: $FILE
+        says: 'cell-path-types opt-out'
+    }
+    {
+        name: '0.118: variable pattern default denies pre-write', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('let {$port = ' + '$x} = {port: 1}'))
+        rule: 'pattern-default-non-const', language: 'nu', target: $FILE
+        says: 'pattern default must be a parse-time constant'
+    }
+    {
+        name: '0.118: pattern in def param denies pre-write', hook: 'nu-law.nu'
+        payload: (write-payload 'Write' ('de' + 'f f [{$a}: Pt]: nothing -> nothing { $a }'))
+        rule: 'def-param-pattern', language: 'nu', target: $FILE
+        says: 'command parameters cannot be patterns'
+    }
+    {
+        name: '0.118 bash: into-sqlite writer blocked', hook: 'nushell-law.nu'
+        payload: (bash-payload ('into ' + 'sqlite /tmp/x.db'))
+        rule: 'sqlite-key-cve', language: 'shell', target: ('into ' + 'sqlite /tmp/x.db')
+        says: 'Open SQLite SQL injection CVEs'
+    }
+    {
+        name: '0.118 bash: countdown range denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('for x in 8' + '..2 { print $x }'))
+        rule: 'descending-range-countdown', language: 'shell', target: ('for x in 8' + '..2 { print $x }')
+        says: 'ranges count UP only'
+    }
+    {
+        name: '0.118 bash: open csv without intent denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('open data.' + 'csv | get qty'))
+        rule: 'csv-string-fields', language: 'shell', target: ('open data.' + 'csv | get qty')
+        says: 'CSV/TSV fields default to strings'
+    }
+    {
+        name: '0.118 bash: %Z date format denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('date now | format ' + 'date "%Z"'))
+        rule: 'date-format-zone-abbr', language: 'shell', target: ('date now | format ' + 'date "%Z"')
+        says: 'zone abbreviation format'
+    }
+    {
+        name: '0.118 bash: integer into datetime denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('1744992000 | into ' + 'datetime'))
+        rule: 'into-datetime-ns-default', language: 'shell', target: ('1744992000 | into ' + 'datetime')
+        says: 'integer into datetime needs'
+    }
+    {
+        name: '0.118 bash: lowercase env home denies', hook: 'nushell-law.nu'
+        payload: (bash-payload ('$env.' + 'home'))
+        rule: 'env-name-case', language: 'shell', target: ('$env.' + 'home')
+        says: 'environment names are case-sensitive'
+    }
 ]
 
 let clean: Cleans = [
@@ -465,6 +561,13 @@ let clean: Cleans = [
     {name: 'prompt: optional read is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' '$env.PROMPT_COMMAND?')}
     {name: 'law: collected external cat into save -f same file is clean', hook: 'nushell-law.nu', payload: (bash-payload ('^cat /tmp/ledger-a.txt | collect | ' + 'save -f /tmp/ledger-a.txt'))}
     {name: 'law: external cat into different save file is clean', hook: 'nushell-law.nu', payload: (bash-payload ('^cat /tmp/ledger-a.txt | ' + 'save -f /tmp/ledger-b.txt'))}
+    {name: '0.118: csv with --infer is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' 'from csv --infer | get 0.a')}
+    {name: '0.118: datetime with --unit ms is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' '1744992000 | into datetime --unit ms')}
+    {name: '0.118: offset format %:z is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' 'date now | format date "%:z"')}
+    {name: '0.118: nu-check ./examples is clean', hook: 'nu-law.nu', payload: (write-payload 'Write' 'nu-check ./examples')}
+    {name: '0.118: bash list spread of stepped range is clean', hook: 'nushell-law.nu', payload: (bash-payload 'print (2 in [...(1..6..2)])')}
+    {name: '0.118: bash prose countdown mention is clean', hook: 'nushell-law.nu', payload: (bash-payload ('print "range 7' + '..2 is empty now"'))}
+    {name: '0.118: bash csv --infer is clean', hook: 'nushell-law.nu', payload: (bash-payload 'open data.csv --infer')}
 ]
 
 let tmp: TmpDir = ($"($env.TMPDIR? | default /tmp)/denial-ledger-(random uuid)")

@@ -27,6 +27,8 @@
 #   then-fi          — then/fi blocks : if (cond) { ... }
 #   test-bracket     — the bracket test : path exists
 #   caret-builtin    — the caret is for external binaries only
+#   0.118 traps      — all 14 nu-law verdict-0118 traps hard-DENY in Bash too
+#                      (owner order 2026-12-29: harden to the max, same rule names)
 #   execution-policy — default foreground holds 10 seconds, then auto-backgrounds;
 #                      explicit true detaches immediately; never poll its result
 #   long-command     — the 2-minute law: a command DECLARED long (the script's
@@ -217,8 +219,46 @@ export def external-self-truncates [cmd: CommandText]: nothing -> HitFlag {
   ($cmd | split row --regex '[;\n]' | any {|l| pipe-self-truncates $l })
 }
 
+export type PatternText = string
+export type SpanDiffs = list<int>
+
+# 0.118 countdown range at a pipeline/stage/in position (not in prose like a
+# commit message mention), excluding slice lines.
+# pure
+export def bash-descending [cmd: CommandText]: nothing -> HitFlag {
+  let sliceRe: PatternText = '\b(slice|str\s+substring|bytes\s+at|drop\s+nth|str\s+index-of|detect\s+columns)\b'
+  let rangeRe: PatternText = '(?:^|[|;=(]\s*|\bin\s+)(?<a>\d{1,9})\.\.(?<b>\d{1,9})(?![\d.])'
+  let clean: Words = ($cmd | lines | where {|l| (not (($l | str trim) | str starts-with '#')) and (not ($l =~ $sliceRe)) })
+  let diffs: SpanDiffs = ($clean | each {|l|
+    $l | parse -r $rangeRe | each {|r|
+      ($r.a | into int) - ($r.b | into int)
+    }
+  } | flatten)
+  $diffs | any {|d| $d > 0 }
+}
+
+# Per-line CSV/TSV check for Bash commands: every CSV/TSV read line carries
+# its own --infer or conversion; the deprecated no-infer flag is a separate row.
+# pure
+export def bash-csv-untyped [cmd: CommandText]: nothing -> HitFlag {
+  $cmd | lines | where {|l| not (($l | str trim) | str starts-with '#') } | any {|l|
+    let raw: HitFlag = ($l =~ '(?:from\s+(?:csv|tsv)|open\s+[^\s|\n]+\.(?:csv|tsv))')
+    let infer: HitFlag = ($l =~ '--infer\b')
+    let convert: HitFlag = ($l =~ '\binto\s+(?:int|float|decimal)\b') or ($l =~ 'detect\s+type')
+    $raw and (not $infer) and (not $convert)
+  }
+}
+
+# Integer literal at the start of a pipeline stage into datetime without --unit.
+# pure
+export def bash-int-datetime-ns [cmd: CommandText]: nothing -> HitFlag {
+  $cmd =~ '(?:^|[|;(=])\s*\d[\d_]*(?:\s*[+*]\s*[\d_]+)*\s*\|\s*into\s+datetime(?![^\n]*--unit)'
+}
+
 # The deny table, row order = precedence: bash escapes first, then the laws
 # the parser cannot teach, then the bash habits that are never valid nushell.
+# 0.118 rows mirror nu-law verdict-0118 one-for-one (same rule names and text)
+# so inline Bash commands and .nu files share one 0.118 lockdown (owner 29/12).
 # Each closure takes the command as its argument.
 # pure
 export def deny-rules []: nothing -> DenyRules {
@@ -257,6 +297,48 @@ export def deny-rules []: nothing -> DenyRules {
     {name: 'stream-self-truncate'
      when: {|c: string| external-self-truncates $c }
      says: "⛔ 0.118 streaming self-truncation: `$in` and `drop` now stream, so an external `cat` piped straight into `save -f` of the SAME file can empty the file before reading finishes. Insert `collect` before `save` (and check the producer's `complete.exit_code` first), or write a temp file and `mv` it over the original."}
+    {name: 'env-change-pwd-case'
+     when: {|c: string| ($c =~ 'env_change\.pwd\b') or ($c =~ 'env_change\s*:\s*\{[^}]*\bpwd\s*:') }
+     says: '⛔ 0.118 env_change key case — environment names are case-sensitive on macOS: the lowercase `pwd` key in `env_change` never runs on directory changes and prints an error on 0.118. Use capital `PWD` (`$env.config.hooks.env_change.PWD`).'}
+    {name: 'descending-range-countdown'
+     when: {|c: string| bash-descending $c }
+     says: '⛔ 0.118 ranges count UP only — a countdown range at command position evaluates to an EMPTY list instead of counting down. To count down, count up and reverse (`1..5 | reverse`); in a slice use the slice command explicitly.'}
+    {name: 'prompt-var-unseeded'
+     when: {|c: string| ($c =~ '\$env\.(?:PROMPT_[A-Z_]+|TRANSIENT_PROMPT_[A-Z_]+)(?!\w)(?!\s*[=?:])') or ($c =~ '\$env\.config\.render_right_prompt_on_last_line(?!\w)(?!\s*[=+])') }
+     says: '⛔ 0.118 prompt variables are no longer seeded at startup — reading an unset legacy `PROMPT` variable fails. Read `$env.config.prompt.left` (or `.right`, `.indicator`, `.transient.*`) instead, or probe with optional access (append `?` after the variable name) when checking a user override. For right-prompt placement use `prompt.render_right_on_last_line`.'}
+    {name: 'sqlite-key-cve'
+     when: {|c: string| ($c =~ '\binto\s+sqlite\b') or ($c =~ '\bstor\s+update\b') }
+     says: '⛔ Open SQLite SQL injection CVEs on Nushell 0.118.0 (CVE-2026-160827 in the into-sqlite path and CVE-2026-160828 in the stor-update path; upstream fix PR #20113 is not in any stable release yet). Crafted record keys rewrite the SQL statement. Hard-blocked: write via parameterized psql or the sqlite3 CLI with an explicit identifier allowlist, or exchange CSV/JSON until a patched Nushell ships.'}
+    {name: 'csv-no-infer-flag'
+     when: {|c: string| $c =~ ('--no' + '-infer\b') }
+     says: '⛔ 0.118 deprecated CSV/TSV no-infer flag — the legacy inference opt-out flag is deprecated and prints a parser deprecation warning on every run. Drop the flag (0.118 defaults to string fields) and convert numeric columns explicitly, or pass `--infer` to opt into type inference.'}
+    {name: 'csv-string-fields'
+     when: {|c: string| bash-csv-untyped $c }
+     says: '⛔ 0.118 CSV/TSV fields default to strings — reading CSV/TSV without explicit type intent silently breaks numeric math, sort and typed joins (join keys now require matching types). Pass `--infer` on that read line to opt into inference, or run `into int` / `into float` / `detect type` on that line; each CSV read line must state its own intent.'}
+    {name: 'env-name-case'
+     when: {|c: string| $c =~ '\$env\.(?:Config|Pwd|pwd|Home|home|Term|term|User|user|Lang)\b' }
+     says: '⛔ 0.118 environment names are case-sensitive on macOS — wrong-case env reads fail or return nothing. Only PATH, NO_COLOR, FORCE_COLOR and CLICOLOR stay case-insensitive. Use uppercase PWD, HOME, TERM, USER, LANG and lowercase `$env.config`, spelling each environment variable in its exact defined case.'}
+    {name: 'date-format-zone-abbr'
+     when: {|c: string| $c =~ 'format\s+date\s+["\x27][^"\x27\n]*%Z' }
+     says: '⛔ 0.118 zone abbreviation format `%Z` — on zoned dates `%Z` prints an abbreviation like EDT rather than an unambiguous offset, and `%Z` changed meaning from 0.117. Format the numeric offset with `%:z` (for example -04:00) or the IANA zone name with `%:Q` (like America/New_York).'}
+    {name: 'into-datetime-ns-default'
+     when: {|c: string| bash-int-datetime-ns $c }
+     says: '⛔ 0.118 integer into datetime needs `--unit` — a bare integer piped into datetime is read as NANOSECONDS (off by 1000x for epoch ms and 1000000x for epoch sec). Pass `--unit sec`, `--unit ms` or `--unit ns` explicitly, pipe a duration with a unit suffix, or parse a string with `--format`.'}
+    {name: 'nucheck-examples-exec'
+     when: {|c: string| $c =~ '\bnu-check\s+examples(?:\s|$)' }
+     says: '⛔ nu-check bare-word examples argument trap — passing that bare word to nu-check imports the target and EXECUTES its export-env blocks on import, and exits 0 even when examples fail. Pass an explicit path with a slash prefix (for example ./examples or an absolute file path) and assert example statuses in a test.'}
+    {name: 'range-step-interval'
+     when: {|c: string| $c =~ '\bin\s+\d+\.\.\d+\.\.\d+' }
+     says: '⛔ 0.118 stepped range is not an interval — testing membership with `in` on a range that has a step fails at runtime with nu::shell::range_with_step (ranges with `in` are continuous intervals). Spread the stepped range into a list first with [...(start..end..step)] or use an unstepped interval.'}
+    {name: 'cell-path-types-disabled'
+     when: {|c: string| $c =~ 'cell-path-types\s*=\s*false' }
+     says: '⛔ 0.118 cell-path-types opt-out is forbidden here — turning `cell-path-types` to `false` restores silent unchecked cell paths and hides missing-field and type errors. Keep the default strict typecheck and use optional cell paths (`?`) plus explicit `default` where a field can be absent.'}
+    {name: 'pattern-default-non-const'
+     when: {|c: string| $c =~ '\b(?:let|const|mut)\s*\{[^}\n]*=\s*\$' }
+     says: '⛔ 0.118 pattern default must be a parse-time constant — a runtime variable after `=` inside a destructuring pattern fails to parse (nu::shell::not_a_constant). Bind a `const` literal value for the default, or destructure with `?` and apply `default` on the binding in the body.'}
+    {name: 'def-param-pattern'
+     when: {|c: string| ($c =~ 'def\s+[\w\-!]+\s*\[\s*\{\s*\$') or ($c =~ 'def\s+[\w\-!]+\s*\[[^\]\n]*,\s*\{\s*\$') }
+     says: '⛔ 0.118 command parameters cannot be patterns — a destructuring pattern in a `def` parameter list is a parse error (a command parameter must be a name). Take a named parameter annotated with a record alias and destructure it in the body.'}
     {name: 'literal-dollar'
      when: {|c: string| $c =~ '"\$[A-Z({]' }
      says: "⛔ A double-quoted string keeps the dollar LITERAL: \"v=$a\" prints v=$a. Interpolation is its own syntax — dollar-bracket-quote form — and the env is `$\"($env.HOME)/x\"`; a bash command-substitution is a value you compute first into a variable."}
