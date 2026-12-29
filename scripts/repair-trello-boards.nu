@@ -260,7 +260,7 @@ def apply-one-label [c: Creds, l: LabelStep, before_cards: CardRows, label_table
 }
 
 def apply-labels [c: Creds, plan: RepairPlan, before_cards: CardRows, label_table: LabelRows]: nothing -> Count {
-    $plan.labels | each {|l| apply-one-label $c $l $before_cards $label_table } | math sum
+    $plan.labels | reduce --fold 0 {|l, acc| $acc + (apply-one-label $c $l $before_cards $label_table) }
 }
 
 def apply-plan [c: Creds, item: Inspected]: nothing -> nothing {

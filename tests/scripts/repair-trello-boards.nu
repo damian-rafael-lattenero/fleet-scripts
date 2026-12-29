@@ -35,6 +35,18 @@ assert equal ($unit_plan.renames | get to) ['Por Hacer' 'En Progreso'] 'unit: pl
 assert equal $unit_plan.creates ['Hecho' 'Bloqueado' 'Cancelado' 'Para Otro Tablero'] 'unit: planner creates the four missing columns'
 assert equal ($unit_plan.labels | length) 2 'unit: only the two cards of the thematic list get origin labels'
 
+# unit regression: non-noop plans with an empty label set (empty board and synonym-only rename)
+# must plan cleanly with zero label steps so the edge's label fold gets an empty input.
+type Plans = list<RepairPlan>
+let zero_lbl_plans: Plans = [
+    (plan-board-repair [] [] $BOARD_TEMPLATE_LISTS)
+    (plan-board-repair [{id: 'z1', name: 'En curso', pos: 1}] [{id: 'zc', name: 'Tarea', idList: 'z1', pos: 1}] $BOARD_TEMPLATE_LISTS)
+]
+for zp in $zero_lbl_plans {
+    assert (not $zp.already_template) 'regression plan does real work'
+    assert equal $zp.labels [] 'regression plan needs zero origin labels'
+}
+
 # e2e 1: the door advertises the literal command name (JSON, width-independent)
 let door: Run = (do { ^$NU ($HUB | path join 'scripts' 'fleet.nu') list --json } | complete)
 assert equal $door.exit_code 0 'fleet list --json must exit 0'
