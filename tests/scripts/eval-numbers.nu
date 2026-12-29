@@ -5,6 +5,7 @@
 # aliases: strict
 # kind: e2e
 use std/assert
+use ../../lib/log.nu [log-step]
 
 type SelfPath = path
 type ScriptPath = path
@@ -58,6 +59,10 @@ let bashData: JsonText = ({type: 'tool', tool: 'Bash', state: {status: 'complete
 let editData: JsonText = ({type: 'tool', tool: 'Edit', state: {status: 'completed', input: {file_path: '/repo/src/A.kt'}, output: ''}} | to json -r)
 let sql: SqlText = ("insert into part values ('s1', " + $stamp + ", '" + $bashData + "'); insert into part values ('s1', " + $stamp + ", '" + $editData + "');")
 ^sqlite3 $db $sql
+let denialTs: Text = ($monday + 12hr | format date '%Y-%m-%dT%H:%M:%S%:z')
+let denialLine: Text = ($denialTs + "\ts_eval_numbers\tnushell-law\tblind-sleep\tshell\tfixture shell denial\n")
+log-step 'test: planting a nu shell denial with 0 writes in the measured week'
+$denialLine | save --append $denials
 let before: HashText = (store-hash $root)
 
 let run: Row = (fire $root)

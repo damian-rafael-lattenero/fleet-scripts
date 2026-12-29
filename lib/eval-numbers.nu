@@ -6,6 +6,8 @@
 #
 # aliases: strict
 
+use ./brain-baseline.nu [MaybeRatio]
+
 export type LangName = string
 export type LangNames = list<LangName>
 export type WeekText = string
@@ -22,8 +24,14 @@ export type OkFlag = bool
 export type DefinitionText = string
 export type RumboReason = string
 
+# denials_per_1000_writes is MaybeRatio because brain-baseline.per-1000 returns
+# null when denials > 0 with 0 writes. Typing it float crashed the 2026-12-29
+# nightly: cells: CellRows checked the WHOLE unfiltered grid (every week/lang),
+# so one 0-write cell with denials in W53 failed cant_convert before the week
+# filter ever ran.
+
 # The week's language facts ride in the detail so the ledger keeps the definitions.
-export type LangDetail = record<week: WeekText, monday: DayText, lang: LangName, writes: Count, oracle_runs: Count, oracle_fails: Count, law_denials: Count, denials_per_1000_writes: Ratio, definition: DefinitionText>
+export type LangDetail = record<week: WeekText, monday: DayText, lang: LangName, writes: Count, oracle_runs: Count, oracle_fails: Count, law_denials: Count, denials_per_1000_writes: MaybeRatio, definition: DefinitionText>
 
 # The rumbo population's facts.
 export type RumboDetail = record<matched: Count, cancelled: Count, success: Count, cancels_per_100: Ratio, wasted_steps_pct: Ratio, definition: DefinitionText>
@@ -36,7 +44,7 @@ export type MetricRun = record<suite: SuiteName, kind: MetricKind, axis: AxisNam
 export type MetricRuns = list<MetricRun>
 
 # One cell of the language-week grid (lib/brain-baseline.nu's Cell).
-export type CellRow = record<week: WeekText, monday: DayText, lang: LangName, writes: Count, oracle_runs: Count, oracle_fails: Count, law_denials: Count, denials_per_1000_writes: Ratio>
+export type CellRow = record<week: WeekText, monday: DayText, lang: LangName, writes: Count, oracle_runs: Count, oracle_fails: Count, law_denials: Count, denials_per_1000_writes: MaybeRatio>
 export type CellRows = list<CellRow>
 
 # One sealed turn, as the rumbo population reads it.

@@ -11,6 +11,7 @@
 # kind: unit
 use std/assert
 use ../../lib/eval-numbers.nu *
+use ../../lib/brain-baseline.nu [MaybeRatio]
 
 export type FixtureTurn = record<sid: string, reason: string, n: int>
 export type FixtureTurns = list<FixtureTurn>
@@ -77,5 +78,35 @@ let empty: MetricRun = (rumbo-row [])
 assert equal $empty.total 0
 assert equal $empty.detail.cancels_per_100 0.0
 assert equal $empty.detail.wasted_steps_pct 0.0
+
+# ── null-ratio cells (0 writes with denials > 0): never break type conversion ──
+def ratio-cell [week: WeekText, lang: LangName, writes: Count, runs: Count, ratio: MaybeRatio]: nothing -> CellRow {
+    {
+        week: $week
+        monday: '12-21'
+        lang: $lang
+        writes: $writes
+        oracle_runs: $runs
+        oracle_fails: 0
+        law_denials: 5
+        denials_per_1000_writes: $ratio
+    }
+}
+
+# The 2026-12-29 crash shape: an unfiltered grid holding a null-ratio cell in
+# another week (W53 nu: 0 writes, 5 denials) and a null-ratio cell for ts (untracked).
+# Typing CellRow.ratio as float rejected the whole grid at the parameter boundary
+# before first-pass-rows' week filter could skip them.
+let mixed: CellRows = [
+    (ratio-cell '2026-W52' 'nu' 100 40 30.0)
+    (ratio-cell '2026-W53' 'nu' 0 2 null)
+    (ratio-cell '2026-W52' 'ts' 0 0 null)
+    (ratio-cell '2026-W52' 'hs' 0 5 null)
+]
+let kept: MetricRuns = (first-pass-rows $mixed '2026-W52')
+assert equal ($kept | get suite) [first-pass-nu first-pass-hs] 'only tracked languages of the asked week, despite null ratios in other cells'
+assert equal ($kept | get 0.detail.denials_per_1000_writes) 30.0
+assert equal ($kept | get 1.passed) 5
+assert equal ($kept | get 1.detail.denials_per_1000_writes) null 'a kept row with 0 writes keeps its honest null ratio (serializes as JSON null)'
 
 print 'test_eval_numbers ok'
