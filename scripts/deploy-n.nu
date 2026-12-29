@@ -46,7 +46,9 @@ def draw [state: State]: nothing -> nothing {
 def pick [apps: Apps]: nothing -> Outcome {
     let runs: Outcomes = (generate {|state|
         draw $state
-        let ev: KeyEvent = (input listen --types [key])
+        # 0.118: input listen's static signature is record<type: string>; into record
+        # lets the typed binding check the key-event fields at runtime.
+        let ev: KeyEvent = (input listen --types [key] | into record)
         let act: Action = (action-of $ev.code $ev.modifiers)
         if $act == 'commit' { return {out: $state} }
         if $act == 'cancel' { return {out: null} }
