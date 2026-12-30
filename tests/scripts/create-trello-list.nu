@@ -92,4 +92,18 @@ assert (($bad_admins.stderr | str contains 'no-mail') and ($bad_admins.stderr | 
 log-step 'removing the valid admin fixture'
 rm -f $GOOD
 
-print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict, invalid guests, invalid labels, invalid admins'
+# 10. no task file is refused unless a promote source or a new board is given;
+#     with --promote-from, invalid guests/admins still fail before any API call.
+let no_file: Run = (do { ^$NU $SCRIPT } | complete)
+assert equal $no_file.exit_code 1 'a run with no task file, no promote source and no new board must exit 1'
+assert ($no_file.stderr | str contains 'pass the task file') 'the error must ask for the task file'
+
+let no_file_bad_guest: Run = (do { ^$NU $SCRIPT --promote-from 'Martes 29' --guests 'no-mail' } | complete)
+assert equal $no_file_bad_guest.exit_code 1 'invalid guests with no task file must exit 1'
+assert ($no_file_bad_guest.stderr | str contains 'invalid --guests') 'the error must name the invalid guest token'
+
+let no_file_bad_admin: Run = (do { ^$NU $SCRIPT --promote-from 'Martes 29' --admins 'no-mail' } | complete)
+assert equal $no_file_bad_admin.exit_code 1 'invalid admins with no task file must exit 1'
+assert ($no_file_bad_admin.stderr | str contains 'invalid --admins') 'the error must name the invalid admin token'
+
+print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict, invalid guests, invalid labels, invalid admins, no-file promote guards'

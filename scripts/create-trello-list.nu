@@ -7,7 +7,8 @@
 # `| labels: P1` field adds board labels (P1 is red; other labels are Name or
 # Name:color, default blue); missing labels are also added to `exists` cards. Re-runs skip
 # cards that already exist in that list. A new board (--create-board) starts
-# with the six template columns BOARD_TEMPLATE_LISTS. With --admins <emails>
+# with the six template columns BOARD_TEMPLATE_LISTS and runs the same flow.
+# With --admins <emails>
 # (comma- or space-separated), each email becomes an administrator of the
 # board: an existing member is promoted to admin, a new email is invited as
 # admin. With --guests <emails>, each email is invited as a normal member
@@ -16,11 +17,15 @@
 # of those boards are copied into this board: a source list maps to the
 # target list of the same name (else the first list), the copy keeps its
 # labels, checklists and description, and a card already in the target list
-# with the same name is skipped. The messy→clean rewrite is the
+# with the same name is skipped. The task file is optional when --promote-from
+# or --create-board is given: with no file the run only creates the board
+# and/or promotes the source boards' cards (an empty board filled from other
+# boards). The messy→clean rewrite is the
 # trello-create-list skill's job (LLM first, this script parses the clean file).
 #
 #   fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--admins <emails>] [--guests <emails>] [--promote-from <boards>] [--dry-run]
-#   fleet create-trello-list --create-board <name> [--workspace <name>] [--admins <emails>] [--dry-run]
+#   fleet create-trello-list --board <name> --promote-from <boards> [--workspace <name>] [--admins <emails>] [--guests <emails>] [--dry-run]   # no task file
+#   fleet create-trello-list --create-board <name> [--workspace <name>] [--admins <emails>] [--guests <emails>] [--promote-from <boards>] [--dry-run]
 #   fleet create-trello-list --choices   # JSON: workspaces, their boards, last-used defaults
 #
 # State: ~/.config/trello/{key,token,defaults.json}.
@@ -447,40 +452,51 @@ def copy-card [c: Creds, card_id: TrelloId, list_id: TrelloId]: nothing -> JsonV
     api-post $c '/cards' {idList: $list_id, idCardSource: $card_id, keepFromSource: 'all', pos: 'bottom'}
 }
 
+# A resolved target board with the workspace it lives in and its open lists.
+export type BoardTarget = record<board: LabeledItem, ws_name: Text, lists: ListRefs>
+
 # --create-board <name>: make a new board in the workspace with the template
-# columns (BOARD_TEMPLATE_LISTS), print them, and save the board as the new
-# default. An exact existing name is refused so a re-run never makes a
-# duplicate board.
-def create-board-mode [c: Creds, defs: Defaults, wanted_ws: Text, name: Text, admin_emails: EmailList, dry_run: Flag]: nothing -> nothing {
-    let ws: LabeledItem = (resolve-workspace $c $wanted_ws $defs)
-    let boards: TrelloBoards = (get-boards $c $ws.id)
-    let taken: MaybeItem = (find-exact $name (labeled-boards $boards))
-    if ($taken != null) {
-        let existing_name: Text = ($taken | get name)
-        print -e $"⛔ a board named '($existing_name)' already exists in ($ws.name) — use --board '($existing_name)'"
-        exit 1
-    }
-    if $dry_run {
-        let names: Text = ($BOARD_TEMPLATE_LISTS | str join ', ')
-        let anote: Text = (admin-note $admin_emails)
-        print $"dry run: would create board '($name)' in ($ws.name) with lists: ($names)($anote) — nothing written"
-        return
-    }
+# columns (BOARD_TEMPLATE_LISTS), print the receipt lines, and return it with
+# its fresh lists. An exact existing name is refused before this runs.
+def create-template-board [c: Creds, ws: LabeledItem, name: Text]: nothing -> BoardTarget {
     let made: TrelloBoard = (create-board $c $ws.id $name)
     $BOARD_TEMPLATE_LISTS | each {|l| create-list $c $made.id $l } | ignore
-    let lists: TextList = ((get-lists $c $made.id) | get name)
-    save-defaults {workspace: $ws.name, board: $made.name, file: $defs.file}
+    let lists: ListRefs = (get-lists $c $made.id)
     print $"✓ board '($made.name)' created in ($ws.name)"
-    print $"  lists: ($lists | str join ', ')"
-    let afails: TextList = (admin-failures $c $made.id $admin_emails)
-    if not ($afails | is-empty) {
-        print -e $"⛔ administrators could not be added on ($made.name):"
-        $afails | each {|f| print -e $"  ($f)"} | ignore
+    print $"  lists: ($lists | get name | str join ', ')"
+    {board: {id: $made.id, name: $made.name, label: $made.name}, ws_name: $ws.name, lists: $lists}
+}
+
+# The existing board named by --board (or the saved default): local match
+# first, then a lookup across the other accessible workspaces. Exit 1 when it
+# matches no board or the board has no lists.
+def resolve-target-board [c: Creds, ws: LabeledItem, defs: Defaults, wanted: Text, boards: TrelloBoards]: nothing -> BoardTarget {
+    let board_names: Text = ($boards | get name | str join ', ')
+    let board_wanted: Text = (if ($wanted | is-empty) { $defs.board } else { $wanted })
+    if ($board_wanted | is-empty) {
+        print -e $"⛔ no board — pass --board <name> · boards of ($ws.name): ($board_names) · or --create-board <name>"
         exit 1
     }
-    if not ($admin_emails | is-empty) {
-        print $"✓ ($admin_emails | length) administrators added on ($made.name)"
+    let local_hit: MaybeItem = (find-item $board_wanted (labeled-boards $boards))
+    let away: MaybeBoardWorkspaceHit = (if $local_hit == null { find-board-elsewhere $c $board_wanted $ws.id } else { null })
+    let board_hit: MaybeItem = (if $local_hit != null { $local_hit } else { $away.board? })
+    if ($board_hit == null) {
+        let searched: Text = ((get-workspaces $c) | get name | str join ', ')
+        print -e $"⛔ unknown board '($board_wanted)' in ($ws.name) — boards here: ($board_names) · workspaces searched: ($searched) · or --create-board '($board_wanted)'"
+        exit 1
     }
+    let board: LabeledItem = $board_hit
+    let target_ws_name: Text = ($away.ws_name? | default $ws.name)
+    let away_label: Text = ($away.ws_label? | default '')
+    if ($local_hit == null) and ($away_label != '') {
+        print $"note: board '($board.name)' resolved in workspace '($away_label)' ($target_ws_name)"
+    }
+    let lists: ListRefs = (get-lists $c $board.id)
+    if ($lists | is-empty) {
+        print -e $"⛔ the board ($board.name) has no lists"
+        exit 1
+    }
+    {board: $board, ws_name: $target_ws_name, lists: $lists}
 }
 
 def main [
@@ -510,20 +526,6 @@ def main [
         exit 1
     }
     let admin_emails: EmailList = $admin_parse.emails
-    if not ($create_board | is-empty) {
-        let c: Creds = (load-creds)
-        let defs: Defaults = (load-defaults)
-        create-board-mode $c $defs $workspace $create_board $admin_emails $dry_run
-        return
-    }
-    if ($file | is-empty) {
-        print -e '⛔ pass the task file: fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--admins <emails>] [--guests <emails>] [--promote-from <boards>] [--dry-run] · or --create-board <name> [--workspace <name>]'
-        exit 1
-    }
-    if not ($file | path exists) {
-        print -e $"⛔ no such task file: ($file)"
-        exit 1
-    }
     let guest_parse: GuestEmailParse = (parse-guest-emails $guests)
     if not ($guest_parse.issues | is-empty) {
         print -e '⛔ invalid --guests — nothing was written:'
@@ -532,14 +534,23 @@ def main [
     }
     let guest_emails: EmailList = (guests-without-admins $guest_parse.emails $admin_emails)
     let promo_names: BoardNames = (parse-board-names $promote_from)
-    let content: Text = (open --raw $file)
+    let creating: Flag = (not ($create_board | is-empty))
+    if ($file | is-empty) and ($promo_names | is-empty) and (not $creating) {
+        print -e '⛔ pass the task file: fleet create-trello-list <file> [--workspace <name>] [--board <name>] [--admins <emails>] [--guests <emails>] [--promote-from <boards>] [--dry-run] · or --create-board <name> [--workspace <name>] [--promote-from <boards>] · or --board <name> --promote-from <boards> (no task file)'
+        exit 1
+    }
+    if not ($file | is-empty) and not ($file | path exists) {
+        print -e $"⛔ no such task file: ($file)"
+        exit 1
+    }
+    let content: Text = (if ($file | is-empty) { '' } else { open --raw $file })
     let parsed: TaskParse = (parse-tasks $content)
     if not ($parsed.issues | is-empty) {
         print -e '⛔ the task file has issues — nothing was created:'
         $parsed.issues | each {|i| print -e $"  line ($i.line): ($i.problem) — ($i.raw | str trim)"} | ignore
         exit 1
     }
-    if ($parsed.tasks | is-empty) and ($promo_names | is-empty) {
+    if ($parsed.tasks | is-empty) and ($promo_names | is-empty) and (not $creating) {
         print 'the task file has no tasks — nothing to do'
         return
     }
@@ -547,36 +558,29 @@ def main [
     let c: Creds = (load-creds)
     let defs: Defaults = (load-defaults)
     let ws: LabeledItem = (resolve-workspace $c $workspace $defs)
-
     let boards: TrelloBoards = (get-boards $c $ws.id)
-    let board_names: Text = ($boards | get name | str join ', ')
-    let board_wanted: Text = (if ($board | is-empty) { $defs.board } else { $board })
-    if ($board_wanted | is-empty) {
-        print -e $"⛔ no board — pass --board <name> · boards of ($ws.name): ($board_names) · or --create-board <name>"
+    let taken: MaybeItem = (if $creating { find-exact $create_board (labeled-boards $boards) } else { null })
+    if ($taken != null) {
+        let existing_name: Text = ($taken | get name)
+        print -e $"⛔ a board named '($existing_name)' already exists in ($ws.name) — use --board '($existing_name)'"
         exit 1
     }
-    let local_hit: MaybeItem = (find-item $board_wanted (labeled-boards $boards))
-    let away: MaybeBoardWorkspaceHit = (if $local_hit == null { find-board-elsewhere $c $board_wanted $ws.id } else { null })
-    let board_hit: MaybeItem = (if $local_hit != null { $local_hit } else { $away.board? })
-    if ($board_hit == null) {
-        let searched: Text = ((get-workspaces $c) | get name | str join ', ')
-        print -e $"⛔ unknown board '($board_wanted)' in ($ws.name) — boards here: ($board_names) · workspaces searched: ($searched) · or --create-board '($board_wanted)'"
-        exit 1
+    let promo_pre: PromoSources = (if $creating { load-promo-sources $c $promo_names '' $create_board } else { [] })
+    if $creating and $dry_run {
+        let names: Text = ($BOARD_TEMPLATE_LISTS | str join ', ')
+        let anote: Text = (admin-note $admin_emails)
+        let gnote: Text = (guest-note $guest_emails)
+        let tmpl_lists: ListRefs = ($BOARD_TEMPLATE_LISTS | each {|n| {id: $n, name: $n}})
+        let tmpl_plan: PromoRows = (plan-promotions $promo_pre $tmpl_lists [])
+        let pnote: Text = (promo-note $tmpl_plan $promo_names)
+        print $"dry run: would create board '($create_board)' in ($ws.name) with lists: ($names)($anote)($gnote)($pnote) — nothing written"
+        return
     }
-    let board: LabeledItem = $board_hit
-    let target_ws_name: Text = ($away.ws_name? | default $ws.name)
-    let away_label: Text = ($away.ws_label? | default '')
-    if ($local_hit == null) and ($away_label != '') {
-        print $"note: board '($board.name)' resolved in workspace '($away_label)' ($target_ws_name)"
-    }
-
-    let lists: ListRefs = (get-lists $c $board.id)
-    if ($lists | is-empty) {
-        print -e $"⛔ the board ($board.name) has no lists"
-        exit 1
-    }
-    let promo_sources: PromoSources = (load-promo-sources $c $promo_names $board.id $board.name)
-    let board_cards: TrelloCards = (get-board-cards $c $board.id)
+    let target: BoardTarget = (if $creating { create-template-board $c $ws $create_board } else { resolve-target-board $c $ws $defs $board $boards })
+    let board: LabeledItem = $target.board
+    let lists: ListRefs = $target.lists
+    let promo_sources: PromoSources = (if $creating { $promo_pre } else { load-promo-sources $c $promo_names $board.id $board.name })
+    let board_cards: TrelloCards = (if $creating { [] } else { get-board-cards $c $board.id })
     let existing: ExistingCards = ($board_cards | each {|r| {list_id: $r.idList, name: $r.name}})
     let plan: Plan = (plan-cards $parsed.tasks $lists $existing)
     if not ($plan.issues | is-empty) {
@@ -585,7 +589,9 @@ def main [
         exit 1
     }
 
-    print ($plan.cards | each {|c| {line: $c.line, action: $c.action, list_name: $c.list_name, name: $c.name, items: ($c.items | length), labels: ($c.labels | get name | str join ',')}} | table)
+    if not ($parsed.tasks | is-empty) {
+        print ($plan.cards | each {|c| {line: $c.line, action: $c.action, list_name: $c.list_name, name: $c.name, items: ($c.items | length), labels: ($c.labels | get name | str join ',')}} | table)
+    }
     let todo: PlannedCards = ($plan.cards | where action == 'create')
     let already: Count = ($plan.cards | where action == 'exists' | length)
     let checks: Count = ($todo | get items | flatten | length)
@@ -617,9 +623,12 @@ def main [
     let labels_added: Count = (run-card-labels $c ($created_work | append $exist_work) $label_table)
     let promo_todo: PromoRows = ($promo_plan | where action == 'create')
     $promo_todo | each {|row| copy-card $c $row.id $row.list_id | ignore } | ignore
-    save-defaults {workspace: $target_ws_name, board: $board.name, file: ($file | path expand | into string)}
-    print $"✓ ($todo | length) cards created on ($board.name) · ($already) already present · ($checks) checklist items · ($labels_added) labels added"
-    $todo | group-by list_name | items {|k, v| print $"  ($k): ($v | length) created"} | ignore
+    let saved_file: Text = (if ($file | is-empty) { $defs.file } else { $file | path expand | into string })
+    save-defaults {workspace: $target.ws_name, board: $board.name, file: $saved_file}
+    if not ($parsed.tasks | is-empty) {
+        print $"✓ ($todo | length) cards created on ($board.name) · ($already) already present · ($checks) checklist items · ($labels_added) labels added"
+        $todo | group-by list_name | items {|k, v| print $"  ($k): ($v | length) created"} | ignore
+    }
     if not ($promo_names | is-empty) {
         let promo_already: Count = ($promo_plan | where action == 'exists' | length)
         print $"✓ ($promo_todo | length) cards promoted from ($promo_names | str join ', ') · ($promo_already) already present"
