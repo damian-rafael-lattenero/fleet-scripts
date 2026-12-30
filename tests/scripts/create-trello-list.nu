@@ -81,4 +81,15 @@ assert ($bad_lbl.stderr | str contains 'chartreuse') 'the error must name the in
 log-step 'removing the bad-label fixture'
 rm -f $GOOD
 
-print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict, invalid guests, invalid labels'
+# 9. --admins and --promote-from are advertised; malformed --admins fails before any API call.
+assert (($help.stdout | ansi strip) | str contains '--admins') 'the help must list --admins'
+assert (($help.stdout | ansi strip) | str contains '--promote-from') 'the help must list --promote-from'
+log-step 'writing the valid admin fixture'
+"Tarea con administrador\n" | save -f $GOOD
+let bad_admins: Run = (do { ^$NU $SCRIPT $GOOD --admins 'pintos.mariadelsol@gmail.com, no-mail' } | complete)
+assert equal $bad_admins.exit_code 1 'an invalid --admins email must exit 1'
+assert (($bad_admins.stderr | str contains 'no-mail') and ($bad_admins.stderr | str contains 'invalid --admins')) 'the error must name the invalid admin token'
+log-step 'removing the valid admin fixture'
+rm -f $GOOD
+
+print 'scripts/create-trello-list ok — listing, help, malformed file, missing file, empty file, flag conflict, invalid guests, invalid labels, invalid admins'

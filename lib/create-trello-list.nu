@@ -361,3 +361,83 @@ export def label-ids [labels: Labels, items: LabeledItems]: nothing -> IdList {
 export def pending-label-ids [labels: Labels, items: LabeledItems, have: IdList]: nothing -> IdList {
     label-ids $labels $items | where {|id| not ($id in $have) } | uniq
 }
+
+# ── administrators and promoted tasks from other boards ────────────────────
+
+# Guests that are not also administrators: an admin email never receives a
+# normal invite before the admin role is applied.
+export def guests-without-admins [guests: EmailList, admins: EmailList]: nothing -> EmailList {
+    $guests | where {|g| not ($g in $admins)}
+}
+
+# Parse a comma-separated board-name list (--promote-from) into trimmed,
+# non-empty, unique names (board names keep their spaces).
+export type BoardNames = list<Text>
+export def parse-board-names [raw: Text]: nothing -> BoardNames {
+    $raw | split row ',' | each {|n| $n | str trim} | where {|n| not ($n | is-empty)} | uniq
+}
+
+export type Membership = record<id: Text, idMember: Text, memberType: Text>
+export type Memberships = list<Membership>
+export type MaybeMembership = oneof<Membership, nothing>
+export type MemberRef = record<id: Text>
+export type MemberRefs = list<MemberRef>
+
+# The membership row of one member on a board, or null when absent.
+export def membership-of [member_id: Text, rows: Memberships]: nothing -> MaybeMembership {
+    let hits: Memberships = ($rows | where idMember == $member_id)
+    if ($hits | is-empty) { null } else { $hits | first }
+}
+
+# What an administrator email needs on the board: 'already' when the member is
+# an admin, 'promote' when the member exists in another role, 'invite' when
+# the email is not on the board (or no member id was resolved).
+export def admin-action [rows: Memberships, member_id: MaybeText]: nothing -> Text {
+    if $member_id == null { return 'invite' }
+    let m: MaybeMembership = (membership-of $member_id $rows)
+    if $m == null { return 'invite' }
+    if (($m | get memberType) == 'admin') { return 'already' }
+    'promote'
+}
+
+# The first member id from a /search/members result, or null.
+export def first-member-id [rows: MemberRefs]: nothing -> MaybeText {
+    if ($rows | is-empty) { return null }
+    $rows | first | get id
+}
+
+export type PromoCard = record<id: Text, name: Text, list: Text>
+export type PromoCards = list<PromoCard>
+export type PromoSource = record<board: Text, cards: PromoCards>
+export type PromoSources = list<PromoSource>
+export type PromoRow = record<source: Text, source_list: Text, id: Text, name: Text, list_id: Text, list_name: Text, action: Text>
+export type PromoRows = list<PromoRow>
+export type PromoAcc = record<rows: PromoRows, seen: ExistingCards>
+
+# Plan promoting cards from other boards into the target board: each source
+# list maps to the target list with the same name (case-insensitive prefix)
+# or to the target's first list when it matches none. A card already in the
+# target list with the same name is `exists`; a created card joins the seen
+# set so duplicates later (also across sources) become `exists` too.
+export def plan-promotions [sources: PromoSources, lists: ListRefs, existing: ExistingCards]: nothing -> PromoRows {
+    let out: PromoAcc = ($sources | reduce --fold {rows: [], seen: $existing} {|src, acc|
+        $src.cards | reduce --fold $acc {|card, a|
+            let hit: MaybeListRef = (resolve-list $card.list $lists)
+            let target: ListRef = ($hit | default ($lists | first))
+            let present: ExistingCards = ($a.seen | where {|c| ($c.list_id == $target.id) and ($c.name == $card.name)})
+            let action: Text = (if ($present | is-empty) { 'create' } else { 'exists' })
+            let added: ExistingCards = (if $action == 'create' { [{list_id: $target.id, name: $card.name}] } else { [] })
+            let row: PromoRow = {
+                source: $src.board
+                source_list: $card.list
+                id: $card.id
+                name: $card.name
+                list_id: $target.id
+                list_name: $target.name
+                action: $action
+            }
+            {rows: ($a.rows | append [$row]), seen: ($a.seen | append $added)}
+        }
+    })
+    $out.rows
+}

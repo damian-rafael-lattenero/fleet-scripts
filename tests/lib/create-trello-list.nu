@@ -221,4 +221,48 @@ assert equal ($merged_ws | get 1 | get displayName) "Second" "an org membership 
 assert equal ((merge-workspaces [] $board_wss) | get id) ["o2" "guest-org"] "guest-only workspaces deduplicate by id"
 assert equal (merge-workspaces [] []) [] "no workspaces merges to empty"
 
+# 18. admin emails: an admin never gets a normal guest invite; board-name
+#     list parsing for --promote-from.
+let mixed_guests: EmailList = ["maria@example.com" "ana@example.com"]
+let mixed_admins: EmailList = ["maria@example.com"]
+assert equal (guests-without-admins $mixed_guests $mixed_admins) ["ana@example.com"] "an admin email never gets a normal invite"
+assert equal (guests-without-admins $mixed_guests []) $mixed_guests "no admins leaves the guest list intact"
+let names: BoardNames = (parse-board-names " Lunes , Martes 29, , Lunes ")
+assert equal $names ["Lunes" "Martes 29"] "board names split on commas, trimmed, deduped"
+
+# 19. admin membership decisions: already / promote / invite; member id from search
+let ms: Memberships = [
+    {id: "m1", idMember: "u1", memberType: "normal"}
+    {id: "m2", idMember: "u2", memberType: "admin"}
+]
+assert equal (membership-of "u2" $ms | get id) "m2" "membership-of finds the row by member id"
+assert ((membership-of "u9" $ms) == null) "an absent member has no membership row"
+assert equal (admin-action $ms "u1") "promote" "a normal member is promoted"
+assert equal (admin-action $ms "u2") "already" "an admin member is already done"
+assert equal (admin-action $ms "u9") "invite" "an absent member is invited"
+assert equal (admin-action $ms null) "invite" "no resolved member means invite"
+assert equal (first-member-id [{id: "u1"} {id: "u2"}]) "u1" "the first search result supplies the member id"
+assert ((first-member-id []) == null) "an empty search result resolves no member"
+
+# 20. promote planning: source lists map by name, unknown lists fall to the
+#     first target list, and copies stay idempotent across sources.
+let target_lists: ListRows = [{id: "l1", name: "Por Hacer"} {id: "l2", name: "En Progreso"} {id: "l3", name: "Hecho"}]
+let promo_sources: PromoSources = [
+    {board: "Lunes", cards: [
+        {id: "c1", name: "Cocinar", list: "En Progreso"}
+        {id: "c2", name: "Dormir", list: "Por Hacer"}
+    ]}
+    {board: "Martes 29", cards: [
+        {id: "c3", name: "Dormir", list: "Por Hacer"}
+        {id: "c4", name: "Comprar pan", list: "Lista rara"}
+    ]}
+]
+let planned: PromoRows = (plan-promotions $promo_sources $target_lists [{list_id: "l1", name: "Cocinar"}])
+assert equal ($planned | get name) ["Cocinar" "Dormir" "Dormir" "Comprar pan"] "every source card gets one plan row"
+assert equal ($planned | get action) ["create" "create" "exists" "create"] "an existing card in another list still creates; duplicates become exists"
+assert equal ($planned | get list_name) ["En Progreso" "Por Hacer" "Por Hacer" "Por Hacer"] "same-name list matches; an unknown source list lands in the first list"
+assert equal ($planned | get source) ["Lunes" "Lunes" "Martes 29" "Martes 29"] "rows carry the source board"
+assert equal ($planned | get 2.source_list) "Por Hacer" "the duplicate row keeps its source list"
+assert equal (plan-promotions [] $target_lists []) [] "no source boards plans nothing"
+
 print "lib/create-trello-list ok"
