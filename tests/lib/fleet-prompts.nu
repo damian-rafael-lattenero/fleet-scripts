@@ -32,6 +32,7 @@ let rows: PromptRows = [
     {prompt: 'Triage fleet errors', top: 'fleet-errors', hint: true}
     {prompt: 'Run the day brief', top: 'day', hint: true}
     {prompt: 'run tests', top: '-', hint: false}
+    {prompt: 'Did it work?', top: '-', hint: false}
     {prompt: 'zzzz nothing', top: '-', hint: false}
 ]
 

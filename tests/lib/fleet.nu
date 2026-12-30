@@ -163,5 +163,8 @@ let mp2: MatchRows = (match-catalog $wide 'stop all the deploys')
 assert equal ($mp2 | get 0.name) 'deploy-stop'
 assert equal ($mp2 | get 0.why) 'name:deploy name:stop'
 assert ((hint-block $mp2 3) | str contains '• deploy-stop — ')
+let mp3: MatchRows = (match-catalog $wide 'Did it work?')
+assert equal $mp3 [] 'a 4-letter generic word never substring-matches a longer name'
+assert equal (hint-block $mp3 3) ''
 
 print "lib/fleet ok"

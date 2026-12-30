@@ -286,7 +286,7 @@ export def score-token [row: CatalogRow, token: Text, nameParts: Tokens, argToke
     if $token == $row.name { return {score: 20, tag: ('name:' + $token)} }
     let folded: Text = (fold-of $token)
     if ($folded in $nameParts) { return {score: 10, tag: ('name:' + $folded)} }
-    if (($folded | str length -g) >= 4) and ($row.name | str contains $folded) { return {score: 8, tag: ('name:' + $folded)} }
+    if (($folded | str length -g) >= 5) and ($row.name | str contains $folded) { return {score: 8, tag: ('name:' + $folded)} }
     if ($folded in $argTokens) { return {score: 2, tag: ('args:' + $folded)} }
     if ($folded in $descTokens) { return {score: 1, tag: ('desc:' + $folded)} }
     {score: 0, tag: ''}
