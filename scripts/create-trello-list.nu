@@ -134,7 +134,8 @@ def save-defaults [d: Defaults]: nothing -> nothing {
 # ── Trello REST boundary: each getter selects its typed columns ────────────
 
 def api-get [c: Creds, path: Text]: nothing -> JsonValue {
-    let url: UrlText = $"($API)($path)&key=($c.key)&token=($c.token)"
+    let sep: Text = (if ($path | str contains '?') { '&' } else { '?' })
+    let url: UrlText = $"($API)($path)($sep)key=($c.key)&token=($c.token)"
     log-step $"trello GET ($path)"
     http get $url
 }
