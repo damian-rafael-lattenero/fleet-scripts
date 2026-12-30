@@ -224,15 +224,25 @@ export type MatchRows = list<MatchRow>
 export type TokenHit = record<score: Score, tag: Text>
 export type MatchAcc = record<score: Score, tags: Tokens>
 
-# Words that carry no signal: articles/prepositions plus generic command
-# verbs that appear in prompts without naming a verb.
+# Words that carry no signal: articles/prepositions, quantifiers/determiners
+# and generic command verbs that appear in prompts without naming a verb.
 const STOP_TOKENS: Texts = [
     the a an and or of to for in on at is are be do does did i you we my your
     it its this that with from by as if then than so no not can could should
     would will just now
+    all any each every some more most other same current running
+    fleet
     run find fix check test list show make get use new add create update delete
-    file files script scripts
+    file files script scripts tests
 ]
+
+# pure: light singular fold — strip one trailing s from long tokens (guards: ss/us/is)
+export def fold-of [token: Text]: nothing -> Text {
+    if (($token | str length -g) < 5) { return $token }
+    if (($token | str ends-with 'ss') or ($token | str ends-with 'us') or ($token | str ends-with 'is')) { return $token }
+    if not ($token | str ends-with 's') { return $token }
+    ($token | str substring 0..(($token | str length -g) - 2))
+}
 
 # pure: lowercase alphanumeric-hyphen words; 1-char words and stopwords dropped
 export def words-of [text: Text]: nothing -> Tokens {
@@ -245,12 +255,21 @@ export def words-of [text: Text]: nothing -> Tokens {
     | sort
 }
 
-# pure: the parts of a verb name (deploy-bot -> [bot, deploy])
+# pure: hyphen-aware folded token set for argument/description matching:
+# `audit-then-clean` also yields `audit` and `clean`, `--dry-run` yields `dry`.
+export def folded-tokens [text: Text]: nothing -> Tokens {
+    let raw: Tokens = (words-of $text)
+    let parts: Tokens = ($raw | each {|t| $t | split row '-' | where {|p| (($p | str length -g) >= 2) and (not ($p in $STOP_TOKENS)) } } | flatten)
+    ($raw | append $parts | each {|t| fold-of $t} | uniq | sort)
+}
+
+# pure: the parts of a verb name (deploy-bot -> [bot, deploy]), folded
 export def name-parts [name: Verb]: nothing -> Tokens {
     $name
     | str replace --all --regex '[^a-z0-9]+' ' '
     | split row ' '
-    | where {|t| ($t | str length) >= 2 }
+    | where {|t| ($t | str length -g) >= 2 }
+    | each {|t| fold-of $t}
     | uniq
     | sort
 }
@@ -265,18 +284,19 @@ export def clip [text: Text, width: TopCount]: nothing -> ClipText {
 # pure: one query word's contribution against one row
 export def score-token [row: CatalogRow, token: Text, nameParts: Tokens, argTokens: Tokens, descTokens: Tokens]: nothing -> TokenHit {
     if $token == $row.name { return {score: 20, tag: ('name:' + $token)} }
-    if ($token in $nameParts) { return {score: 10, tag: ('name:' + $token)} }
-    if (($token | str length) >= 4) and ($row.name | str contains $token) { return {score: 8, tag: ('name:' + $token)} }
-    if ($token in $argTokens) { return {score: 2, tag: ('args:' + $token)} }
-    if ($token in $descTokens) { return {score: 1, tag: ('desc:' + $token)} }
+    let folded: Text = (fold-of $token)
+    if ($folded in $nameParts) { return {score: 10, tag: ('name:' + $folded)} }
+    if (($folded | str length -g) >= 4) and ($row.name | str contains $folded) { return {score: 8, tag: ('name:' + $folded)} }
+    if ($folded in $argTokens) { return {score: 2, tag: ('args:' + $folded)} }
+    if ($folded in $descTokens) { return {score: 1, tag: ('desc:' + $folded)} }
     {score: 0, tag: ''}
 }
 
 # pure: one row's full match record for the query tokens (score 0 when nothing hit)
 export def score-row [row: CatalogRow, query: Tokens]: nothing -> MatchRow {
     let nameParts: Tokens = (name-parts $row.name)
-    let argTokens: Tokens = (words-of $row.arguments)
-    let descTokens: Tokens = (words-of $row.description)
+    let argTokens: Tokens = (folded-tokens $row.arguments)
+    let descTokens: Tokens = (folded-tokens $row.description)
     let acc: MatchAcc = ($query | reduce --fold {score: 0, tags: []} {|token, a|
         let hit: TokenHit = (score-token $row $token $nameParts $argTokens $descTokens)
         let nextTags: Tokens = (if ($hit.tag | is-empty) { $a.tags } else { $a.tags | append $hit.tag })

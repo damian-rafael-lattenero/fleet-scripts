@@ -135,4 +135,33 @@ assert equal ($n1 | get 0.score) 10
 assert equal (near-verbs $cat 'demo-verb') []
 assert equal ((near-verbs $cat 'deploy-bot') | get name) ['deploy-all'] 'candidate never near-matches itself'
 
+# 14. plural fold, hyphen parts and quantifier stopwords.
+assert equal (fold-of 'worktrees') 'worktree'
+assert equal (fold-of 'deploys') 'deploy'
+assert equal (fold-of 'boards') 'board'
+assert equal (fold-of 'turns') 'turn'
+assert equal (fold-of 'status') 'status' 'us-ending words keep their s'
+assert equal (fold-of 'boss') 'boss' 'ss-ending words keep their s'
+assert equal (fold-of 'news') 'news' 'short tokens keep their s'
+assert equal (words-of 'clean all the current worktrees') ['clean' 'worktrees'] 'quantifiers are stopwords; raw tokens stay'
+assert equal (words-of 'fleet health check') ['health'] 'fleet and check are stopwords'
+assert ('clean' in (folded-tokens 'audit-then-clean sweep')) 'a hyphen part joins the arg/desc token set'
+assert ('dry' in (folded-tokens '--dry-run · --complete')) 'a flag hyphen part joins the arg token set'
+
+# 15. the folded matcher on a wide fixture: plurals reach name parts and
+#     quantifier noise never elects deploy-all.
+let wide: CatalogRows = [
+    {name: 'worktree-sweep', kind: 'script', script: '/h/worktree-sweep.nu', arguments: '--clean', description: 'the audit-then-clean sweep of stale branch candidates'}
+    {name: 'deploy-stop', kind: 'script', script: '/h/deploy-stop.nu', arguments: '-', description: 'the escape hatch for a wedged deploy'}
+    {name: 'deploy-all', kind: 'script', script: '/h/deploy-all.nu', arguments: '-', description: 'the one command: a parallel wave'}
+]
+let mp: MatchRows = (match-catalog $wide 'clean all the worktrees')
+assert equal ($mp | get 0.name) 'worktree-sweep' 'worktrees folds to worktree and the desc adds clean'
+assert equal ($mp | get 0.why) 'args:clean name:worktree'
+assert not ('deploy-all' in ($mp | get name)) 'the quantifier all never elects deploy-all'
+let mp2: MatchRows = (match-catalog $wide 'stop all the deploys')
+assert equal ($mp2 | get 0.name) 'deploy-stop'
+assert equal ($mp2 | get 0.why) 'name:deploy name:stop'
+assert ((hint-block $mp2 3) | str contains '• deploy-stop — ')
+
 print "lib/fleet ok"
