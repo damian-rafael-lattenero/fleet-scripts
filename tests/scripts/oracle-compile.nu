@@ -11,6 +11,7 @@ $env.ZCODE_TRACE = '0'
 # run-capped is the deadline law itself (29/11), homed in nushell-fp's
 # async.nu — the unit pin imports it from there.
 use /Users/lattenero/Scripts/nushell-fp/mods/async.nu 'run-capped'
+use /Users/lattenero/Scripts/lib/log.nu log-step
 
 type ProcessResult = record<exit_code: int, stdout: string, stderr: string>
 type MaybeProcess = oneof<ProcessResult, nothing>
@@ -41,6 +42,7 @@ def pure-suite []: nothing -> nothing {
     assert equal (file-kind 'a/B.kt') 'kt' 'a Kotlin source is on duty'
     assert equal (file-kind 'a/B.hs') 'hs' 'a Haskell source is on duty'
     assert equal (file-kind 'a/B.nu') 'nu' 'a Nushell source is on duty'
+    assert equal (file-kind 'a/B.go') 'go' 'a Go source is on duty'
     assert equal (file-kind 'a/B.KT') 'kt' 'the extension is matched after lowercasing'
     assert equal (file-kind 'a/B.kts') '' 'a gradle script is not a Kotlin source'
     assert equal (file-kind 'a/B.ts') '' 'an unknown extension is off duty'
@@ -153,4 +155,22 @@ assert equal $slow null 'an overrun leg answers nothing: the deadline is real'
 let fast: ProcessResult = (run-capped 30sec {|| {exit_code: 0, stdout: 'in time', stderr: ''}})
 assert equal $fast.stdout 'in time' 'a leg inside the budget mails its process record'
 
-print 'oracle-compile test: off duty silent, broken spoken, cooldown honored, nu uncooled'
+# 6. THE GO LEG: a broken Go file inside a temp module is spoken with the
+#    compiler's own line; the oracle finds go.mod above the file.
+let goDir: DirPath = ('/tmp/oracle-go-' + (random uuid))
+mkdir $goDir
+log-step 'oracle-compile test: write temp Go module'
+"module example.com/x\n\ngo 1.27.5\n" | save -f ($goDir | path join 'go.mod')
+log-step 'oracle-compile test: write broken Go file'
+"package main\n\nfunc main() {\n\tx := undefinedName\n\t_ = x\n}\n" | save -f ($goDir | path join 'main.go')
+let goSpoken: ProcessResult = (fire $'{tool_name: "Write", tool_input: {file_path: "($goDir)/main.go"}}')
+assert equal $goSpoken.exit_code 0 'the go oracle is advisory: exit 0'
+let goAnswer: OracleAnswer = ($goSpoken.stdout | from json)
+let goCtx: Text = $goAnswer.hookSpecificOutput.additionalContext
+assert ($goCtx | str contains 'oracle-go') 'the advisory names the go leg'
+assert ($goCtx | str contains 'does not build or vet clean') 'the go advisory names the failure'
+assert ($goCtx | str contains 'undefinedName') 'the compiler diagnostic is carried'
+log-step 'oracle-compile test: remove temp Go module'
+rm -r $goDir
+
+print 'oracle-compile test: off duty silent, broken spoken, cooldown honored, nu uncooled, go built+vet'
