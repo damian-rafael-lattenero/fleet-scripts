@@ -31,6 +31,7 @@
 # purity: strict
 use std/assert
 use /Users/lattenero/Scripts/lib/run-nu.nu *
+use /Users/lattenero/Scripts/lib/log.nu log-step
 # the deadline law's one home (absolute: hooks live-link out of
 # ~/.zcode/hooks, a relative use resolves against the deployed path)
 use /Users/lattenero/Scripts/nushell-fp/mods/async.nu run-capped
@@ -65,6 +66,7 @@ export type Part = string
 export type Parts = list<Part>
 export type TaskText = string
 export type GhcPath = string
+export type GoPath = string
 export type OutDir = string
 export type StampPath = string
 export type Line = string
@@ -74,10 +76,10 @@ export type ProcessResult = record<exit_code: int, stdout: string, stderr: strin
 export type CappedResult = oneof<ProcessResult, nothing>
 export type LegVerdict = record<status: StatusText, detail: DetailText>
 export type Leg = closure
-export type LegTable = record<hs: Leg, kt: Leg, nu: Leg>
-export type ExtensionTable = record<kt: ExtensionText, hs: ExtensionText, nu: ExtensionText>
-export type CooledTable = record<hs: CooledFlag, kt: CooledFlag, nu: CooledFlag>
-export type VoiceTable = record<hs: VoiceText, kt: VoiceText, nu: VoiceText>
+export type LegTable = record<hs: Leg, kt: Leg, nu: Leg, go: Leg>
+export type ExtensionTable = record<kt: ExtensionText, hs: ExtensionText, nu: ExtensionText, go: ExtensionText>
+export type CooledTable = record<hs: CooledFlag, kt: CooledFlag, nu: CooledFlag, go: CooledFlag>
+export type VoiceTable = record<hs: VoiceText, kt: VoiceText, nu: VoiceText, go: VoiceText>
 
 # boundary: the harness's PostToolUse event is JSON on stdin; the record shape is checked before any field is read.
 export type HookPayload = any
@@ -88,6 +90,7 @@ export type DiagRows = list<any>
 const LEDGER: LedgerPath = '/Users/lattenero/.zcode/hooks/state/oracles.tsv'
 const GRADLE_CAP: CustomCap = 45sec
 const GHC_CAP: CustomCap = 20sec
+const GO_CAP: CustomCap = 45sec
 const COOLDOWN_SEC: CooldownSeconds = 60
 const ERROR_LINES: ErrorLineLimit = 6
 
@@ -97,17 +100,19 @@ const SELF: SelfPath = (path self)
 source ($SELF | path expand | path dirname | path dirname | path dirname | path join 'lib' 'hook-trace.nu')
 
 # The extension → leg map (a record IS the table; '' means off duty).
-const EXTENSIONS: ExtensionTable = {kt: 'kt', hs: 'hs', nu: 'nu'}
+const EXTENSIONS: ExtensionTable = {kt: 'kt', hs: 'hs', nu: 'nu', go: 'go'}
 
 # Which legs pay the cooldown: the compilers are expensive, the parser is
-# not — a nu re-check after a fix-edit must always run.
-const COOLED: CooledTable = {hs: true, kt: true, nu: false}
+# not — a nu re-check after a fix-edit must always run. Go build+vet is a
+# compiler leg too (cached, but still expensive on a cold module).
+const COOLED: CooledTable = {hs: true, kt: true, nu: false, go: true}
 
 # The single voice, per kind: main speaks once, the verb is the leg's.
 const VOICE: VoiceTable = {
     hs: 'does not compile — fix before moving on'
     kt: 'does not compile — fix before moving on'
     nu: 'does not parse — fix before running'
+    go: 'does not build or vet clean — fix before moving on'
 }
 
 # The language an extension hands the oracle.
@@ -229,6 +234,57 @@ def nu-leg [file: FilePath]: nothing -> LegVerdict {
     }
 }
 
+# The Go module root above a file (go.mod), else ''. Walks up at most twelve levels.
+# effect: filesystem — walks up at most twelve levels
+def go-root [path: FilePath]: nothing -> DirPath {
+    let start: DirPath = ($path | path dirname)
+    let dirs: DirPaths = (1..11 | reduce --fold [$start] {|_, acc|
+        let d: DirPath = ($acc | last)
+        let parent: DirPath = ($d | path dirname)
+        if $parent == $d { $acc } else { $acc | append $parent }
+    })
+    let hit: DirPaths = ($dirs | where {|d| (($d | path join 'go.mod') | path exists) })
+    if ($hit | is-empty) { return '' }
+    ($hit | first)
+}
+
+# The Go compiler/vet error lines from combined output.
+# pure
+export def go-lines [out: OutputText]: nothing -> ErrorLines {
+    $out | lines | where {|l| ($l =~ '\.go:\d+') or ($l | str starts-with 'go: ') } | first $ERROR_LINES
+}
+
+# The GO leg: go build then go vet at the module root, DEADLINE-capped.
+# effect: filesystem, shell — go build + go vet
+def go-leg [file: FilePath]: nothing -> LegVerdict {
+    let root: DirPath = (go-root $file)
+    if ($root | is-empty) { return {status: 'error', detail: 'no go.mod above the file'} }
+    let go: GoPath = (if ('/Users/lattenero/sdk/go/bin/go' | path exists) { '/Users/lattenero/sdk/go/bin/go' } else { 'go' })
+    log-step $"oracle go: build ($root)"
+    let built: CappedResult = (run-capped $GO_CAP {||
+        do { cd $root; ^$go build ./... } | complete
+    })
+    if $built == null {
+        return {status: 'timeout', detail: 'go build hit the 45 s cap'}
+    }
+    if $built.exit_code != 0 {
+        let berrs: ErrorLines = (go-lines ($built.stdout + "\n" + $built.stderr))
+        return {status: 'spoke', detail: ($berrs | default [$'go build failed: ($built.exit_code)'] | str join ' ')}
+    }
+    log-step $"oracle go: vet ($root)"
+    let vetted: CappedResult = (run-capped $GO_CAP {||
+        do { cd $root; ^$go vet ./... } | complete
+    })
+    if $vetted == null {
+        return {status: 'timeout', detail: 'go vet hit the 45 s cap'}
+    }
+    if $vetted.exit_code != 0 {
+        let verrs: ErrorLines = (go-lines ($vetted.stdout + "\n" + $vetted.stderr))
+        return {status: 'spoke', detail: ($verrs | default [$'go vet failed: ($vetted.exit_code)'] | str join ' ')}
+    }
+    {status: 'clean', detail: ''}
+}
+
 # effect: stdin, shell, filesystem, trace, stdout — the PostToolUse hook contract
 def main []: HookInput -> nothing {
     let raw: HookPayload = (try { $in | from json } catch { null })
@@ -245,7 +301,7 @@ def main []: HookInput -> nothing {
         exit 0
     }
 
-    let legs: LegTable = {hs: {|f| hs-leg $f }, kt: {|f| kt-leg $f }, nu: {|f| nu-leg $f }}
+    let legs: LegTable = {hs: {|f| hs-leg $f }, kt: {|f| kt-leg $f }, nu: {|f| nu-leg $f }, go: {|f| go-leg $f }}
     let started: StartedAt = (date now)
     let verdict: LegVerdict = (do ($legs | get $kind) $file)
     let latencyMs: LatencyMs = ((((date now) - $started) / 1ms) | math floor)
@@ -274,7 +330,9 @@ def selftest []: nothing -> nothing {
     assert equal (file-kind 'a/B.kts') ''
     assert equal (file-kind 'a/B.ts') ''
     assert equal (file-kind 'a/B.nu') 'nu'
+    assert equal (file-kind 'a/B.go') 'go'
     assert equal (gradle-root '/tmp/nowhere/x.kt') ''
+    assert equal (go-root '/tmp/nowhere/x.go') ''
     assert equal (module-of '/r/modules/daemon/src/main/kotlin/A.kt' '/r') ':modules:daemon'
     assert equal (module-of '/r/app/src/A.kt' '/r') ''
     let errs: ErrorLines = (error-lines "e: a.kt:1:1 x
@@ -286,6 +344,11 @@ plain")
     let gerrs: ErrorLines = (ghc-lines "a.hs:3:1 error: [GHC-87087] x
 a.hs:1:1 warning: [GHC-0000] w")
     assert equal ($gerrs | length) 1
+    let goerrs: ErrorLines = (go-lines "./x.go:3:4 undefined: y
+go: updates to go.mod needed
+plain line")
+    assert equal ($goerrs | length) 2
+    assert equal ($goerrs.0) './x.go:3:4 undefined: y'
     # the nu leg's located errors: sorted by position, duplicates collapsed,
     # non-Error rows dropped — pinned without spawning nu
     let src: SourceText = ("print (1 + )\nopen --zzz\nprint (1 + )")
