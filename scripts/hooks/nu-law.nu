@@ -274,7 +274,9 @@ def step-rows []: nothing -> StepRows {
         {langs: ['kt' 'kts' 'java' 'scala'] effect: '\b(File\(|\.execute\(|client\.|http\.)' log: '\b(log\.(info|debug|warn|error)|Log\.[diew])\b'}
         {langs: ['py'] effect: '\b(open\(|requests\.|subprocess\.)' log: '\b(log(ger)?\.(info|debug|warning|error))\b'}
         {langs: ['ts' 'tsx' 'js' 'jsx'] effect: '\b(fetch\(|fs\.)' log: '\b(console\.log|log\.(info|debug|warn|error))\b'}
-        {langs: ['go'] effect: '\b(os\.|http\.)' log: '\blog\.'}
+        # Go is deliberately absent: its effect law is errors-as-values plus the
+        # go-law hook (ignored errors denied); requiring a log. call in every
+        # os./http. fragment blocked editing the Go teaching lessons (owner GO 2027-01-02).
         {langs: ['rs'] effect: '(std::fs|reqwest)' log: '(log::|tracing::)'}
     ]
 }

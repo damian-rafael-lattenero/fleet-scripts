@@ -183,6 +183,9 @@ def core-suite []: nothing -> nothing {
     let pyImport: FixtureBody = 'import subprocess.check_output'
     assert equal (unlogged-step '/x/run.py' $pyImport) '' 'the import exemption holds for every language row'
     assert equal (unlogged-step '/x/a.nu' ('print 1 | sa' + 've-section "x"')) '' 'a custom save-prefixed command is not the builtin save effect'
+    let goHttp: FixtureBody = 'resp, err := http.Get(url)'
+    assert equal (unlogged-step '/x/main.go' $goHttp) '' 'Go effects are governed by go-law + errors-as-values, not the logging row'
+    assert equal (verdict-clean (logging-verdict '/x/main.go' 'os.ReadFile("x")')) true 'a Go os. effect without a log. call stays clean'
 
     # ── the strict-mismatch diagnosis: the escape failure teaches itself ──
     let backslashed: FixtureBody = 'print "\n")'
