@@ -35,6 +35,7 @@ def fixture-cells []: nothing -> CellRows {
     [
         (cell 'nu' 40 2)
         (cell 'kt' 8 3)
+        (cell 'go' 20 1)
         (cell 'ts' 4 0)
         (cell 'hs' 0 0)
     ]
@@ -42,8 +43,8 @@ def fixture-cells []: nothing -> CellRows {
 
 # ── first-pass: the languages, the skip, the gate math ──
 let rows: MetricRuns = (first-pass-rows (fixture-cells) '2026-W47')
-assert equal ($rows | length) 2 'ts stays out (plan) and zero-run languages are skipped'
-assert equal ($rows | get suite) [first-pass-nu first-pass-kt]
+assert equal ($rows | length) 3 'ts stays out (plan) and zero-run languages are skipped'
+assert equal ($rows | get suite) [first-pass-nu first-pass-kt first-pass-go]
 assert equal ($rows | get 0.passed) 38
 assert equal ($rows | get 0.total) 40
 assert equal ($rows | get 0.ok) true
@@ -51,6 +52,9 @@ assert equal ($rows | get 0.gate) 0.95
 assert equal ($rows | get 1.passed) 5
 assert equal ($rows | get 1.total) 8
 assert equal ($rows | get 1.ok) false '3 of 8 is above the 5% gate'
+assert equal ($rows | get 2.passed) 19
+assert equal ($rows | get 2.total) 20
+assert equal ($rows | get 2.ok) true '1 of 20 sits exactly on the 5% gate'
 assert ($rows | get 0.detail.definition | str contains 'ISO week')
 
 # ── rumbo: the population math ──

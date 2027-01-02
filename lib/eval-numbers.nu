@@ -51,8 +51,9 @@ export type CellRows = list<CellRow>
 export type RumboRow = record<n: Count, reason: RumboReason>
 export type RumboRows = list<RumboRow>
 
-# The languages the plan tracks (TypeScript stays out — plan §1).
-export const TRACKED: LangNames = [nu kt hs]
+# The languages the plan tracks (TypeScript stays out — plan §1; Go joined
+# 2027-01-02 after its go-recall baseline went green).
+export const TRACKED: LangNames = [nu kt hs go]
 
 # The plan's number: ≤ 5% first-try oracle failure (plan §7).
 export const FIRST_PASS_GATE: GateRatio = 0.95

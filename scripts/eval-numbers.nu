@@ -1,6 +1,6 @@
 #!/opt/homebrew/bin/nu
 # eval-numbers.nu — the plan's three numbers as eval-ledger rows (U22).
-# first-pass: per tracked language (nu, kt, hs — TypeScript stays out), the
+# first-pass: per tracked language (nu, kt, hs, go — TypeScript stays out), the
 # last FULL ISO week's oracle runs and failures, read off the session store
 # through lib/brain-baseline.nu's language leg. rumbo: the cancel replay over
 # the whole sealed log. The rows POST to the brain's /eval/record — the ledger

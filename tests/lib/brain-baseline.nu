@@ -25,6 +25,8 @@ assert equal (language-of 'x.TS') 'ts'
 assert equal (language-of 'x.tsx') 'ts'
 assert equal (language-of 'x.mjs') 'ts'
 assert equal (language-of 'x.hs') 'hs'
+assert equal (language-of 'x.go') 'go'
+assert equal (language-of 'x.GO') 'go'
 assert equal (language-of 'x.py') ''
 assert equal (language-of 'Makefile') ''
 
@@ -52,6 +54,14 @@ const ORACLES: OracleCases = [
     {cmd: './scripts/fleet.nu list', langs: [nu]}
     {cmd: "nu -c 'print 1'", langs: []}
     {cmd: 'cat x.nu', langs: []}
+    {cmd: 'go test ./...', langs: [go]}
+    {cmd: '/Users/lattenero/sdk/go/bin/go -C /x test ./...', langs: [go]}
+    {cmd: 'cd /x && go build ./...', langs: [go]}
+    {cmd: 'go vet ./...', langs: [go]}
+    {cmd: 'staticcheck ./...', langs: [go]}
+    {cmd: '/Users/lattenero/.local/bin/golangci-lint run', langs: [go]}
+    {cmd: 'cat go.mod', langs: []}
+    {cmd: 'go run .', langs: []}
     # one step may run several oracles; they answer in the table's order
     {cmd: './gradlew test && nu deploy.nu; npx tsc', langs: [nu kt ts]}
     # a quoted word is an argument, not a command; the quote of a `-c` wrapper is
@@ -144,7 +154,7 @@ assert str contains $q "(o like ('%' || 'FAILED') or instr(o, 'FAILED' || char(1
 assert str contains $q "(o like ('e: ' || '%') or instr(o, char(10) || 'e: ') > 0)"
 assert str contains $q "o glob ('*[0-9]' || ' failed' || '*')"
 assert str contains $q "o glob '*([1-9]* errors*'"
-for lang in [nu kt ts hs] {
+for lang in [nu kt ts hs go] {
     assert str contains $q $" then 1 else 0 end as fail_($lang)" $"one failure flag for ($lang)"
 }
 # the LIKE law: a marker is a literal, never a wildcard
@@ -154,9 +164,9 @@ assert equal ($MARKERS | where {|m| $m.text =~ '[_%]' } | length) 0
 #    the handoff — the ledger is authoritative from its first line on; before
 #    it, the store's own denials stand in. A Bash denial is the shell = nu.
 # one stored part of the fixture, as the scan hands it over
-def part [sid: SidText, t: EpochMs, tool: ToolName, status: StatusName, cmd: CommandText, path: PathText, err: ErrorText, sub: FlagInt, kt: FlagInt, ts: FlagInt, hs: FlagInt, fnu: FlagInt]: nothing -> Part {
+def part [sid: SidText, t: EpochMs, tool: ToolName, status: StatusName, cmd: CommandText, path: PathText, err: ErrorText, sub: FlagInt, kt: FlagInt, ts: FlagInt, hs: FlagInt, fnu: FlagInt, go: FlagInt = 0]: nothing -> Part {
     {sid: $sid, t: $t, tool: $tool, status: $status, cmd: $cmd, path: $path, err: $err, sub: $sub}
-    | merge {fail_kt: $kt, fail_ts: $ts, fail_hs: $hs, fail_nu: $fnu}
+    | merge {fail_kt: $kt, fail_ts: $ts, fail_hs: $hs, fail_nu: $fnu, fail_go: $go}
 }
 # one cell of the language grid, by week and language
 def cell [cells: Cells, week: WeekLabel, lang: LangName]: nothing -> Cell {
@@ -176,6 +186,8 @@ let parts: Parts = [
     (part 's1' ($OLDER + 3000) 'Bash' 'completed' 'npx tsc --noEmit' '' '' 0 0 1 0 0)
     (part 's1' ($OLDER + 4000) 'Bash' 'completed' 'cabal build' '' '' 0 0 0 0 0)
     (part 's1' ($OLDER + 5000) 'Bash' 'completed' 'nu x.nu' '' '' 0 0 0 0 1)
+    (part 's1' ($OLDER + 6500) 'Write' 'completed' '' '/p/main.go' '' 0 0 0 0 0 0)
+    (part 's1' ($OLDER + 7000) 'Bash' 'completed' 'go test ./...' '' '' 0 0 0 0 0 1)
     (part 's1' ($OLDER + 6000) 'Bash' 'error' 'x' '' $BLIND 0 0 0 0 0)
     # the ledger's week: before its first line (13:00) the store still stands in...
     (part 's1' $MON 'Edit' 'completed' '' '/p/a.nu' '' 0 0 0 0 0)
@@ -188,18 +200,21 @@ let parts: Parts = [
 ]
 const LEDGER_2: LedgerText = ("2026-11-16T13:00:00-03:00\tses_9\tnushell-typing\tblind-sleep\tnu\t/p/a.nu" + (char nl)
     + "2026-11-16T14:00:00-03:00\tses_9\tnushell-law\tblind-sleep\tshell\tnu x.nu" + (char nl)
-    + "2026-11-16T14:01:00-03:00\tses_9\tsome-future-hook\tsome-rule\tpy\t/p/a.py" + (char nl))
+    + "2026-11-16T14:01:00-03:00\tses_9\tsome-future-hook\tsome-rule\tpy\t/p/a.py" + (char nl)
+    + "2026-11-16T14:05:00-03:00\tses_9\tgo-law\tignored-error\tgo\t/p/main.go" + (char nl))
 let ledger: Ledgers = (ledger-rows $LEDGER_2)
 
 let weeks: Weeks = (recent-weeks $MON '-03:00' 2)
 let cells: Cells = (language-table (tallies-of $parts $ledger '-03:00') $weeks)
-assert equal ($cells | length) 8 "every language x every week, zeros included"
+assert equal ($cells | length) 10 "every language x every week, zeros included"
 assert equal (cell $cells '2026-W46' 'nu' | select week monday lang writes oracle_runs oracle_fails law_denials denials_per_1000_writes) {week: '2026-W46', monday: '11-09', lang: 'nu', writes: 1, oracle_runs: 1, oracle_fails: 1, law_denials: 2, denials_per_1000_writes: 2000.0}
 assert equal (cell $cells '2026-W46' 'ts' | select writes oracle_runs oracle_fails law_denials) {writes: 1, oracle_runs: 1, oracle_fails: 1, law_denials: 0}
 assert equal (cell $cells '2026-W46' 'hs' | select writes oracle_runs oracle_fails) {writes: 0, oracle_runs: 1, oracle_fails: 0}
 assert equal (cell $cells '2026-W46' 'kt' | select writes oracle_runs oracle_fails law_denials) {writes: 0, oracle_runs: 0, oracle_fails: 0, law_denials: 0}
 assert equal (cell $cells '2026-W47' 'nu' | select writes oracle_runs law_denials denials_per_1000_writes) {writes: 1, oracle_runs: 0, law_denials: 3, denials_per_1000_writes: 3000.0}
 assert equal (cell $cells '2026-W47' 'kt' | select writes oracle_runs oracle_fails) {writes: 0, oracle_runs: 1, oracle_fails: 1}
+assert equal (cell $cells '2026-W46' 'go' | select writes oracle_runs oracle_fails law_denials) {writes: 1, oracle_runs: 1, oracle_fails: 1, law_denials: 0}
+assert equal (cell $cells '2026-W47' 'go' | select writes oracle_runs law_denials denials_per_1000_writes) {writes: 0, oracle_runs: 0, law_denials: 1, denials_per_1000_writes: null}
 
 # 8. nothing in, a grid of zeros out; and where denials exist but no writes do,
 #    the ratio is undefined (null) rather than a fake zero.

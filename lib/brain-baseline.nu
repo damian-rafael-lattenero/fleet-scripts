@@ -82,7 +82,7 @@ export type Lang = record<lang: LangName, exts: LangExts, oracle: OraclePattern>
 export type Langs = list<Lang>
 
 # One tool part as the core sees it: the slim columns the one scan hands over.
-export type Part = record<sid: SidText, t: EpochMs, tool: ToolName, status: StatusName, cmd: CommandText, path: PathText, err: ErrorText, sub: FlagInt, fail_kt: FlagInt, fail_ts: FlagInt, fail_hs: FlagInt, fail_nu: FlagInt>
+export type Part = record<sid: SidText, t: EpochMs, tool: ToolName, status: StatusName, cmd: CommandText, path: PathText, err: ErrorText, sub: FlagInt, fail_kt: FlagInt, fail_ts: FlagInt, fail_hs: FlagInt, fail_nu: FlagInt, fail_go: FlagInt>
 export type Parts = list<Part>
 
 # One line of the hooks' denial ledger (denials.tsv).
@@ -127,6 +127,7 @@ export const LANGS: Langs = [
     {lang: 'kt', exts: [kt kts], oracle: ($CMD_START + $DIR_PREFIX + '(?:gradlew?|kotlinc|detekt)\b')}
     {lang: 'ts', exts: [ts tsx js mjs], oracle: ($CMD_START + $DIR_PREFIX + $VIA_NPX + '(?:tsc|vitest|eslint|jest)\b|' + $CMD_START + '(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?test\b')}
     {lang: 'hs', exts: [hs], oracle: ($CMD_START + $DIR_PREFIX + '(?:ghc|cabal|stack)\b')}
+    {lang: 'go', exts: [go], oracle: ($CMD_START + $DIR_PREFIX + '(?:go\s+(?:-[A-Za-z]+\s+\S+\s+)*(?:build|vet|test)\b|staticcheck\b|golangci-lint\b)')}
 ]
 
 # MEASURED 2026-11-26 on the store: a failing run is `status = completed` with
@@ -151,6 +152,13 @@ export const MARKERS: Markers = [
     {lang: 'hs', kind: 'has', text: 'HasCallStack backtrace'}
     {lang: 'nu', kind: 'has', text: 'Error: nu::'}
     {lang: 'nu', kind: 'has', text: ('Error:' + (char --integer 27) + '[')}
+    {lang: 'go', kind: 'has', text: '.go:'}
+    {lang: 'go', kind: 'bol', text: '--- FAIL: '}
+    {lang: 'go', kind: 'has', text: ('FAIL' + (char tab))}
+    {lang: 'go', kind: 'has', text: 'go: '}
+    {lang: 'go', kind: 'has', text: 'is not in std'}
+    {lang: 'go', kind: 'has', text: 'no required module provides package'}
+    {lang: 'go', kind: 'has', text: 'build constraints exclude'}
 ]
 
 # The anchored shape of a hook denial in the store: the hook's own line, or
